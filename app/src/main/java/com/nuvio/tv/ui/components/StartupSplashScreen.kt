@@ -32,7 +32,7 @@ import com.nuvio.tv.ui.theme.NuvioTheme
 
 @Composable
 fun NawflixSplashScreen(modifier: Modifier = Modifier) {
-    LaunchedEffect(Unit) { UiSounds.playIntro() }
+    LaunchedEffect(Unit) { if (!com.nuvio.tv.core.perf.NawflixPerformance.extreme) UiSounds.playIntro() }
     // Colour of the last session: the theme is still loading when the intro starts.
     val context = LocalContext.current
     val fallback = NuvioTheme.colors.Secondary to NuvioTheme.colors.OnSecondary

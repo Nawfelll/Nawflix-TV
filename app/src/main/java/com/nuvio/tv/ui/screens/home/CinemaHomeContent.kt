@@ -4,7 +4,9 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -12,8 +14,10 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.graphics.painter.Painter
@@ -23,13 +27,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -38,6 +48,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -62,7 +73,15 @@ private val TopBarHeight = 66.dp
 private val PeekHeight = 130.dp
 private val TileWidth = 158.dp
 private val TileHeight = 92.dp
-private val TileShape = RoundedCornerShape(10.dp)
+private val TileRadius = 10.dp
+private val TileShape = RoundedCornerShape(TileRadius)
+private val TileColor = Color(0xFF16171C)
+
+// Neighbours are composed while the app is idle, and kept, so that a key press only has to draw them.
+@OptIn(ExperimentalFoundationApi::class)
+private val ShelvesAhead = LazyLayoutCacheWindow(ahead = 420.dp, behind = 420.dp)
+@OptIn(ExperimentalFoundationApi::class)
+private val TilesAhead = LazyLayoutCacheWindow(ahead = 350.dp, behind = 350.dp)
 private val PrimaryButtonShape = RoundedCornerShape(12.dp)
 
 /**
@@ -70,7 +89,7 @@ private val PrimaryButtonShape = RoundedCornerShape(12.dp)
  * page (no panels), the hero fading out and the page dimming as soon as focus goes down into the shelves.
  * Everything animated here is read in the draw phase, so scrolling never recomposes the hero.
  */
-@OptIn(ExperimentalTvMaterial3Api::class, ExperimentalComposeUiApi::class)
+@OptIn(ExperimentalTvMaterial3Api::class, ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @Composable
 internal fun CinemaHomeContent(
     state: HomeUiState,
@@ -85,17 +104,18 @@ internal fun CinemaHomeContent(
     var featured by rememberSaveable { mutableIntStateOf(0) }
     val hero = weeklyMovieSelection[featured.coerceIn(0, count - 1)]
     val catalogRows = remember(state.catalogRows) { state.catalogRows.filter { it.items.isNotEmpty() } }
-    val rowLimit = if (potato) 12 else 24
+    val extreme = NawflixPerformance.extreme
+    val rowLimit = if (extreme) 8 else if (potato) 12 else 24
     val resumeItems = state.continueWatchingItems.take(rowLimit)
     // The first shelf peeks below the billboard: "Reprendre la lecture" when there is something to resume.
     val resumeFirst = resumeItems.isNotEmpty()
-    val firstRowState = rememberLazyListState()
+    val firstRowState = rememberLazyListState(cacheWindow = TilesAhead)
     val firstShelfSize = if (resumeFirst) resumeItems.size else count
     val firstRequesters = remember(firstShelfSize) { List(firstShelfSize) { FocusRequester() } }
     var firstFocused by remember { mutableIntStateOf(0) }
     val heroEntry = remember { FocusRequester() }
 
-    val listState = rememberLazyListState()
+    val listState = rememberLazyListState(cacheWindow = ShelvesAhead)
     val scope = rememberCoroutineScope()
     val scrollToTop: () -> Unit = {
         scope.launch { listState.scrollToItem(0) }
@@ -162,10 +182,11 @@ internal fun CinemaHomeContent(
         val context = LocalContext.current
         // The contrast gradients are baked into the bitmap (see CinemaScrimTransformation), so the GPU draws
         // one opaque image. Potato: 720p and RGB565 to keep the heap and the fill rate low.
+        val backdropWidth = if (extreme) 960 else if (potato) 1280 else 1920
         fun backdrop(url: String?) = ImageRequest.Builder(context)
             .data(url)
-            .size(if (potato) CoilSize(1280, 720) else CoilSize(1920, 1080))
-            .transformations(CinemaScrimTransformation(if (potato) 1280 else 1920, rgb565 = potato))
+            .size(CoilSize(backdropWidth, backdropWidth * 9 / 16))
+            .transformations(CinemaScrimTransformation(backdropWidth, rgb565 = potato))
             .build()
 
         val url = hero.background
@@ -193,7 +214,8 @@ internal fun CinemaHomeContent(
             onSuccess = { shown = it.painter },
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize().graphicsLayer {
-                alpha = backdropAlpha?.value ?: if (scrolledPastHero) .45f else 1f
+                // Potato: no artwork behind the shelves, it cost a full-screen blended layer per scrolled frame.
+                alpha = backdropAlpha?.value ?: if (scrolledPastHero) 0f else 1f
                 // A single bitmap: apply the alpha to the draw call instead of a full screen offscreen buffer.
                 compositingStrategy = CompositingStrategy.ModulateAlpha
             }
@@ -281,7 +303,7 @@ internal fun CinemaHomeContent(
                             fontSize = 14.sp
                         )
                         Spacer(Modifier.height(12.dp))
-                        PrimaryAction("Importer mes extensions", onClick = onImport)
+                        HeroAction("Importer mes extensions", onClick = onImport)
                     }
                 }
             }
@@ -329,6 +351,7 @@ private fun shelfTitle(name: String, apiType: String): String = when (apiType) {
     else -> name
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 private fun LazyListScope.shelf(key: String, title: String, rowState: LazyListState? = null, content: LazyListScope.() -> Unit) {
     item(key = key) {
         Column {
@@ -343,7 +366,7 @@ private fun LazyListScope.shelf(key: String, title: String, rowState: LazyListSt
             )
             // Focus ring and scale need room: the row is padded instead of clipped.
             LazyRow(
-                state = rowState ?: rememberLazyListState(),
+                state = rowState ?: rememberLazyListState(cacheWindow = TilesAhead),
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
                 contentPadding = PaddingValues(horizontal = SideMargin, vertical = 4.dp),
                 content = content
@@ -420,10 +443,10 @@ private fun Hero(
             )
             Spacer(Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                PrimaryAction("▶  Regarder", keys(Key.DirectionLeft, onPrevious).focusRequester(heroEntry)) {
+                HeroAction("▶  Regarder", keys(Key.DirectionLeft, onPrevious).focusRequester(heroEntry)) {
                     onDetail(hero.id, hero.apiType, hero.sourceAddonBaseUrl.orEmpty())
                 }
-                SecondaryAction("＋  Ma liste", keys(Key.DirectionRight, onNext)) { onLibrary(hero) }
+                HeroAction("＋  Ma liste", keys(Key.DirectionRight, onNext)) { onLibrary(hero) }
             }
             Spacer(Modifier.height(18.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -456,28 +479,11 @@ private fun NeighbourHint(arrow: String, name: String, side: Alignment.Horizonta
         )
     }
 }
-@OptIn(ExperimentalTvMaterial3Api::class)
-@Composable
-private fun PrimaryAction(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val accentRing = NuvioTheme.colors.Secondary.copy(alpha = .4f)
-    Button(
-        onClick = onClick,
-        modifier = modifier,
-        colors = ButtonDefaults.colors(
-            containerColor = Color.White,
-            contentColor = Color(0xFF111216),
-            focusedContainerColor = Color.White,
-            focusedContentColor = Color(0xFF111216)
-        ),
-        border = ButtonDefaults.border(focusedBorder = Border(BorderStroke(3.dp, accentRing))),
-        shape = ButtonDefaults.shape(shape = PrimaryButtonShape),
-        scale = ButtonDefaults.scale(focusedScale = 1f)
-    ) { Text(label, fontSize = 15.sp, fontWeight = FontWeight.SemiBold) }
-}
 
+/** White means focused, and nothing else: at rest every action is a quiet translucent block. */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-private fun SecondaryAction(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun HeroAction(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val accentRing = NuvioTheme.colors.Secondary.copy(alpha = .4f)
     Button(
         onClick = onClick,
@@ -491,9 +497,13 @@ private fun SecondaryAction(label: String, modifier: Modifier = Modifier, onClic
         border = ButtonDefaults.border(focusedBorder = Border(BorderStroke(3.dp, accentRing))),
         shape = ButtonDefaults.shape(shape = PrimaryButtonShape),
         scale = ButtonDefaults.scale(focusedScale = 1f)
-    ) { Text(label, fontSize = 15.sp) }
+    ) { Text(label, fontSize = 15.sp, fontWeight = FontWeight.Medium) }
 }
 
+/**
+ * A poster and its title. The focus is only read while drawing: moving it repaints two tiles,
+ * without recomposing or measuring anything.
+ */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 private fun CinemaTile(
@@ -506,44 +516,66 @@ private fun CinemaTile(
     potato: Boolean = false,
     modifier: Modifier = Modifier
 ) {
-    var isFocused by remember { mutableStateOf(false) }
+    val focused = remember { mutableStateOf(false) }
     val accent = NuvioTheme.colors.Secondary
+    val square = NawflixPerformance.extreme
+    val zoom = if (potato) null else animateFloatAsState(if (focused.value) 1.05f else 1f, label = "tile-zoom")
     Column(Modifier.width(TileWidth)) {
-        Card(
-            onClick = onClick,
-            modifier = modifier.fillMaxWidth().height(TileHeight).onFocusChanged {
-                isFocused = it.isFocused
-                if (it.isFocused) onFocus()
-            },
-            shape = CardDefaults.shape(TileShape),
-            border = CardDefaults.border(focusedBorder = Border(BorderStroke(2.dp, accent), shape = TileShape)),
-            scale = CardDefaults.scale(focusedScale = if (potato) 1f else 1.05f)
-        ) {
-            Box(Modifier.fillMaxSize().clip(TileShape)) {
-                AsyncImage(url, contentDescription = title, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                if (progress != null) {
-                    Box(
-                        Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(36.dp)
-                            .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = .75f))))
-                    )
-                    Box(
-                        Modifier.align(Alignment.BottomCenter).padding(horizontal = 9.dp, vertical = 8.dp)
-                            .fillMaxWidth().height(3.dp)
-                            .background(Color.White.copy(alpha = .35f), RoundedCornerShape(3.dp))
-                    ) {
-                        Box(
-                            Modifier.fillMaxWidth(progress.coerceIn(0f, 1f)).fillMaxHeight()
-                                .background(accent, RoundedCornerShape(3.dp))
-                        )
+        Box(
+            modifier
+                .fillMaxWidth()
+                .height(TileHeight)
+                .onFocusChanged {
+                    if (it.isFocused && !focused.value) onFocus()
+                    focused.value = it.isFocused
+                }
+                .then(if (zoom == null) Modifier else Modifier.graphicsLayer { scaleX = zoom.value; scaleY = zoom.value })
+                .drawWithContent {
+                    drawContent()
+                    if (focused.value) {
+                        val ring = 2.5.dp.toPx()
+                        val topLeft = Offset(ring / 2f, ring / 2f)
+                        val area = Size(size.width - ring, size.height - ring)
+                        if (square) drawRect(accent, topLeft, area, style = Stroke(ring))
+                        else drawRoundRect(accent, topLeft, area, CornerRadius(TileRadius.toPx() - ring / 2f), Stroke(ring))
                     }
                 }
+                .then(if (square) Modifier else Modifier.clip(TileShape))
+                .background(TileColor)
+                .clickable(interactionSource = null, indication = null, onClick = onClick)
+        ) {
+            AsyncImage(url, contentDescription = title, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            if (progress != null) {
+                val ratio = progress.coerceIn(0f, 1f)
+                Spacer(
+                    Modifier.fillMaxSize().drawBehind {
+                        if (!square) {
+                            val shade = 36.dp.toPx()
+                            drawRect(
+                                Brush.verticalGradient(
+                                    listOf(Color.Transparent, Color.Black.copy(alpha = .75f)),
+                                    startY = size.height - shade,
+                                    endY = size.height
+                                ),
+                                Offset(0f, size.height - shade),
+                                Size(size.width, shade)
+                            )
+                        }
+                        val side = 9.dp.toPx()
+                        val thickness = 3.dp.toPx()
+                        val top = size.height - 8.dp.toPx() - thickness
+                        val width = size.width - side * 2f
+                        drawRect(Color.White.copy(alpha = .35f), Offset(side, top), Size(width, thickness))
+                        drawRect(accent, Offset(side, top), Size(width * ratio, thickness))
+                    }
+                )
             }
         }
-        Text(
+        val textStyle = LocalTextStyle.current
+        BasicText(
             title,
-            color = if (isFocused) Color.White else Color.White.copy(alpha = .62f),
-            fontSize = 12.5.sp,
-            fontWeight = if (isFocused) FontWeight.SemiBold else FontWeight.Normal,
+            style = remember(textStyle) { textStyle.merge(TextStyle(fontSize = 12.5.sp)) },
+            color = { if (focused.value) Color.White else Color.White.copy(alpha = .62f) },
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(start = 2.dp, top = 7.dp)
@@ -560,4 +592,3 @@ private fun CinemaTile(
         }
     }
 }
-

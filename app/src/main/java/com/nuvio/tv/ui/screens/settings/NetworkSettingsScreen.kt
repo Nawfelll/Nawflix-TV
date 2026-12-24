@@ -475,6 +475,18 @@ fun AdvancedSettingsContent(
                     }
                 )
                 SettingsToggleRow(
+                    title = stringResource(R.string.advanced_extreme_potato_mode),
+                    subtitle = stringResource(R.string.advanced_extreme_potato_mode_subtitle),
+                    checked = uiState.extremePotatoModeEnabled,
+                    onToggle = {
+                        viewModel.onEvent(
+                            AdvancedSettingsEvent.SetExtremePotatoModeEnabled(
+                                !uiState.extremePotatoModeEnabled
+                            )
+                        )
+                    }
+                )
+                SettingsToggleRow(
                     title = stringResource(R.string.advanced_ui_sounds),
                     subtitle = stringResource(R.string.advanced_ui_sounds_subtitle),
                     checked = uiState.uiSoundsEnabled,

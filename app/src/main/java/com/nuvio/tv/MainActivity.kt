@@ -203,6 +203,8 @@ import com.nuvio.tv.ui.util.LocalFastHorizontalNavigationEnabled
 import com.nuvio.tv.ui.util.LocalRecompositionHighlighterEnabled
 import com.nuvio.tv.ui.util.rememberDrawerItemFocusRequesters
 import com.nuvio.tv.ui.util.rememberRawSvgPainter
+import com.nuvio.tv.core.perf.ScreenReader
+import com.nuvio.tv.core.perf.applyMotionScale
 import com.nuvio.tv.updater.UpdateViewModel
 import com.nuvio.tv.updater.ui.UpdateBannerHost
 import dagger.hilt.android.AndroidEntryPoint
@@ -393,6 +395,8 @@ open class MainActivity : ComponentActivity() {
         val launchEpisodeTitle = intent?.getStringExtra("episodeTitle")
         captureDeepLinkIntent(intent)
 
+        ScreenReader.refresh(this)
+        applyMotionScale()
         setContent {
             var hasSelectedProfileThisSession by rememberSaveable { mutableStateOf(false) }
             var startupSession by remember { mutableIntStateOf(0) }
@@ -719,7 +723,7 @@ open class MainActivity : ComponentActivity() {
                 ) {
                 val transparentPlayerBackdrop = PlayerWindowBackdrop.isTransparentRequested
                 Surface(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().then(ScreenReader.semantics()),
                     shape = RectangleShape,
                     colors = SurfaceDefaults.colors(
                         containerColor = if (transparentPlayerBackdrop) {
@@ -1209,7 +1213,7 @@ open class MainActivity : ComponentActivity() {
                         complete = startupLoadingState.complete,
                         destination = startupDestination
                     )
-                    var introPlaying by remember { mutableStateOf(true) }
+                    var introPlaying by remember { mutableStateOf(!com.nuvio.tv.core.perf.NawflixPerformance.extreme) }
                     LaunchedEffect(Unit) {
                         delay(2_760L)
                         introPlaying = false
@@ -1254,6 +1258,7 @@ open class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        ScreenReader.refresh(this)
         ambientIdleController.dismiss()
         if (::jankStats.isInitialized) jankStats.isTrackingEnabled = true
         memberAccessRepository.refreshIfStale()

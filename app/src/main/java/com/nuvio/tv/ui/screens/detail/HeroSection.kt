@@ -323,7 +323,6 @@ fun HeroContentSection(
                                 text = "Choisir une source",
                                 enabled = isPlayEnabled,
                                 onClick = onChooseSource,
-                                secondary = true,
                                 upFocusRequester = synopsisRequester.takeIf { synopsisTruncated }
                             )
                         }
@@ -399,7 +398,6 @@ internal fun PlayButton(
     focusRequester: FocusRequester? = null,
     restoreFocusToken: Int = 0,
     onFocusRestored: () -> Unit = {},
-    secondary: Boolean = false,
     upFocusRequester: FocusRequester? = null
 ) {
     var longPressTriggered by remember { mutableStateOf(false) }
@@ -470,10 +468,10 @@ internal fun PlayButton(
                 }
             ),
         colors = ButtonDefaults.colors(
-            // Only the main action is solid at rest; the others stay quiet until focused.
-            containerColor = if (secondary) Color.White.copy(alpha = .14f) else Color.White,
+            // White means focused, and nothing else.
+            containerColor = Color.White.copy(alpha = .14f),
             focusedContainerColor = androidx.compose.ui.graphics.Color.White,
-            contentColor = if (secondary) Color.White else Color.Black,
+            contentColor = Color.White,
             focusedContentColor = androidx.compose.ui.graphics.Color.Black
         ),
         shape = ButtonDefaults.shape(

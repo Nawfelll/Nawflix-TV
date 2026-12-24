@@ -85,7 +85,7 @@ fun FocusScrollingText(
     // Keyed on focus only, so the wait always starts when the card is focused instead of restarting every time layout revises the overflow.
     LaunchedEffect(focused) {
         offsetPx.snapTo(0f)
-        if (!focused) return@LaunchedEffect
+        if (!focused || com.nuvio.tv.core.perf.NawflixPerformance.extreme) return@LaunchedEffect
 
         val revealPxPerSecond = with(density) { ScrollVelocity.toPx() }
         val returnPxPerSecond = with(density) { ReturnVelocity.toPx() }
@@ -94,21 +94,21 @@ fun FocusScrollingText(
             delay(startDelayMillis)
             val distancePx = currentOverflowPx
             if (distancePx <= 0) return@LaunchedEffect
-            offsetPx.animateTo(
+            kotlinx.coroutines.withContext(com.nuvio.tv.core.perf.RealTimeMotion) { offsetPx.animateTo(
                 targetValue = distancePx.toFloat(),
                 animationSpec = tween(
                     durationMillis = focusScrollDurationMillis(distancePx, revealPxPerSecond),
                     easing = LinearEasing
                 )
-            )
+            ) }
             delay(EndHoldMillis)
-            offsetPx.animateTo(
+            kotlinx.coroutines.withContext(com.nuvio.tv.core.perf.RealTimeMotion) { offsetPx.animateTo(
                 targetValue = 0f,
                 animationSpec = tween(
                     durationMillis = focusScrollDurationMillis(distancePx, returnPxPerSecond),
                     easing = LinearEasing
                 )
-            )
+            ) }
         }
     }
 

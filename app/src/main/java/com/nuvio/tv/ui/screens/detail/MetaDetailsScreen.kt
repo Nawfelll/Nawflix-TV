@@ -666,10 +666,10 @@ fun MetaDetailsScreen(
                         val localDensity = LocalDensity.current
                         val configuration = LocalConfiguration.current
                         val loadingBackdropWidthPx = remember(configuration, localDensity) {
-                            with(localDensity) { configuration.screenWidthDp.dp.roundToPx() }
+                            with(localDensity) { configuration.screenWidthDp.dp.roundToPx() }.lightBackdrop()
                         }
                         val loadingBackdropHeightPx = remember(configuration, localDensity) {
-                            with(localDensity) { configuration.screenHeightDp.dp.roundToPx() }
+                            with(localDensity) { configuration.screenHeightDp.dp.roundToPx() }.lightBackdrop()
                         }
                         val loadingBackdropRequest = remember(localContext, heroBackdropUrl, loadingBackdropWidthPx, loadingBackdropHeightPx) {
                             ImageRequest.Builder(localContext)
@@ -1331,7 +1331,9 @@ private fun MetaDetailsContent(
         { video: Video -> playbackAvailability.canStream(meta.apiType, video.id, meta.id, video) }
     }
     val nestedPrefetchStrategy = remember { LazyListPrefetchStrategy(nestedPrefetchItemCount = 2) }
-    val listState = rememberLazyListState(prefetchStrategy = nestedPrefetchStrategy)
+    // The sections right below the screen are composed while the page is at rest. Building the cast row
+    // on the key press that reveals it froze the page for more than 100 ms.
+    val listState = rememberLazyListState(cacheWindow = SectionsAhead)
     val castRowListState = rememberLazyListState(prefetchStrategy = nestedPrefetchStrategy)
     val moreLikeThisListState = rememberLazyListState(prefetchStrategy = nestedPrefetchStrategy)
     val trailerListState = rememberLazyListState(prefetchStrategy = nestedPrefetchStrategy)
@@ -2174,10 +2176,10 @@ private fun MetaDetailsContent(
     val screenWidthDp = remember(configuration) { configuration.screenWidthDp.dp }
     val screenHeightDp = remember(configuration) { configuration.screenHeightDp.dp }
     val backdropWidthPx = remember(screenWidthDp, localDensity) {
-        with(localDensity) { screenWidthDp.roundToPx() }
+        with(localDensity) { screenWidthDp.roundToPx() }.lightBackdrop()
     }
     val backdropHeightPx = remember(screenHeightDp, localDensity) {
-        with(localDensity) { screenHeightDp.roundToPx() }
+        with(localDensity) { screenHeightDp.roundToPx() }.lightBackdrop()
     }
     val hasHeroBackdrop = !heroBackdropUrl.isNullOrBlank()
     val seedBackdropUrl = heroBackdropUrl?.takeIf { it.isNotBlank() }
@@ -2212,7 +2214,7 @@ private fun MetaDetailsContent(
         } else {
             ImageRequest.Builder(localContext)
                 .data(backdropDataUrl)
-                .apply { if (shouldShowSeedBackdropUnderlay) crossfade(400) else if (hasHeroBackdrop) crossfade(false) else crossfade(400) }
+                .apply { if (com.nuvio.tv.core.perf.NawflixPerformance.potato) crossfade(false) else if (shouldShowSeedBackdropUnderlay) crossfade(400) else if (hasHeroBackdrop) crossfade(false) else crossfade(400) }
                 .size(width = backdropWidthPx, height = backdropHeightPx)
                 .build()
         }
@@ -3241,6 +3243,16 @@ private fun Modifier.fadeBelowHero(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
+private val SectionsAhead = androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow(ahead = 420.dp, behind = 420.dp)
+
+/** Backdrop decode size: 720p in potato mode (540p in extreme), scaled up by the GPU for free. */
+private fun Int.lightBackdrop(): Int = when {
+    com.nuvio.tv.core.perf.NawflixPerformance.extreme -> this / 2
+    com.nuvio.tv.core.perf.NawflixPerformance.potato -> this * 2 / 3
+    else -> this
+}
+
 @Composable
 private fun BackdropLayer(
     backdropRequest: ImageRequest,
@@ -3274,7 +3286,8 @@ private fun BackdropLayer(
         targetValue = when {
             isTrailerPlaying && isTrailerRendered -> 0f
             isBackgroundTrailerVisible && isTrailerRendered -> 0f
-            isScrolledPastHero -> 0.15f
+            // Potato: a hidden backdrop saves one full-screen blended layer per scrolled frame.
+            isScrolledPastHero -> if (com.nuvio.tv.core.perf.NawflixPerformance.potato) 0f else 0.15f
             else -> 1f
         },
         animationSpec = tween(durationMillis = if (isScrolledPastHero) 300 else 800),
@@ -3316,10 +3329,12 @@ private fun BackdropLayer(
             contentScale = ContentScale.Crop,
             alignment = Alignment.TopEnd
         )
+        // Potato: a video player is only built once a trailer really plays, not for every page opened.
+        val playsTrailer = isTrailerPlaying || isBackgroundTrailerPlaying
         TrailerPlayer(
-            trailerUrl = trailerUrl,
+            trailerUrl = trailerUrl.takeIf { playsTrailer || !com.nuvio.tv.core.perf.NawflixPerformance.potato },
             trailerAudioUrl = trailerAudioUrl,
-            isPlaying = isTrailerPlaying || isBackgroundTrailerPlaying,
+            isPlaying = playsTrailer,
             isPaused = isTrailerPaused || isBackgroundTrailerPaused,
             seekRequestToken = if (showTrailerControls) trailerSeekToken else 0,
             seekDeltaMs = if (showTrailerControls) trailerSeekDeltaMs else 0L,

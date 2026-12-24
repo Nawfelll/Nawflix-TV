@@ -81,14 +81,20 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
         }
     }
 
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(base)
+        // Before anything else: injection already starts coroutines.
+        NawflixPerformance.init(base)
+    }
+
     override fun onCreate() {
         super.onCreate()
-        NawflixPerformance.init(this)
         UiSounds.init(this)
         // Crash reporting costs RAM and startup time; skip it on low-RAM devices.
         if (!NawflixPerformance.potato) SentryInitializer.start(this, sentrySettingsDataStore)
         PluginRuntimeHooks.onApplicationCreate(this)
-        androidTvChannelSyncService.start()
+        // The Android TV launcher channel is not worth its background work in extreme mode.
+        if (!NawflixPerformance.extreme) androidTvChannelSyncService.start()
         serverUserStateProjection.start()
         // Load locale synchronously so it's available before Activity.attachBaseContext.
         // SharedPreferences reads are fast (cached in memory after first access).
@@ -174,6 +180,17 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
                     .maxSizeBytes((if (potato) 100L else 200L) * 1024 * 1024)
                     .build()
             }
+            // Send decoded images to the GPU between two frames instead of during the one that shows them.
+            .eventListener(object : coil3.EventListener() {
+                override fun decodeEnd(
+                    request: coil3.request.ImageRequest,
+                    decoder: coil3.decode.Decoder,
+                    options: coil3.request.Options,
+                    result: coil3.decode.DecodeResult?
+                ) {
+                    (result?.image as? coil3.BitmapImage)?.bitmap?.prepareToDraw()
+                }
+            })
             .crossfade(false)
             .precision(coil3.size.Precision.INEXACT)
             .allowHardware(false)

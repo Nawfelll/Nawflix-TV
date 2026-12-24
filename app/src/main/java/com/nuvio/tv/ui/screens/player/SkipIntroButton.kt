@@ -109,10 +109,13 @@ fun SkipIntroButton(
     // Auto-hide after 10 seconds — pause countdown while controls are visible
     LaunchedEffect(shouldShow, autoHidden, controlsVisible) {
         if (shouldShow && !autoHidden && !controlsVisible) {
-            progress.animateTo(1f, animationSpec = tween(
-                durationMillis = skipIntroAutoHideRemainingMs(progress.value),
-                easing = LinearEasing
-            ))
+            // A real countdown: it must not follow the potato motion scale.
+            kotlinx.coroutines.withContext(com.nuvio.tv.core.perf.RealTimeMotion) {
+                progress.animateTo(1f, animationSpec = tween(
+                    durationMillis = skipIntroAutoHideRemainingMs(progress.value),
+                    easing = LinearEasing
+                ))
+            }
             autoHidden = true
         }
     }

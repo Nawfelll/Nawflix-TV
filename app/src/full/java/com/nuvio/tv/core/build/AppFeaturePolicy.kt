@@ -1,7 +1,7 @@
 package com.nuvio.tv.core.build
 
 object AppFeaturePolicy {
-    val pluginsEnabled: Boolean = true
+    val pluginsEnabled: Boolean = false
     val inAppUpdatesEnabled: Boolean = true
     val inAppTrailerPlaybackEnabled: Boolean = true
     val externalTrailerPlaybackEnabled: Boolean = true

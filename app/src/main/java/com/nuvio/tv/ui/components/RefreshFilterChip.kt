@@ -46,6 +46,7 @@ fun RefreshFilterChip(
     val rotationAnimatable = remember { Animatable(0f) }
     var hasCompletedFullRotation by remember { mutableStateOf(false) }
     LaunchedEffect(isLoading) {
+        if (com.nuvio.tv.core.perf.NawflixPerformance.extreme) return@LaunchedEffect
         if (isLoading) {
             // Spin continuously while loading
             coroutineDelay(100)

@@ -22,7 +22,7 @@ class CinemaScrimTransformation(
     private val rgb565: Boolean
 ) : Transformation() {
 
-    override val cacheKey: String = "cinema_scrim_v3_${maxWidth}_$rgb565"
+    override val cacheKey: String = "cinema_scrim_v4_${maxWidth}_$rgb565"
 
     override suspend fun transform(input: Bitmap, size: Size): Bitmap {
         val outW = minOf(input.width, maxWidth)
@@ -34,9 +34,22 @@ class CinemaScrimTransformation(
         val imagePaint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.DITHER_FLAG)
         canvas.drawBitmap(input, Rect(0, 0, input.width, input.height), Rect(0, 0, outW, outH), imagePaint)
 
-        val w = outW.toFloat()
-        val h = outH.toFloat()
-        val shadePaint = Paint(Paint.DITHER_FLAG)
+        canvas.drawBitmap(scrim, null, Rect(0, 0, outW, outH), imagePaint)
+        return out
+    }
+}
+
+/**
+ * Every gradient of the scrim flattened into one small translucent image, shared by all the films.
+ * Stretching it costs a single pass per backdrop; computing the gradients at full size cost four,
+ * and half a second of CPU at startup.
+ */
+private val scrim: Bitmap by lazy {
+    Bitmap.createBitmap(320, 180, Bitmap.Config.ARGB_8888).also { mask ->
+        val canvas = Canvas(mask)
+        val w = mask.width.toFloat()
+        val h = mask.height.toFloat()
+        val shadePaint = Paint()
 
         // Centred layout: an even veil, darker behind the title in the middle, and on the edges for the arrows.
         canvas.drawColor(black(.28f))
@@ -63,8 +76,7 @@ class CinemaScrimTransformation(
             Shader.TileMode.CLAMP
         )
         canvas.drawRect(0f, 0f, w, h, shadePaint)
-        return out
     }
-
-    private fun black(alpha: Float): Int = ((alpha * 255f + .5f).toInt() shl 24)
 }
+
+private fun black(alpha: Float): Int = ((alpha * 255f + .5f).toInt() shl 24)

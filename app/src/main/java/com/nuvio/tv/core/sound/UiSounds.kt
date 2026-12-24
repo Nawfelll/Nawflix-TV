@@ -42,6 +42,7 @@ object UiSounds {
     @Volatile
     var inTopBar: Boolean = false
 
+    private val player = java.util.concurrent.Executors.newSingleThreadExecutor()
     private var pool: SoundPool? = null
     private val ids = HashMap<Cue, IntArray>()
     private val lastTake = HashMap<Cue, Int>()
@@ -96,7 +97,8 @@ object UiSounds {
         lastTake[cue] = take
         val id = takes[take]
         synchronized(this) { if (id !in loaded) return }
-        sp.play(id, cue.volume, cue.volume, 1, 0, 1f)
+        // A call to the audio server: a couple of milliseconds the key press does not have to wait for.
+        player.execute { sp.play(id, cue.volume, cue.volume, 1, 0, 1f) }
     }
 
     /** Plays the intro now, or as soon as the sample has finished loading. */

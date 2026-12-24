@@ -21,7 +21,10 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import com.nuvio.tv.core.perf.NawflixPerformance
+import com.nuvio.tv.core.perf.RealTimeMotion
 import com.nuvio.tv.ui.theme.NuvioTheme
+import kotlinx.coroutines.withContext
 import kotlin.math.pow
 
 /*
@@ -76,9 +79,13 @@ fun NawflixWordmark(modifier: Modifier = Modifier) {
 fun NawflixIntro(accent: Color, onAccent: Color, modifier: Modifier = Modifier) {
     val naw = remember { parse(NAW) }
     val flix = remember { parse(FLIX) }
-    val time = remember { Animatable(0f) }
+    // Extreme potato mode: straight to the finished logo.
+    val time = remember { Animatable(if (NawflixPerformance.extreme) INTRO_SECONDS else 0f) }
     LaunchedEffect(Unit) {
-        time.animateTo(INTRO_SECONDS, tween((INTRO_SECONDS * 1000).toInt(), easing = LinearEasing))
+        // Locked to the intro sound.
+        withContext(RealTimeMotion) {
+            time.animateTo(INTRO_SECONDS, tween((INTRO_SECONDS * 1000).toInt(), easing = LinearEasing))
+        }
     }
     Canvas(modifier.semantics { contentDescription = "Nawflix" }) {
         drawRect(IntroBackground)

@@ -629,6 +629,8 @@
     <string name="auth_switch_to_email">Utiliser l’email</string>
     <string name="advanced_potato_mode">Mode potato (appareils peu puissants)</string>
     <string name="advanced_potato_mode_subtitle">Affichage allégé pour les TV de 2 Go de RAM ou moins : transitions plus courtes, panneaux opaques, images réduites. Activé automatiquement sur les appareils faibles. Cette modification redémarre l’application.</string>
+    <string name="advanced_extreme_potato_mode">Mode potato extr&#234;me</string>
+    <string name="advanced_extreme_potato_mode_subtitle">Pas tr&#232;s beau, mais instantan&#233; : aucune animation, pas d&#8217;intro, vignettes carr&#233;es, images r&#233;duites, rang&#233;es plus courtes. Cette modification red&#233;marre l&#8217;application.</string>
     <string name="advanced_ui_sounds">Sons de l’interface</string>
     <string name="advanced_ui_sounds_subtitle">Sons discrets de navigation, de validation et de retour, ainsi que le son de démarrage.</string>
     <string name="advanced_rgb565">Décodage d’image RGB565</string>

@@ -29,6 +29,7 @@ data class AdvancedSettingsUiState(
     val playerStatsHudEnabled: Boolean = false,
     val rgb565Enabled: Boolean = true,
     val potatoModeEnabled: Boolean = false,
+    val extremePotatoModeEnabled: Boolean = false,
     val uiSoundsEnabled: Boolean = true,
     val sentryEnabled: Boolean = true
 )
@@ -41,6 +42,7 @@ sealed class AdvancedSettingsEvent {
     data class SetPlayerStatsHudEnabled(val enabled: Boolean) : AdvancedSettingsEvent()
     data class SetRgb565Enabled(val enabled: Boolean) : AdvancedSettingsEvent()
     data class SetPotatoModeEnabled(val enabled: Boolean) : AdvancedSettingsEvent()
+    data class SetExtremePotatoModeEnabled(val enabled: Boolean) : AdvancedSettingsEvent()
     data class SetUiSoundsEnabled(val enabled: Boolean) : AdvancedSettingsEvent()
     data class SetSentryEnabled(val enabled: Boolean) : AdvancedSettingsEvent()
 }
@@ -63,6 +65,7 @@ class AdvancedSettingsViewModel @Inject constructor(
             it.copy(
                 rgb565Enabled = imagePerformancePreferences.rgb565Enabled,
                 potatoModeEnabled = NawflixPerformance.potato,
+                extremePotatoModeEnabled = NawflixPerformance.extreme,
                 uiSoundsEnabled = UiSounds.enabled
             )
         }
@@ -135,6 +138,14 @@ class AdvancedSettingsViewModel @Inject constructor(
                 val mode = if (event.enabled) NawflixPerformance.Mode.POTATO else NawflixPerformance.Mode.STANDARD
                 if (NawflixPerformance.setMode(context, mode)) {
                     _uiState.update { it.copy(potatoModeEnabled = event.enabled) }
+                    appRestarter.restart()
+                }
+            }
+            is AdvancedSettingsEvent.SetExtremePotatoModeEnabled -> {
+                // Leaving extreme goes back to whatever suits the device.
+                val mode = if (event.enabled) NawflixPerformance.Mode.EXTREME else NawflixPerformance.Mode.AUTO
+                if (NawflixPerformance.setMode(context, mode)) {
+                    _uiState.update { it.copy(extremePotatoModeEnabled = event.enabled) }
                     appRestarter.restart()
                 }
             }

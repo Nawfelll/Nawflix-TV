@@ -629,6 +629,8 @@
     <string name="auth_switch_to_email">Use email</string>
     <string name="advanced_potato_mode">Potato mode (low-RAM devices)</string>
     <string name="advanced_potato_mode_subtitle">Lighter rendering for TVs with 2 GB of RAM or less: shorter transitions, opaque panels, smaller images. Enabled automatically on weak devices. Changing this restarts the app.</string>
+    <string name="advanced_extreme_potato_mode">Extreme potato mode</string>
+    <string name="advanced_extreme_potato_mode_subtitle">Not pretty, but instant: no animation, no intro, square tiles, smaller images, shorter rows. Changing this restarts the app.</string>
     <string name="advanced_ui_sounds">Interface sounds</string>
     <string name="advanced_ui_sounds_subtitle">Soft navigation, select and back sounds, plus the startup chime.</string>
     <string name="advanced_rgb565">RGB565 image decoding</string>
