@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.LinearGradient
 import android.graphics.Paint
+import android.graphics.RadialGradient
 import android.graphics.Rect
 import android.graphics.Shader
 import coil3.size.Size
@@ -21,7 +22,7 @@ class CinemaScrimTransformation(
     private val rgb565: Boolean
 ) : Transformation() {
 
-    override val cacheKey: String = "cinema_scrim_v2_${maxWidth}_$rgb565"
+    override val cacheKey: String = "cinema_scrim_v3_${maxWidth}_$rgb565"
 
     override suspend fun transform(input: Bitmap, size: Size): Bitmap {
         val outW = minOf(input.width, maxWidth)
@@ -37,11 +38,19 @@ class CinemaScrimTransformation(
         val h = outH.toFloat()
         val shadePaint = Paint(Paint.DITHER_FLAG)
 
-        // Left-to-right: dark behind the hero text, fading to the artwork on the right.
+        // Centred layout: an even veil, darker behind the title in the middle, and on the edges for the arrows.
+        canvas.drawColor(black(.28f))
+        shadePaint.shader = RadialGradient(
+            w * .5f, h * .45f, w * .42f,
+            intArrayOf(black(.55f), black(.38f), 0x00000000),
+            floatArrayOf(0f, .55f, 1f),
+            Shader.TileMode.CLAMP
+        )
+        canvas.drawRect(0f, 0f, w, h, shadePaint)
         shadePaint.shader = LinearGradient(
             0f, 0f, w, 0f,
-            intArrayOf(black(.88f), black(.56f), black(.08f), 0x00000000),
-            floatArrayOf(0f, .5f, .75f, 1f),
+            intArrayOf(black(.45f), 0x00000000, 0x00000000, black(.45f)),
+            floatArrayOf(0f, .2f, .8f, 1f),
             Shader.TileMode.CLAMP
         )
         canvas.drawRect(0f, 0f, w, h, shadePaint)

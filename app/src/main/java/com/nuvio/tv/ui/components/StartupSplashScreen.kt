@@ -1,10 +1,6 @@
 package com.nuvio.tv.ui.components
 
-import android.graphics.ImageDecoder
-import android.graphics.drawable.AnimatedImageDrawable
-import android.widget.ImageView
 import androidx.compose.foundation.background
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,13 +19,12 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+import androidx.compose.ui.graphics.toArgb
 import com.nuvio.tv.R
 import com.nuvio.tv.core.sound.UiSounds
 import com.nuvio.tv.ui.theme.NuvioPrimitives
@@ -37,32 +32,29 @@ import com.nuvio.tv.ui.theme.NuvioTheme
 
 @Composable
 fun NawflixSplashScreen(modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-    val intro = remember(context) {
-        ImageDecoder.decodeDrawable(ImageDecoder.createSource(context.resources, R.raw.nawflix_intro))
-    }
     LaunchedEffect(Unit) { UiSounds.playIntro() }
-    Box(modifier = modifier.fillMaxSize()) {
-        Image(
-            painter = painterResource(R.drawable.nawflix_splash),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize()
-        )
-        AndroidView(
-            factory = { viewContext ->
-                ImageView(viewContext).apply {
-                    // Keep the complete motion at its native ratio and centered on every TV.
-                    scaleType = ImageView.ScaleType.FIT_CENTER
-                    setImageDrawable(intro)
-                    (intro as? AnimatedImageDrawable)?.apply {
-                        repeatCount = 0
-                        start()
-                    }
-                }
-            },
-            modifier = Modifier.fillMaxSize().align(Alignment.Center)
-        )
+    // Colour of the last session: the theme is still loading when the intro starts.
+    val context = LocalContext.current
+    val fallback = NuvioTheme.colors.Secondary to NuvioTheme.colors.OnSecondary
+    val (accent, onAccent) = remember { BrandColors.read(context) ?: fallback }
+    NawflixIntro(accent, onAccent, modifier.fillMaxSize())
+}
+
+/** Remembers the theme colours so that the next intro opens directly in the right one. */
+object BrandColors {
+    private const val PREFS = "nawflix_brand"
+
+    fun save(context: android.content.Context, accent: Color, onAccent: Color) {
+        context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).edit()
+            .putInt("accent", accent.toArgb())
+            .putInt("on_accent", onAccent.toArgb())
+            .apply()
+    }
+
+    fun read(context: android.content.Context): Pair<Color, Color>? {
+        val prefs = context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE)
+        if (!prefs.contains("accent")) return null
+        return Color(prefs.getInt("accent", 0)) to Color(prefs.getInt("on_accent", 0))
     }
 }
 

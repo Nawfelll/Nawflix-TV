@@ -32,3 +32,7 @@ Une signature de distribution est nécessaire pour remplacer une version déjà 
 Nawflix est distribué sous la [GNU GPL v3.0](LICENSE), comme Nuvio TV. Le code source modifié de chaque version distribuée est disponible sous le tag correspondant à son APK. Consultez également **À propos → Licences et attributions** pour les crédits des bibliothèques et services utilisés.
 
 Nuvio TV : [NuvioMedia/NuvioTV](https://github.com/NuvioMedia/NuvioTV). Merci aux auteurs et contributeurs du projet d'origine.
+
+Sons de navigation : kit « sine » de [SND](https://snd.dev) (Dentsu), utilisé selon ses conditions d'utilisation. Ces sons ne sont pas couverts par la GPL et ne peuvent pas être redistribués seuls sans retouche.
+
+Son d'intro : « Movie trailer epic impact » de [Mixkit](https://mixkit.co), sous la Mixkit Sound Effects Free License. Il n'est pas couvert par la GPL et ne peut pas être redistribué seul.

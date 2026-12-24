@@ -73,12 +73,15 @@ object ThemeColors {
         backgroundCard = Color(0xFF24201A)
     )
 
+    // Nawflix default: a very pale pastel pink, so text on it is dark.
     val Rose = ThemeColorPalette(
-        secondary = NuvioPrimitives.rose500,
-        secondaryVariant = NuvioPrimitives.rose700,
-        focusRing = NuvioPrimitives.rose300,
-        focusBackground = Color(0xFF3D1A2D),
-        backgroundCard = Color(0xFF241A1F)
+        secondary = Color(0xFFF8CFDF),
+        secondaryVariant = Color(0xFFEFB5CC),
+        onSecondary = NuvioPrimitives.neutral925,
+        onSecondaryVariant = NuvioPrimitives.neutral925,
+        focusRing = Color(0xFFF8CFDF),
+        focusBackground = Color(0xFF3A2B32),
+        backgroundCard = Color(0xFF221D1F)
     )
 
     val White = ThemeColorPalette(

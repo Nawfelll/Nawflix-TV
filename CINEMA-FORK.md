@@ -40,8 +40,8 @@ Commit amont : d063618d20978553c5310162793cd2f26b3cd1bb
 
 - **Mode potato** (`core/perf/NawflixPerformance.kt`) : activé automatiquement si la RAM totale est <= ~2,3 Go ou si l'appareil est `low_ram`. Réglable dans Réglages > Avancé. Il raccourcit les fondus, rend les panneaux opaques, supprime le zoom au focus, plafonne les images à 720p en RGB565, réduit les caches Coil, coupe les bandes-annonces automatiques, le mode ambiant, JankStats et Sentry.
 - **Accueil** : les dégradés de contraste sont incorporés au backdrop au décodage (`CinemaScrimTransformation`) : une seule image opaque au lieu de 4+ couches plein écran. Le changement de hero est différé tant que le focus bouge.
-- **Sons** (`core/sound/UiSounds.kt`) : navigation, onglets, validation, retour et son d'intro. Générés par `scripts/generate_ui_sounds.py` (numpy, aucun échantillon externe). Coupés pendant la lecture, désactivables dans Réglages > Avancé.
-- **Logo** : `nawflix_mark.png` / `nawflix_logo.png`, fond transparent, en haut à gauche.
+- **Sons** (`core/sound/UiSounds.kt`) : navigation, onglets, validation, retour et son d'intro. Navigation tirée du kit SND01 (snd.dev) via `scripts/build_ui_sounds.ps1` ; intro tirée de Mixkit via `scripts/build_intro_sound.ps1`. Coupés pendant la lecture, désactivables dans Réglages > Avancé.
+- **Logo** « Duo » (« naw » + bloc rose « flix ») : tracé dans `NawflixBrand.kt` (barre du haut et intro) ; images régénérées par `scripts/build_brand_assets.ps1`.
 - **Updater** : désactivé pour de bon (`AppFeaturePolicy.inAppUpdatesEnabled = false`), il proposait les versions officielles de NuvioTV.
 - Test de perf : installer un build **release** puis `adb shell cmd package compile -m speed-profile -f fr.nawfel.cinema`. Un APK debug est bien plus lent.
 - `res/raw/isrgrootx1.pem` : racine Let's Encrypt X1 exportée du magasin Windows (empreinte SHA-256 vérifiée). L'entrée X2 a été retirée de `network_security_config.xml`.

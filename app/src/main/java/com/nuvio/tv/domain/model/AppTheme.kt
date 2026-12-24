@@ -13,5 +13,10 @@ enum class AppTheme(val displayName: String) {
     EMERALD("Emerald"),
     AMBER("Amber"),
     ROSE("Rose"),
-    WHITE("White")
+    WHITE("White");
+
+    companion object {
+        /** Used until the user picks a colour in Appearance. */
+        val Default = ROSE
+    }
 }

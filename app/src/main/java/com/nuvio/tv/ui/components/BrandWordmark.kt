@@ -1,11 +1,9 @@
 package com.nuvio.tv.ui.components
 
-import androidx.compose.foundation.Image
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
-import com.nuvio.tv.R
 
 @Composable
 fun BrandWordmark(
@@ -15,11 +13,6 @@ fun BrandWordmark(
     alpha: Float = 1f,
     drawableOverride: Int? = null
 ) {
-    Image(
-        painter = painterResource(id = R.drawable.nawflix_wordmark),
-        contentDescription = contentDescription,
-        modifier = modifier,
-        contentScale = contentScale,
-        alpha = alpha
-    )
+    // Drawn from paths so that every screen follows the theme colour.
+    NawflixWordmark(modifier.alpha(alpha))
 }

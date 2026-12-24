@@ -47,7 +47,7 @@ Mesures utiles : `adb shell dumpsys gfxinfo fr.nawfel.cinema` (images saccadées
 | Accueil façon plateforme de streaming | `ui/screens/home/CinemaHomeContent.kt` |
 | Dégradés incorporés au fond (un seul calque GPU) | `ui/components/CinemaScrimTransformation.kt` |
 | Barre du haut + logo | `CinemaScaffold.kt` |
-| Sons d'interface | `core/sound/UiSounds.kt`, générés par `scripts/generate_ui_sounds.py` |
+| Sons d'interface | `core/sound/UiSounds.kt`, préparés par `scripts/build_ui_sounds.ps1` (kit SND01), intro par `scripts/build_intro_sound.ps1` (Mixkit) |
 | Connexion Nuvio (email + mot de passe, QR en alternative) | `ui/screens/account/AuthQrSignInScreen.kt` |
 | Mises à jour intégrées (désactivées volontairement) | `app/src/full/.../core/build/AppFeaturePolicy.kt` |
 

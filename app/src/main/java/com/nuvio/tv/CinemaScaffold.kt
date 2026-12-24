@@ -1,7 +1,6 @@
 package com.nuvio.tv
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -18,15 +17,15 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.key.*
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import androidx.tv.material3.*
 import com.nuvio.tv.core.perf.NawflixPerformance
 import com.nuvio.tv.core.sound.UiSounds
+import com.nuvio.tv.ui.components.BrandColors
+import com.nuvio.tv.ui.components.NawflixWordmark
 import com.nuvio.tv.ui.navigation.NuvioNavHost
 import com.nuvio.tv.ui.theme.NuvioTheme
 
@@ -43,7 +42,7 @@ internal fun CinemaScaffold(
     onExit: () -> Unit
 ) {
     val tabs = remember {
-        listOf("Accueil" to "home", "Bibliothèque" to "library", "Recherche" to "search", "Découvrir" to "discover", "Réglage" to "settings")
+        listOf("Accueil" to "home", "Bibliothèque" to "library", "Recherche" to "search", "Découvrir" to "discover", "Réglages" to "settings")
     }
     val potato = NawflixPerformance.potato
     val accent = NuvioTheme.colors.Secondary
@@ -55,6 +54,9 @@ internal fun CinemaScaffold(
         if (routeBase != "home") navController.navigate("home") { popUpTo("home"); launchSingleTop = true }
         else onExit()
     }
+    val context = LocalContext.current
+    val onAccent = NuvioTheme.colors.OnSecondary
+    LaunchedEffect(accent, onAccent) { BrandColors.save(context, accent, onAccent) }
     // UI sounds stay silent while the player owns the screen.
     LaunchedEffect(currentRoute) { UiSounds.suspended = currentRoute?.startsWith("player/") == true }
     DisposableEffect(Unit) { onDispose { UiSounds.suspended = false; UiSounds.inTopBar = false } }
@@ -70,21 +72,7 @@ internal fun CinemaScaffold(
             }
         }
         if (root) {
-            // Logo on a transparent background: the N mark and the wordmark are drawn straight over the content.
-            Row(
-                modifier = Modifier.align(Alignment.TopStart).padding(start = 56.dp, top = 20.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Image(
-                    painter = painterResource(R.drawable.nawflix_mark),
-                    contentDescription = "Nawflix",
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.height(32.dp).aspectRatio(175f / 196f)
-                )
-                Text("NAWFLIX", fontSize = 17.sp, color = Color(0xFFE9EAEE),
-                    fontWeight = FontWeight.Light, letterSpacing = 3.sp)
-            }
+            NawflixWordmark(Modifier.align(Alignment.TopStart).padding(start = 56.dp, top = 20.dp).height(30.dp))
             Row(Modifier.align(Alignment.TopCenter).padding(top = 14.dp)
                 .onFocusChanged { UiSounds.inTopBar = it.hasFocus }
                 .onPreviewKeyEvent { event ->

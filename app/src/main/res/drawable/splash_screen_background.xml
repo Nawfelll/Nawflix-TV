@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
-    android:src="@drawable/nawflix_splash"
-    android:gravity="fill" />
+<!-- Plain colour: the intro draws the logo itself, a static one underneath would flash first. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="#0E0E10" />
+</shape>
