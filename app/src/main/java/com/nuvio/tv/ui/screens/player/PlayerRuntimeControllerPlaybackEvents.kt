@@ -833,7 +833,13 @@ internal fun PlayerRuntimeController.handleNaturalPlaybackEnded() {
                 "error=$hasFatalError durationMs=$duration positionMs=$position"
         )
         // Prevent PlayerScreen from dispatching onPlaybackEnded / next-episode navigation.
-        _uiState.update { it.copy(playbackEnded = false) }
+        _uiState.update {
+            it.copy(
+                playbackEnded = false,
+                // A dead source must not leave a playlist channel stuck on its last picture.
+                error = it.error ?: channel?.let { _ -> context.getString(com.nuvio.tv.R.string.error_unknown) }
+            )
+        }
         nextEpisodeAutoPlayJob?.cancel()
         nextEpisodeAutoPlayJob = null
         return
@@ -882,7 +888,15 @@ internal fun PlayerRuntimeController.currentWatchProgress(
     lastWatched = lastWatched
 )
 
+/** From here on an episode counts as watched on a playlist channel; before, it was skipped. */
+private const val CHANNEL_WATCHED_THRESHOLD = 0.8f
+
 internal fun PlayerRuntimeController.saveWatchProgressInternal(position: Long, duration: Long, syncRemote: Boolean = true) {
+    channel?.let { channel ->
+        channel.onPlaying(currentVideoId)
+        if (duration > 0L && position >= duration * CHANNEL_WATCHED_THRESHOLD) channel.onWatched(currentVideoId)
+        return
+    }
     if (contentType.equals("cloud", ignoreCase = true)) {
         saveCloudLibraryProgress(position, duration, completed = false)
         return
@@ -970,6 +984,7 @@ internal fun PlayerRuntimeController.refreshScrobbleItem() {
 }
 
 internal fun PlayerRuntimeController.buildScrobbleItem(): TrackingMediaReference? {
+    if (channel != null) return null
     val rawContentId = contentId ?: return null
     val isServerItem = ServerItemRef.isServerId(rawContentId)
     val parentMetaId = if (isServerItem) serverImdbId(rawContentId) ?: return null else rawContentId

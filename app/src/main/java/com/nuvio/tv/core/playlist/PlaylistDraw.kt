@@ -1,0 +1,83 @@
+package com.nuvio.tv.core.playlist
+
+import com.nuvio.tv.domain.model.PlaylistItem
+import com.nuvio.tv.domain.model.PlaylistPlay
+import com.nuvio.tv.domain.model.Video
+import com.nuvio.tv.ui.screens.player.PlayerNextEpisodeRules
+import kotlin.random.Random
+
+/**
+ * Draws like a TV channel. An episode never watched, or skipped, has a chance of 1. Watched to the
+ * end it drops to almost nothing, then climbs back up to a rerun, a bit likelier than the others.
+ * Two things bring it back and add up: days going by, and other episodes being watched.
+ */
+object PlaylistDraw {
+    const val JUST_WATCHED = 0.05
+    const val RERUN = 2.5
+    const val REST_MS = 14L * 24 * 60 * 60 * 1000
+
+    const val MOVIE_KEY = "movie"
+
+    fun episodeKey(season: Int?, episode: Int?): String = "$season:$episode"
+
+    /** @param plays what was watched, oldest first, each key at most once. */
+    fun weight(
+        key: String,
+        plays: List<PlaylistPlay>,
+        poolSize: Int,
+        now: Long,
+        rerun: Double = RERUN
+    ): Double {
+        val index = plays.indexOfLast { it.key == key }
+        if (index < 0) return 1.0
+        val days = (now - plays[index].at).coerceAtLeast(0L).toDouble() / REST_MS
+        val others = (plays.size - 1 - index) / (poolSize / 2.0).coerceAtLeast(1.0)
+        return JUST_WATCHED + (rerun - JUST_WATCHED) * (days + others).coerceAtMost(1.0)
+    }
+
+    /**
+     * Every title has the same chance, so a series with 800 episodes does not hide the short ones.
+     * A film just watched steps aside for a while, since drawing it again means the same film.
+     */
+    fun title(
+        titles: List<PlaylistItem>,
+        history: Map<String, List<PlaylistPlay>>,
+        now: Long,
+        random: Random = Random
+    ): PlaylistItem? {
+        val watched = titles.filter { it.isMovie }.mapNotNull { movie ->
+            history[movie.key]?.lastOrNull()?.let { PlaylistPlay(movie.key, it.at) }
+        }.sortedBy { it.at }
+        return pick(titles, random) { item ->
+            if (item.isMovie) weight(item.key, watched, titles.size, now, rerun = 1.0) else 1.0
+        }
+    }
+
+    /** @param lastKey the episode that was just on, left out unless it is the only one. */
+    fun episode(
+        videos: List<Video>,
+        plays: List<PlaylistPlay>,
+        lastKey: String?,
+        now: Long,
+        random: Random = Random
+    ): Video? {
+        val aired = videos.filter {
+            it.season != null && it.episode != null && it.available != false &&
+                PlayerNextEpisodeRules.hasEpisodeAired(it.released)
+        }
+        val pool = aired.filter { (it.season ?: 0) > 0 }.ifEmpty { aired }
+        val others = pool.filter { episodeKey(it.season, it.episode) != lastKey }.ifEmpty { pool }
+        return pick(others, random) { weight(episodeKey(it.season, it.episode), plays, pool.size, now) }
+    }
+
+    fun <T> pick(items: List<T>, random: Random, weightOf: (T) -> Double): T? {
+        if (items.isEmpty()) return null
+        val weights = items.map(weightOf)
+        var target = random.nextDouble() * weights.sum()
+        items.forEachIndexed { index, item ->
+            target -= weights[index]
+            if (target < 0) return item
+        }
+        return items.last()
+    }
+}

@@ -15,10 +15,14 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -26,9 +30,14 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.nuvio.tv.core.build.AppFeaturePolicy
 import com.nuvio.tv.core.party.PartyMedia
+import com.nuvio.tv.core.playlist.ChannelPick
+import com.nuvio.tv.core.playlist.PlaylistChannel
+import com.nuvio.tv.domain.model.resolveContentLanguage
 import com.nuvio.tv.domain.model.ExperienceMode
 import com.nuvio.tv.data.mediaserver.ServerCatalog
 import com.nuvio.tv.ui.screens.CatalogSeeAllScreen
+import dagger.hilt.android.EntryPointAccessors
+import kotlinx.coroutines.launch
 import com.nuvio.tv.ui.screens.ExperienceModeSelectionScreen
 import com.nuvio.tv.ui.screens.LayoutSelectionScreen
 import com.nuvio.tv.ui.screens.detail.MetaDetailsScreen
@@ -93,6 +102,65 @@ private fun PlaybackNavHost(
 
     fun isPlayerToStream(from: String, to: String): Boolean {
         return from.startsWith("player/") && to.startsWith("stream/")
+    }
+
+    val channel = remember(context) {
+        EntryPointAccessors.fromApplication(context.applicationContext, PlaylistChannel.Access::class.java)
+            .playlistChannel()
+    }
+    val channelScope = rememberCoroutineScope()
+
+    fun onPlaybackRoute(): Boolean {
+        val route = navController.currentDestination?.route.orEmpty()
+        return route.startsWith("stream/") || route.startsWith("player/")
+    }
+
+    // Leaving playback, whichever way, turns the playlist channel off.
+    DisposableEffect(navController, channel) {
+        val listener = NavController.OnDestinationChangedListener { _, _, _ ->
+            if (!onPlaybackRoute()) channel.stop()
+        }
+        navController.addOnDestinationChangedListener(listener)
+        onDispose { navController.removeOnDestinationChangedListener(listener) }
+    }
+
+    fun showOnChannel(pick: ChannelPick) {
+        val leaving = navController.currentDestination?.route?.takeIf { onPlaybackRoute() }
+        navController.navigate(
+            Screen.Stream.createRoute(
+                videoId = pick.videoId,
+                contentType = pick.title.type,
+                title = pick.meta.name,
+                poster = pick.meta.poster ?: pick.title.poster,
+                backdrop = pick.meta.backdropUrl ?: pick.title.background,
+                logo = pick.meta.logo ?: pick.title.logo,
+                season = pick.season,
+                episode = pick.episode,
+                episodeName = pick.episodeName,
+                year = pick.meta.releaseInfo,
+                contentId = pick.meta.id,
+                contentName = pick.meta.name,
+                startFromBeginning = true,
+                contentLanguage = pick.meta.resolveContentLanguage()
+            )
+        ) {
+            if (leaving != null) popUpTo(leaving) { inclusive = true }
+        }
+    }
+
+    fun continueChannel(failed: Boolean) {
+        channelScope.launch {
+            val pick = if (failed) channel.nextAfterFailure() else channel.next()
+            when {
+                // The user left while the next episode was being drawn.
+                !onPlaybackRoute() -> Unit
+                pick != null -> showOnChannel(pick)
+                else -> {
+                    Toast.makeText(context, R.string.playlist_nothing_to_play, Toast.LENGTH_LONG).show()
+                    navController.popBackStack()
+                }
+            }
+        }
     }
 
     fun openPartyMedia(media: PartyMedia) {
@@ -572,13 +640,19 @@ private fun PlaybackNavHost(
             val startFromBeginning = streamArgs
                 ?.getString("startFromBeginning")
                 ?.toBooleanStrictOrNull() == true
+            val onChannel = remember(backStackEntry) { channel.isShowing(streamArgs?.getString("videoId")) }
             StreamScreen(
+                onChannelSourceMissing = { continueChannel(failed = true) },
                 startFromBeginning = startFromBeginning,
                 restoreSourceSelection = restoreSourceSelection,
                 onSourceSelectionRestoreHandled = {
                     streamSavedState[SOURCE_SELECTION_RESTORE_STATE_KEY] = false
                 },
-                onBackPress = {
+                onBackPress = onBack@{
+                    if (onChannel) {
+                        navController.popBackStack()
+                        return@onBack
+                    }
                     val streamContentType = streamArgs?.getString("contentType").orEmpty()
                     val streamContentId = streamArgs?.getString("contentId").orEmpty()
                     val season = streamArgs?.getString("season")?.toIntOrNull()
@@ -900,8 +974,16 @@ private fun PlaybackNavHost(
                 }
             }
 
+            val onChannel = remember(backStackEntry) {
+                channel.isShowing(backStackEntry.arguments?.getString("videoId"))
+            }
             PlayerScreen(
-                onBackPress = { currentVideoId, currentSeason, currentEpisode, autoPlayEnabled, playbackCompleted ->
+                onChannelNext = ::continueChannel,
+                onBackPress = onBack@{ currentVideoId, currentSeason, currentEpisode, autoPlayEnabled, playbackCompleted ->
+                    if (onChannel) {
+                        navController.popBackStack()
+                        return@onBack
+                    }
                     val args = backStackEntry.arguments
                     val initialSeason = args?.getString("season")?.toIntOrNull()
                     val initialEpisode = args?.getString("episode")?.toIntOrNull()
@@ -1126,7 +1208,7 @@ private fun PlaybackNavHost(
                 },
                 onOpenPartyMedia = ::openPartyMedia,
                 onPlaybackErrorBack = {
-                    val returnedToStream = popBackToStream()
+                    val returnedToStream = if (onChannel) navController.popBackStack() else popBackToStream()
                     if (!returnedToStream) {
                         val args = backStackEntry.arguments
                         val videoId = args?.getString("videoId").orEmpty()
@@ -1214,6 +1296,11 @@ private fun PlaybackNavHost(
         composable(Screen.Library.route) {
             LibraryScreen(
                 showBuiltInHeader = !hideBuiltInHeaders,
+                onPlayPlaylist = { playlistId ->
+                    val pick = channel.start(playlistId)
+                    if (pick != null) showOnChannel(pick)
+                    pick != null
+                },
                 onNavigateToDetail = { itemId, itemType, addonBaseUrl ->
                     navController.navigate(Screen.Detail.createRoute(itemId, itemType, addonBaseUrl))
                 },

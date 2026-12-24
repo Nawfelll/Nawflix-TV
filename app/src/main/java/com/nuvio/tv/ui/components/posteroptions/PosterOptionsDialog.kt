@@ -11,7 +11,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Divider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -38,7 +41,9 @@ import com.nuvio.tv.core.tracking.supportsMembershipFor
 import com.nuvio.tv.domain.model.LibraryListTab
 import com.nuvio.tv.domain.model.localizedMembershipTitle
 import com.nuvio.tv.domain.model.LibrarySourceMode
+import com.nuvio.tv.domain.model.PlaylistItem
 import com.nuvio.tv.ui.components.NuvioDialog
+import com.nuvio.tv.ui.components.playlist.AddToPlaylistDialog
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
@@ -54,6 +59,7 @@ fun PosterOptionsDialog(
     onDismiss: () -> Unit,
     onDetails: () -> Unit,
     onToggleLibrary: () -> Unit,
+    onAddToPlaylist: () -> Unit,
     onToggleWatched: () -> Unit
 ) {
     val primaryFocusRequester = remember { FocusRequester() }
@@ -103,6 +109,17 @@ fun PosterOptionsDialog(
         }
 
         if (isMovie || isSeries) {
+            Button(
+                onClick = onAddToPlaylist,
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.colors(
+                    containerColor = NuvioTheme.colors.BackgroundCard,
+                    contentColor = NuvioTheme.colors.TextPrimary
+                )
+            ) {
+                Text(stringResource(R.string.playlist_add_to))
+            }
+
             Button(
                 onClick = onToggleWatched,
                 enabled = !isWatchedPending,
@@ -214,6 +231,11 @@ fun PosterOptionsHost(
     controller: PosterOptionsController,
     onNavigateToDetail: (id: String, type: String, addonBaseUrl: String) -> Unit
 ) {
+    var playlistItem by remember { mutableStateOf<PlaylistItem?>(null) }
+    playlistItem?.let { item ->
+        AddToPlaylistDialog(item = item, onDismiss = { playlistItem = null })
+    }
+
     val target = state.target
     if (target != null) {
         val isMovie = target.apiType.equals("movie", ignoreCase = true)
@@ -241,6 +263,18 @@ fun PosterOptionsHost(
                     controller.toggleLibrary()
                     controller.dismiss()
                 }
+            },
+            onAddToPlaylist = {
+                playlistItem = PlaylistItem(
+                    id = target.id,
+                    type = target.apiType,
+                    name = target.name,
+                    poster = target.poster,
+                    background = target.background,
+                    logo = target.logo,
+                    addonBaseUrl = state.addonBaseUrl.takeIf { it.isNotBlank() }
+                )
+                controller.dismiss()
             },
             onToggleWatched = {
                 if (isMovie) {

@@ -109,8 +109,15 @@ class PlayerRuntimeController(
     internal val party: com.nuvio.tv.core.party.PartyRepository,
     internal val profileId: Int,
     savedStateHandle: SavedStateHandle,
-    internal val scope: CoroutineScope
+    internal val scope: CoroutineScope,
+    private val playlistChannel: com.nuvio.tv.core.playlist.PlaylistChannel
 ) {
+    /**
+     * Set when a playlist is on like a TV channel: always from the start, no next episode of the
+     * same series, and nothing written to the watch history or sent to trackers.
+     */
+    internal val channel: com.nuvio.tv.core.playlist.PlaylistChannel? =
+        playlistChannel.takeIf { it.isShowing(savedStateHandle.get<String>("videoId")) }
 
     /** Resolved once so every `context.getString(...)` here follows the app language. */
     internal val context: Context = context.withAppLocale()

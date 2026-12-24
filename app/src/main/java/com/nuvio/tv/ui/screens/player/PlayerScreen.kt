@@ -180,6 +180,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.withContext
 
 private const val PLAYER_CONTROLS_FADE_DURATION_MS = 200
+private const val CHANNEL_ERROR_ZAP_DELAY_MS = 3_000L
 
 private fun PlayerUiState.returnFocusSeasonEpisode(completed: Boolean): Pair<Int?, Int?> {
     val next = nextEpisode?.takeIf {
@@ -210,7 +211,9 @@ fun PlayerScreen(
     onPlaybackEnded: ((nextVideoId: String?, nextSeason: Int?, nextEpisode: Int?, exitReason: PlayerExitReason?) -> Unit)? = null,
     onPlayRecommendation: (PostPlayRecommendation, manualSelection: Boolean) -> Unit = { _, _ -> },
     onOpenRecommendationDetails: (PostPlayRecommendation) -> Unit = {},
-    onOpenPartyMedia: (PartyMedia) -> Unit = {}
+    onOpenPartyMedia: (PartyMedia) -> Unit = {},
+    /** Playlist channel only: put on another random episode. [failed] when this one cannot play. */
+    onChannelNext: (failed: Boolean) -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val playerBadges = rememberPlayerBadges(viewModel, uiState)
@@ -283,6 +286,19 @@ fun PlayerScreen(
         exitDispatched = true
         viewModel.stopAndRelease()
         onPlaybackErrorBack()
+    }
+    val zapChannel: (Boolean) -> Unit = zapChannel@{ failed ->
+        if (exitDispatched) return@zapChannel
+        exitDispatched = true
+        viewModel.stopAndRelease()
+        onChannelNext(failed)
+    }
+    if (viewModel.isChannel) {
+        LaunchedEffect(uiState.error) {
+            if (uiState.error == null) return@LaunchedEffect
+            delay(CHANNEL_ERROR_ZAP_DELAY_MS)
+            zapChannel(true)
+        }
     }
     val dismissStreamInfoOverlay = {
         viewModel.onEvent(PlayerEvent.OnDismissStreamInfo)
@@ -455,6 +471,7 @@ fun PlayerScreen(
                 }
                 viewModel.consumePendingExitReason()
             }
+            shouldDispatchNatural && viewModel.isChannel -> zapChannel(false)
             shouldDispatchNatural -> {
                 viewModel.stopAndRelease()
                 val next = uiState.nextEpisode?.takeIf {
@@ -960,7 +977,10 @@ fun PlayerScreen(
                         KeyEvent.KEYCODE_CHANNEL_UP,
                         KeyEvent.KEYCODE_MEDIA_PREVIOUS,
                         KeyEvent.KEYCODE_CHANNEL_DOWN -> {
-                            if (uiState.chapters.isEmpty()) {
+                            if (viewModel.isChannel && keyEvent.nativeKeyEvent.keyCode != KeyEvent.KEYCODE_MEDIA_PREVIOUS) {
+                                zapChannel(false)
+                                true
+                            } else if (uiState.chapters.isEmpty()) {
                                 false
                             } else {
                                 val forward = keyEvent.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_MEDIA_NEXT ||
@@ -1592,7 +1612,9 @@ fun PlayerScreen(
                     else -> null
                 },
                 onPlayPause = { viewModel.onEvent(PlayerEvent.OnPlayPause) },
-                onPlayNextEpisode = { viewModel.onEvent(PlayerEvent.OnPlayNextEpisode) },
+                onPlayNextEpisode = {
+                    if (viewModel.isChannel) zapChannel(false) else viewModel.onEvent(PlayerEvent.OnPlayNextEpisode)
+                },
                 onSeekForward = { viewModel.onEvent(PlayerEvent.OnSeekForward) },
                 onSeekBackward = { viewModel.onEvent(PlayerEvent.OnSeekBackward) },
                 onSeekTo = { viewModel.onEvent(PlayerEvent.OnSeekTo(it)) },
@@ -1643,7 +1665,7 @@ fun PlayerScreen(
                             }
                         }
                     }
-                }.takeUnless { uiState.isServerStream },
+                }.takeUnless { uiState.isServerStream || viewModel.isChannel },
                 onShowStreamInfo = {
                     restoreStreamInfoFocus = true
                     viewModel.onEvent(PlayerEvent.OnShowStreamInfo)
@@ -2946,7 +2968,7 @@ private fun PlayerControlsOverlay(
                     val hasEpisodeContext = uiState.currentSeason != null && uiState.currentEpisode != null
                     val hasSubtitleControl = uiState.subtitleTracks.isNotEmpty() || uiState.addonSubtitles.isNotEmpty()
                     val hasAudioControl = uiState.audioTracks.isNotEmpty()
-                    val showNextEpisodeButton = uiState.nextEpisode?.hasAired == true &&
+                    val showNextEpisodeButton = viewModel.isChannel || uiState.nextEpisode?.hasAired == true &&
                         (uiState.postPlayMode as? PostPlayMode.AutoPlay)?.let {
                             !it.searching && it.countdownSec == null
                         } != false
@@ -2965,7 +2987,9 @@ private fun PlayerControlsOverlay(
                     if (showNextEpisodeButton) {
                         ControlButton(
                             icon = Icons.Default.SkipNext,
-                            contentDescription = stringResource(R.string.next_episode_label),
+                            contentDescription = stringResource(
+                                if (viewModel.isChannel) R.string.playlist_next else R.string.next_episode_label
+                            ),
                             onClick = onPlayNextEpisode,
                             upFocusRequester = progressUpTarget,
                             onDownKey = onHideControls,

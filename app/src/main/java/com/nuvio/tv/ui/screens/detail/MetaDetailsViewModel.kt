@@ -2805,6 +2805,16 @@ class MetaDetailsViewModel @Inject constructor(
         }
     }
 
+    fun playlistItem(meta: Meta) = com.nuvio.tv.domain.model.PlaylistItem(
+        id = meta.id,
+        type = meta.apiType,
+        name = meta.name,
+        poster = meta.poster,
+        background = meta.background,
+        logo = meta.logo,
+        addonBaseUrl = preferredAddonBaseUrl?.takeIf { it.isNotBlank() }
+    )
+
     private fun Meta.toLibraryEntryInput(): LibraryEntryInput {
         val year = Regex("(\\d{4})").find(releaseInfo ?: "")
             ?.groupValues

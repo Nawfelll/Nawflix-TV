@@ -2146,6 +2146,27 @@
     <string name="library_source_nuvio">NUVIO</string>
     <string name="library_source_trakt">TRAKT</string>
     <string name="library_source_saved">Enregistrés</string>
+    <string name="library_source_playlists">Playlists</string>
+    <string name="playlist_new">Nouvelle playlist</string>
+    <string name="playlist_add_to">Ajouter à une playlist</string>
+    <string name="playlist_start">Lancer</string>
+    <string name="playlist_starting">Ça démarre…</string>
+    <string name="playlist_next">Autre épisode au hasard</string>
+    <string name="playlist_open">Ouvrir</string>
+    <string name="playlist_rename">Renommer</string>
+    <string name="playlist_add_playlist">Y mettre une playlist</string>
+    <string name="playlist_remove_item">Retirer de la playlist</string>
+    <string name="playlist_delete_title">Supprimer « %1$s » ?</string>
+    <string name="playlist_delete_message">Les films et séries qu’elle contient restent dans Nawflix.</string>
+    <string name="playlist_empty_hint">Crée ta propre chaîne télé : mets des films et des séries dans une playlist, lance-la, et les épisodes s’enchaînent au hasard.</string>
+    <string name="playlist_channel_hint">%1$s · épisodes au hasard, comme à la télé</string>
+    <string name="playlist_no_title">Vide pour l’instant. Ouvre un film ou une série et choisis « Ajouter à une playlist ».</string>
+    <string name="playlist_nothing_to_play">Rien à lire dans cette playlist pour le moment.</string>
+    <plurals name="playlist_title_count">
+        <item quantity="one">%1$d titre</item>
+        <item quantity="many">%1$d titres</item>
+        <item quantity="other">%1$d titres</item>
+    </plurals>
     <string name="library_source_cloud">Cloud</string>
     <string name="library_watchlist">Liste de suivi</string>
     <string name="library_status_watching">En cours</string>

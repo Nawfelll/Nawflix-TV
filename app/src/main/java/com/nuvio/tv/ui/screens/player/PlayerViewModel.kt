@@ -102,6 +102,7 @@ class PlayerViewModel @Inject constructor(
     private val serverStreams: com.nuvio.tv.data.mediaserver.ServerStreams,
     partyRepository: com.nuvio.tv.core.party.PartyRepository,
     profileManager: com.nuvio.tv.core.profile.ProfileManager,
+    playlistChannel: com.nuvio.tv.core.playlist.PlaylistChannel,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
@@ -153,8 +154,13 @@ class PlayerViewModel @Inject constructor(
         profileId = savedStateHandle.get<String>("profileId")?.toIntOrNull()
             ?: profileManager.activeProfileId.value,
         savedStateHandle = savedStateHandle,
-        scope = viewModelScope
+        scope = viewModelScope,
+        playlistChannel = playlistChannel
     )
+
+    /** True while a playlist plays like a TV channel. */
+    val isChannel: Boolean
+        get() = controller.channel != null
 
     init {
         controller.bindParty()

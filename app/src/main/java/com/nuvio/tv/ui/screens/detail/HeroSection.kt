@@ -76,6 +76,7 @@ import com.nuvio.tv.ui.components.MDBListRatingsRow
 import com.nuvio.tv.ui.components.SynopsisDescription
 import com.nuvio.tv.ui.theme.NuvioTheme
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -107,6 +108,7 @@ fun HeroContentSection(
     isInLibrary: Boolean,
     onToggleLibrary: () -> Unit,
     onLibraryLongPress: () -> Unit,
+    onAddToPlaylist: () -> Unit,
     isMovieWatched: Boolean,
     isMovieWatchedPending: Boolean,
     onToggleMovieWatched: () -> Unit,
@@ -340,6 +342,13 @@ fun HeroContentSection(
                             onFocused = onHeroActionFocused
                         )
 
+                        LabelledActionButton(
+                            icon = Icons.AutoMirrored.Filled.PlaylistAdd,
+                            text = stringResource(R.string.playlist_add_to),
+                            onClick = onAddToPlaylist,
+                            onFocused = onHeroActionFocused
+                        )
+
                         if (meta.apiType == "movie") {
                             ActionIconButton(
                                 icon = if (isMovieWatched) {
@@ -511,6 +520,44 @@ internal fun PlayButton(
                 )
             }
         }
+    }
+}
+
+@OptIn(ExperimentalTvMaterial3Api::class, ExperimentalComposeUiApi::class)
+@Composable
+private fun LabelledActionButton(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    text: String,
+    onClick: () -> Unit,
+    onFocused: () -> Unit
+) {
+    Button(
+        onClick = onClick,
+        modifier = Modifier
+            .onFocusChanged { if (it.isFocused) onFocused() }
+            .focusProperties { up = FocusRequester.Cancel },
+        colors = ButtonDefaults.colors(
+            containerColor = Color.White.copy(alpha = .14f),
+            focusedContainerColor = Color.White,
+            contentColor = Color.White,
+            focusedContentColor = Color.Black
+        ),
+        shape = ButtonDefaults.shape(shape = HeroButtonShape),
+        border = ButtonDefaults.border(
+            focusedBorder = Border(
+                border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
+                shape = HeroButtonShape
+            )
+        ),
+        contentPadding = PaddingValues(horizontal = NuvioTheme.spacing.lg, vertical = 14.dp)
+    ) {
+        Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(20.dp))
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelLarge,
+            maxLines = 1,
+            modifier = Modifier.padding(start = NuvioTheme.spacing.sm)
+        )
     }
 }
 

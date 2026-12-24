@@ -129,7 +129,9 @@ fun StreamScreen(
     onSourceSelectionRestoreHandled: () -> Unit = {},
     onBackPress: () -> Unit,
     onStreamSelected: (StreamPlaybackInfo) -> Unit,
-    onAutoPlayResolved: (StreamPlaybackInfo) -> Unit
+    onAutoPlayResolved: (StreamPlaybackInfo) -> Unit,
+    /** Playlist channel only: no source could be found for this episode. */
+    onChannelSourceMissing: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val watchProgress by viewModel.watchProgress.collectAsStateWithLifecycle()
@@ -247,7 +249,11 @@ fun StreamScreen(
             showP2pConsentDialog = true
             return
         }
-        val preference = if (playbackInfo.isServerStream) PlayerPreference.INTERNAL else playerPreference ?: return
+        val preference = if (playbackInfo.isServerStream || viewModel.isChannel) {
+            PlayerPreference.INTERNAL
+        } else {
+            playerPreference ?: return
+        }
         if (uiState.isDirectAutoPlayFlow) {
             // Respect player preference even in direct autoplay flow
             when (preference) {
@@ -289,6 +295,12 @@ fun StreamScreen(
 
     BackHandler {
         onBackPress()
+    }
+
+    if (viewModel.isChannel) {
+        LaunchedEffect(uiState.autoPlayDecided, uiState.isDirectAutoPlayFlow) {
+            if (uiState.autoPlayDecided && !uiState.isDirectAutoPlayFlow) onChannelSourceMissing()
+        }
     }
 
     LaunchedEffect(uiState.autoPlayStream) {

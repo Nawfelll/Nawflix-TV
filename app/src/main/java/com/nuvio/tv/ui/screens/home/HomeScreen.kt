@@ -446,6 +446,11 @@ fun HomeScreen(
         }
     }
 
+    var playlistItem by remember { mutableStateOf<com.nuvio.tv.domain.model.PlaylistItem?>(null) }
+    playlistItem?.let { item ->
+        com.nuvio.tv.ui.components.playlist.AddToPlaylistDialog(item = item, onDismiss = { playlistItem = null })
+    }
+
     val selectedPoster = posterOptionsTarget
     if (selectedPoster != null) {
         val item = selectedPoster.item
@@ -474,6 +479,18 @@ fun HomeScreen(
                 } else {
                     viewModel.togglePosterLibrary(item, selectedPoster.addonBaseUrl)
                 }
+                posterOptionsTarget = null
+            },
+            onAddToPlaylist = {
+                playlistItem = com.nuvio.tv.domain.model.PlaylistItem(
+                    id = item.id,
+                    type = item.apiType,
+                    name = item.name,
+                    poster = item.poster,
+                    background = item.background,
+                    logo = item.logo,
+                    addonBaseUrl = selectedPoster.addonBaseUrl.takeIf { it.isNotBlank() }
+                )
                 posterOptionsTarget = null
             },
             onToggleWatched = {
@@ -677,7 +694,17 @@ private fun ModernHomeRoute(
     }
     var showImport by remember { mutableStateOf(false) }
     if (showImport) StremioImportDialog(viewModel.addonRepository) { showImport = false }
-    CinemaHomeContent(uiState, onNavigateToDetail, onContinueWatchingClick, { showImport = true }) { item ->
+    CinemaHomeContent(
+        state = uiState,
+        onDetail = onNavigateToDetail,
+        onResume = onContinueWatchingClick,
+        onImport = { showImport = true },
+        onOptions = onCatalogItemLongPress,
+        onResumeFromStart = onContinueWatchingStartFromBeginning,
+        onResumeRemove = { item ->
+            removeContinueWatching(item.contentId(), item.season(), item.episode(), item is ContinueWatchingItem.NextUp)
+        }
+    ) { item ->
         viewModel.togglePosterLibrary(item, item.sourceAddonBaseUrl)
     }
 }
@@ -696,6 +723,7 @@ private fun HomePosterOptionsDialog(
     onDismiss: () -> Unit,
     onDetails: () -> Unit,
     onToggleLibrary: () -> Unit,
+    onAddToPlaylist: () -> Unit,
     onToggleWatched: () -> Unit
 ) {
     val primaryFocusRequester = remember { FocusRequester() }
@@ -745,6 +773,17 @@ private fun HomePosterOptionsDialog(
         }
 
         if (isMovie || isSeries) {
+            Button(
+                onClick = onAddToPlaylist,
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.colors(
+                    containerColor = NuvioTheme.colors.BackgroundCard,
+                    contentColor = NuvioTheme.colors.TextPrimary
+                )
+            ) {
+                Text(stringResource(R.string.playlist_add_to))
+            }
+
             Button(
                 onClick = onToggleWatched,
                 enabled = !isWatchedPending,

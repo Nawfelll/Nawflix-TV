@@ -26,6 +26,7 @@ import coil3.SingletonImageLoader
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
@@ -62,6 +63,7 @@ import coil3.size.Size as CoilSize
 import com.nuvio.tv.core.perf.NawflixPerformance
 import com.nuvio.tv.domain.model.MetaPreview
 import com.nuvio.tv.ui.components.CinemaScrimTransformation
+import com.nuvio.tv.ui.components.ContinueWatchingOptionsDialog
 import com.nuvio.tv.ui.theme.NuvioTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -96,6 +98,9 @@ internal fun CinemaHomeContent(
     onDetail: (String, String, String) -> Unit,
     onResume: (ContinueWatchingItem) -> Unit,
     onImport: () -> Unit,
+    onOptions: (MetaPreview, String) -> Unit,
+    onResumeFromStart: (ContinueWatchingItem) -> Unit,
+    onResumeRemove: (ContinueWatchingItem) -> Unit,
     onLibrary: (MetaPreview) -> Unit
 ) {
     val potato = NawflixPerformance.potato
@@ -137,6 +142,8 @@ internal fun CinemaHomeContent(
             firstRequesters[index].requestFocus()
         }
     }
+    // Holding OK (or Menu) on a tile opens its options.
+    var resumeOptions by remember { mutableStateOf<ContinueWatchingItem?>(null) }
     val scrolledPastHero by remember {
         derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 24 }
     }
@@ -147,7 +154,7 @@ internal fun CinemaHomeContent(
                 itemsIndexed(resumeItems) { index, item ->
                     val entry = firstRequesters.getOrNull(index)
                         ?.let { firstShelfModifier(it, focusHero) } ?: Modifier
-                    val tile = Modifier.stopAtEnds(index, resumeItems.lastIndex).then(entry)
+                    val tile = Modifier.stopAtEnds(index, resumeItems.lastIndex).onHold { resumeOptions = item }.then(entry)
                     when (item) {
                         is ContinueWatchingItem.InProgress -> CinemaTile(
                             title = item.progress.name,
@@ -269,7 +276,8 @@ internal fun CinemaHomeContent(
                         onClick = { onDetail(item.id, item.apiType, item.sourceAddonBaseUrl.orEmpty()) },
                         onFocus = { if (!resumeFirst) firstFocused = index },
                         potato = potato,
-                        modifier = Modifier.stopAtEnds(index, count - 1).then(
+                        modifier = Modifier.stopAtEnds(index, count - 1)
+                            .onHold { onOptions(item, item.sourceAddonBaseUrl.orEmpty()) }.then(
                             firstRequesters.getOrNull(index)?.takeIf { !resumeFirst }
                                 ?.let { firstShelfModifier(it, focusHero) } ?: Modifier
                         )
@@ -288,6 +296,7 @@ internal fun CinemaHomeContent(
                             onFocus = {},
                             potato = potato,
                             modifier = Modifier.stopAtEnds(index, minOf(row.items.size, rowLimit) - 1)
+                                .onHold { onOptions(item, row.addonBaseUrl) }
                         )
                     }
                 }
@@ -316,13 +325,34 @@ internal fun CinemaHomeContent(
                         onClick = { onDetail(item.id, item.apiType, item.sourceAddonBaseUrl.orEmpty()) },
                         potato = potato,
                         modifier = Modifier.stopAtEnds(index, regeCineClubSelection.lastIndex)
+                            .onHold { onOptions(item, item.sourceAddonBaseUrl.orEmpty()) }
                     )
                 }
             }
         }
     }
-}
 
+    resumeOptions?.let { item ->
+        ContinueWatchingOptionsDialog(
+            item = item,
+            onDismiss = { resumeOptions = null },
+            onRemove = {
+                resumeOptions = null
+                onResumeRemove(item)
+                // The focused tile is about to disappear.
+                focusHero()
+            },
+            onDetails = {
+                resumeOptions = null
+                onDetail(item.contentId(), item.contentType(), "")
+            },
+            onStartFromBeginning = {
+                resumeOptions = null
+                onResumeFromStart(item)
+            }
+        )
+    }
+}
 private const val CONTINUE_KEY = "continue-watching"
 private const val WEEKLY_KEY = "weekly-movies"
 private const val REGE_KEY = "rege-cine-club-films"
@@ -342,6 +372,33 @@ private fun firstShelfModifier(entry: FocusRequester, onUp: () -> Unit): Modifie
 private fun Modifier.stopAtEnds(index: Int, last: Int): Modifier = onPreviewKeyEvent {
     it.type == KeyEventType.KeyDown &&
         ((index == 0 && it.key == Key.DirectionLeft) || (index == last && it.key == Key.DirectionRight))
+}
+
+/** Holding OK, or the Menu key. The release that follows must not count as a click. */
+private fun Modifier.onHold(action: () -> Unit): Modifier = composed {
+    val held = remember { mutableStateOf(false) }
+    onPreviewKeyEvent {
+        val native = it.nativeKeyEvent
+        val select = it.key == Key.DirectionCenter || it.key == Key.Enter || it.key == Key.NumPadEnter
+        when {
+            it.type == KeyEventType.KeyDown && native.repeatCount == 0 && it.key != Key.Menu -> {
+                held.value = false
+                false
+            }
+            it.type == KeyEventType.KeyDown && (select || it.key == Key.Menu) -> {
+                if (!held.value) {
+                    held.value = true
+                    action()
+                }
+                true
+            }
+            it.type == KeyEventType.KeyUp && held.value && (select || it.key == Key.Menu) -> {
+                held.value = false
+                true
+            }
+            else -> false
+        }
+    }
 }
 
 /** "Popular" alone is ambiguous when movies and series both have one: add the content type. */
