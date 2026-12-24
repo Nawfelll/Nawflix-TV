@@ -1,44 +1,24 @@
 package com.nuvio.tv.core.runtime
 
-import android.app.AlarmManager
-import android.app.PendingIntent
 import android.content.Context
-import android.os.Process
-import android.os.SystemClock
+import android.content.Intent
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlin.system.exitProcess
 
 @Singleton
 class AppRestarter @Inject constructor(
     @param:ApplicationContext private val context: Context
 ) {
+    /**
+     * Starts the app again in a new process. The new task is asked for while the app is still on screen:
+     * Android 14 refuses to open an activity from an alarm once the app is gone.
+     */
     fun restart(): Boolean {
-        val launchIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)
+        val component = context.packageManager.getLaunchIntentForPackage(context.packageName)?.component
             ?: return false
-        launchIntent.addFlags(
-            android.content.Intent.FLAG_ACTIVITY_NEW_TASK or
-                android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK
-        )
-        val pendingIntent = PendingIntent.getActivity(
-            context,
-            RESTART_REQUEST_CODE,
-            launchIntent,
-            PendingIntent.FLAG_CANCEL_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        alarmManager.set(
-            AlarmManager.ELAPSED_REALTIME,
-            SystemClock.elapsedRealtime() + RESTART_DELAY_MS,
-            pendingIntent
-        )
-        Process.killProcess(Process.myPid())
-        exitProcess(0)
-    }
-
-    private companion object {
-        const val RESTART_REQUEST_CODE = 8842
-        const val RESTART_DELAY_MS = 400L
+        context.startActivity(Intent.makeRestartActivityTask(component).setPackage(context.packageName))
+        Runtime.getRuntime().exit(0)
+        return true
     }
 }
