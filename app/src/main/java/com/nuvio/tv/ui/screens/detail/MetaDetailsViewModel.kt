@@ -30,6 +30,8 @@ import com.nuvio.tv.core.tracking.TrackingMembershipRemovalConfirmation
 import com.nuvio.tv.core.tracking.toggleTrackingMembershipSelection
 import com.nuvio.tv.domain.model.Meta
 import com.nuvio.tv.domain.model.MetaTrailer
+import com.nuvio.tv.core.playlist.PlaylistDraw
+import com.nuvio.tv.core.playlist.SeriesOrder
 import com.nuvio.tv.domain.model.NextToWatch
 import com.nuvio.tv.domain.model.TmdbSettings
 import com.nuvio.tv.domain.model.TraktCommentReview
@@ -64,6 +66,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -105,6 +108,7 @@ class MetaDetailsViewModel @Inject constructor(
     private val profileManager: ProfileManager,
     private val metaDetailsSessionState: MetaDetailsSessionState,
     private val watchedSeriesStateHolder: com.nuvio.tv.data.local.WatchedSeriesStateHolder,
+    private val seriesPlaces: com.nuvio.tv.core.playlist.SeriesPlaces,
     val posterOptions: com.nuvio.tv.ui.components.posteroptions.PosterOptionsController,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
@@ -370,6 +374,7 @@ class MetaDetailsViewModel @Inject constructor(
             is MetaDetailsEvent.OnToggleEpisodeWatched -> toggleEpisodeWatched(event.video)
             is MetaDetailsEvent.OnMarkSeasonWatched -> markSeasonWatched(event.season)
             is MetaDetailsEvent.OnMarkSeasonUnwatched -> markSeasonUnwatched(event.season)
+            is MetaDetailsEvent.OnResumeFromEpisode -> resumeFromEpisode(event.video)
             is MetaDetailsEvent.OnMarkPreviousEpisodesWatched -> markPreviousEpisodesWatched(event.video)
             is MetaDetailsEvent.OnMarkPreviousSeasonsWatched -> markPreviousSeasonsWatched(event.season)
             MetaDetailsEvent.OnLibraryLongPress -> openListPicker()
@@ -595,6 +600,14 @@ class MetaDetailsViewModel @Inject constructor(
                 reevaluateSeriesWatchedBadge()
                 calculateNextToWatch()
             }
+        }
+        // A playlist, a zapped episode or "resume from here" moved the series on.
+        viewModelScope.launch {
+            _uiState.map { it.meta?.apiType }.distinctUntilChanged()
+                .combine(_effectiveContentId) { type, id -> type to id }
+                .flatMapLatest { (type, id) -> if (type == null) flowOf(null) else seriesPlaces.observe(type, id) }
+                .distinctUntilChanged()
+                .collectLatest { if (it != null) calculateNextToWatch(force = true) }
         }
         // Re-calculate next-to-watch when "furthest episode" preference changes
         viewModelScope.launch {
@@ -1865,7 +1878,7 @@ class MetaDetailsViewModel @Inject constructor(
         }
     }
 
-    private fun calculateNextToWatch() {
+    private fun calculateNextToWatch(force: Boolean = false) {
         val meta = _uiState.value.meta ?: return
         val progressMap = _uiState.value.episodeProgressMap
         val watchedEpisodes = _uiState.value.watchedEpisodes
@@ -1875,7 +1888,7 @@ class MetaDetailsViewModel @Inject constructor(
         // Don't override an existing nextToWatch with a computation from empty progress data.
         // The inline computation in applyMetaWithEnrichment reads directly from the repo
         // and may have better data than the UI state observer at this point.
-        if (isSeries && progressMap.isEmpty() && watchedEpisodes.isEmpty() && _uiState.value.nextToWatch != null) {
+        if (!force && isSeries && progressMap.isEmpty() && watchedEpisodes.isEmpty() && _uiState.value.nextToWatch != null) {
             return
         }
 
@@ -1935,6 +1948,8 @@ class MetaDetailsViewModel @Inject constructor(
 
         val nonSpecialEpisodes = allEpisodes.filter { (it.season ?: 0) > 0 }
         val episodePool = if (nonSpecialEpisodes.isNotEmpty()) nonSpecialEpisodes else allEpisodes
+        nextFromPlace(meta, episodePool, progressMap)?.let { return it }
+
         val useFurthestEpisode = layoutPreferenceDataStore.nextUpFromFurthestEpisode.first()
         val latestSeriesProgress = if (useFurthestEpisode) {
             // When using furthest episode mode, consider both progressMap entries
@@ -2021,6 +2036,59 @@ class MetaDetailsViewModel @Inject constructor(
             defaultEpisode = defaultEpisode,
             isRewatchMode = !useFurthestEpisode
         )
+    }
+
+    /**
+     * The episode that comes next, shared with the playlists played in order. An episode left halfway since then
+     * is offered first. Null when the series has not been started.
+     */
+    private suspend fun nextFromPlace(
+        meta: Meta,
+        episodes: List<Video>,
+        progressMap: Map<Pair<Int, Int>, WatchProgress>
+    ): NextToWatch? {
+        val place = seriesPlaces.placeOf(meta.apiType, _effectiveContentId.value, meta.videos) ?: return null
+        val index = SeriesOrder.nextIndex(episodes, place.key)
+        val next = episodes[index]
+        val halfway = progressMap.values
+            .filter {
+                shouldResumeProgress(it) && it.lastWatched > place.at && it.season != null && it.episode != null &&
+                    PlaylistDraw.episodeKey(it.season, it.episode) != place.key
+            }
+            .maxByOrNull { it.lastWatched }
+            ?: progressMap[next.season to next.episode]?.takeIf(::shouldResumeProgress)
+        if (halfway != null) {
+            val video = episodes.firstOrNull { it.season == halfway.season && it.episode == halfway.episode }
+            return NextToWatch(
+                watchProgress = halfway,
+                isResume = true,
+                nextVideoId = video?.id ?: halfway.videoId,
+                nextSeason = halfway.season,
+                nextEpisode = halfway.episode,
+                displayText = localizedContext.getString(R.string.detail_btn_resume_episode, halfway.season, halfway.episode)
+            )
+        }
+        return NextToWatch(
+            watchProgress = null,
+            isResume = false,
+            nextVideoId = next.id,
+            nextSeason = next.season,
+            nextEpisode = next.episode,
+            displayText = localizedContext.getString(
+                if (index == 0) R.string.detail_btn_play_episode else R.string.detail_btn_next_episode,
+                next.season, next.episode
+            )
+        )
+    }
+
+    private fun resumeFromEpisode(video: Video) {
+        val meta = _uiState.value.meta ?: return
+        val season = video.season ?: return
+        val episode = video.episode ?: return
+        viewModelScope.launch {
+            seriesPlaces.resumeFrom(meta.apiType, _effectiveContentId.value, season, episode)
+            showMessage(localizedContext.getString(R.string.detail_resume_from_here_done, season, episode))
+        }
     }
 
     private fun buildNextToWatchFromLatestProgress(

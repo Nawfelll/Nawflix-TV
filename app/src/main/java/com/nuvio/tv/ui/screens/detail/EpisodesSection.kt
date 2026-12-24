@@ -399,6 +399,7 @@ fun EpisodesRow(
     onOpenEpisodeComments: (Video) -> Unit = {},
     showOpenEpisodeComments: Boolean = false,
     onMarkPreviousEpisodesWatched: (Video) -> Unit = {},
+    onResumeFromEpisode: ((Video) -> Unit)? = null,
     upFocusRequester: FocusRequester,
     downFocusRequester: FocusRequester? = null,
     episodeFocusRequesters: MutableMap<String, FocusRequester> = mutableMapOf(),
@@ -631,7 +632,15 @@ fun EpisodesRow(
             onMarkPreviousEpisodesWatched = {
                 onMarkPreviousEpisodesWatched(selectedEpisode)
                 optionsEpisode = null
-            }
+            },
+            onResumeFromHere = onResumeFromEpisode
+                ?.takeIf { (selectedEpisode.season ?: 0) > 0 && selectedEpisode.episode != null }
+                ?.let { resumeFrom ->
+                    {
+                        resumeFrom(selectedEpisode)
+                        optionsEpisode = null
+                    }
+                }
         )
     }
 }

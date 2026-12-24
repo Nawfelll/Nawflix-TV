@@ -888,6 +888,31 @@ internal fun PlayerRuntimeController.currentWatchProgress(
     lastWatched = lastWatched
 )
 
+/** Passes the current episode for good. The screen then moves a playlist channel on; a series goes on by itself. */
+private fun PlayerRuntimeController.zapEpisode() {
+    channel?.let {
+        it.onZapped(currentVideoId)
+        return
+    }
+    if (!isPartyControlLocked) {
+        val type = contentType
+        val id = contentId
+        val videos = metaVideos
+        val season = currentSeason
+        val episode = currentEpisode
+        val videoId = currentVideoId
+        if (!type.isNullOrEmpty() && !id.isNullOrEmpty() && season != null && episode != null) {
+            scope.launch(kotlinx.coroutines.NonCancellable) {
+                runCatching {
+                    val seriesId = watchProgressRepository.normalizeParentContentId(id, videoId, profileId)
+                    seriesPlaces.zap(type, seriesId, videos, season, episode)
+                }.onFailure { Log.w(PlayerRuntimeController.TAG, "Zapped episode could not be saved", it) }
+            }
+        }
+    }
+    playNextEpisode(userInitiated = true)
+}
+
 /** From here on an episode counts as watched on a playlist channel; before, it was skipped. */
 private const val CHANNEL_WATCHED_THRESHOLD = 0.8f
 
@@ -927,6 +952,9 @@ internal fun PlayerRuntimeController.saveWatchProgressInternal(position: Long, d
                         profileId = profileId,
                         broadcastTrackingHistory = false
                     )
+                    if (progress.season != null && progress.episode != null) {
+                        runCatching { seriesPlaces.placeOf(parentContentType, effectiveContentId, metaVideos) }
+                    }
                 }
                 runCatching { tvRecommendationManager.onProgressRemoved(normalizedProgress.contentId) }
             } else if (!hasMarkedCurrentEpisodeCompleted) {
@@ -1932,6 +1960,7 @@ fun PlayerRuntimeController.onEvent(event: PlayerEvent) {
         PlayerEvent.OnPlayNextEpisode -> {
             playNextEpisode(userInitiated = true)
         }
+        PlayerEvent.OnZapEpisode -> zapEpisode()
         PlayerEvent.OnDismissNextEpisodeCard -> {
             nextEpisodeAutoPlayJob?.cancel()
             nextEpisodeAutoPlayJob = null

@@ -123,6 +123,7 @@ sealed class MetaDetailsEvent {
     data class OnToggleEpisodeWatched(val video: Video) : MetaDetailsEvent()
     data class OnMarkSeasonWatched(val season: Int) : MetaDetailsEvent()
     data class OnMarkSeasonUnwatched(val season: Int) : MetaDetailsEvent()
+    data class OnResumeFromEpisode(val video: Video) : MetaDetailsEvent()
     data class OnMarkPreviousEpisodesWatched(val video: Video) : MetaDetailsEvent()
     data class OnMarkPreviousSeasonsWatched(val season: Int) : MetaDetailsEvent()
     data object OnLibraryLongPress : MetaDetailsEvent()

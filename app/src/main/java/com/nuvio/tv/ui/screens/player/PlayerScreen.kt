@@ -64,6 +64,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.AspectRatio
+import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ClosedCaption
@@ -1615,6 +1616,10 @@ fun PlayerScreen(
                 onPlayNextEpisode = {
                     if (viewModel.isChannel) zapChannel(false) else viewModel.onEvent(PlayerEvent.OnPlayNextEpisode)
                 },
+                onZap = {
+                    viewModel.onEvent(PlayerEvent.OnZapEpisode)
+                    if (viewModel.isChannel) zapChannel(false)
+                },
                 onSeekForward = { viewModel.onEvent(PlayerEvent.OnSeekForward) },
                 onSeekBackward = { viewModel.onEvent(PlayerEvent.OnSeekBackward) },
                 onSeekTo = { viewModel.onEvent(PlayerEvent.OnSeekTo(it)) },
@@ -2745,6 +2750,7 @@ private fun PlayerControlsOverlay(
     progressBarUpFocusRequester: FocusRequester? = null,
     onPlayPause: () -> Unit,
     onPlayNextEpisode: () -> Unit,
+    onZap: () -> Unit,
     onSeekForward: () -> Unit,
     onSeekBackward: () -> Unit,
     onSeekTo: (Long) -> Unit,
@@ -2991,6 +2997,16 @@ private fun PlayerControlsOverlay(
                                 if (viewModel.isChannel) R.string.playlist_next else R.string.next_episode_label
                             ),
                             onClick = onPlayNextEpisode,
+                            upFocusRequester = progressUpTarget,
+                            onDownKey = onHideControls,
+                            onFocused = onResetHideTimer
+                        )
+                        // Next goes on without judging the episode; this one drops it for good.
+                        ControlButton(
+                            icon = Icons.Default.Block,
+                            label = stringResource(R.string.player_zap),
+                            contentDescription = stringResource(R.string.player_zap),
+                            onClick = onZap,
                             upFocusRequester = progressUpTarget,
                             onDownKey = onHideControls,
                             onFocused = onResetHideTimer
@@ -3277,6 +3293,8 @@ private fun ReportControlButton(
     }
 }
 
+private val ZAP_BUTTON_WIDTH = 116.dp
+
 @Composable
 private fun ControlButton(
     icon: ImageVector,
@@ -3288,7 +3306,9 @@ private fun ControlButton(
     enabled: Boolean = true,
     onDownKey: (() -> Unit)? = null,
     onFocused: (() -> Unit)? = null,
-    contentColor: Color = Color.White
+    contentColor: Color = Color.White,
+    /** Written next to the icon, in a pill instead of a circle. */
+    label: String? = null
 ) {
     var isFocused by remember { mutableStateOf(false) }
 
@@ -3296,7 +3316,10 @@ private fun ControlButton(
         onClick = onClick,
         enabled = enabled,
         modifier = Modifier
-            .size(NuvioTheme.spacing.xxxl)
+            .then(
+                if (label == null) Modifier.size(NuvioTheme.spacing.xxxl)
+                else Modifier.padding(horizontal = NuvioTheme.spacing.xs).height(40.dp).width(ZAP_BUTTON_WIDTH)
+            )
             .then(
                 if (focusRequester != null) Modifier.focusRequester(focusRequester)
                 else Modifier
@@ -3334,14 +3357,22 @@ private fun ControlButton(
                 if (it.isFocused) onFocused?.invoke()
             },
         colors = IconButtonDefaults.colors(
-            containerColor = Color.Transparent,
+            containerColor = if (label == null) Color.Transparent else Color.White.copy(alpha = 0.16f),
             focusedContainerColor = Color.White,
             contentColor = contentColor,
             focusedContentColor = Color.Black
         ),
         shape = IconButtonDefaults.shape(shape = CircleShape)
     ) {
-        if (iconPainter != null) {
+        if (label != null) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(20.dp))
+                Text(text = label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+            }
+        } else if (iconPainter != null) {
             Icon(
                 painter = iconPainter,
                 contentDescription = contentDescription,

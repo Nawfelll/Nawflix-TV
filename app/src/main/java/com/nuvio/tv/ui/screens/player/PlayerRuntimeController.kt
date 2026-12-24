@@ -110,7 +110,8 @@ class PlayerRuntimeController(
     internal val profileId: Int,
     savedStateHandle: SavedStateHandle,
     internal val scope: CoroutineScope,
-    private val playlistChannel: com.nuvio.tv.core.playlist.PlaylistChannel
+    private val playlistChannel: com.nuvio.tv.core.playlist.PlaylistChannel,
+    internal val seriesPlaces: com.nuvio.tv.core.playlist.SeriesPlaces
 ) {
     /**
      * Set when a playlist is on like a TV channel: always from the start, no next episode of the

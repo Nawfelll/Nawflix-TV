@@ -3,6 +3,7 @@ package com.nuvio.tv.data.local
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.nuvio.tv.core.playlist.SeriesPlace
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.domain.model.Playlist
 import com.nuvio.tv.domain.model.PlaylistItem
@@ -59,12 +60,23 @@ class PlaylistStore @Inject constructor(
     /** What was watched to the end from a playlist, by title, oldest first. */
     suspend fun history(): Map<String, List<PlaylistPlay>> = readHistory(store().data.first()[HISTORY])
 
-    /** The last episode watched of each series when playing in order. */
-    suspend fun lastInOrder(): Map<String, String> = readOrder(store().data.first()[ORDER])
+    /** Where a series stands, by title. */
+    suspend fun place(titleKey: String): SeriesPlace? = readOrder(store().data.first()[ORDER])[titleKey]?.let(::readPlace)
 
-    suspend fun recordInOrder(titleKey: String, episodeKey: String) {
-        store().edit { it[ORDER] = orderAdapter.toJson(readOrder(it[ORDER]) + (titleKey to episodeKey)) }
+    fun observePlace(titleKey: String): Flow<SeriesPlace?> = profileManager.activeProfileId
+        .flatMapLatest { profileId -> factory.get(profileId, FEATURE).data }
+        .map { it[ORDER] }
+        .distinctUntilChanged()
+        .map { readOrder(it)[titleKey]?.let(::readPlace) }
+        .distinctUntilChanged()
+
+    suspend fun savePlace(titleKey: String, place: SeriesPlace) {
+        store().edit { it[ORDER] = orderAdapter.toJson(readOrder(it[ORDER]) + (titleKey to "${place.key}@${place.at}")) }
     }
+
+    /** Version 2.0.0 wrote no date. */
+    private fun readPlace(saved: String) =
+        SeriesPlace(saved.substringBefore('@'), saved.substringAfter('@', "").toLongOrNull() ?: 0L)
 
     suspend fun setHiddenSeasons(id: String, itemKey: String, seasons: List<Int>) = edit { all ->
         all.map { playlist ->

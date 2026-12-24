@@ -2163,6 +2163,9 @@
         <item quantity="other">Season %1$d · %2$d episodes</item>
     </plurals>
     <string name="playlist_starting">Starting…</string>
+    <string name="episodes_resume_from_here">Resume from here</string>
+    <string name="detail_resume_from_here_done">The series now goes on from S%1$d E%2$d</string>
+    <string name="player_zap">Zap</string>
     <string name="playlist_next">Another episode</string>
     <string name="playlist_open">Open</string>
     <string name="playlist_rename">Rename</string>

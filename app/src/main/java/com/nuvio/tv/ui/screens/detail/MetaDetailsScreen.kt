@@ -971,6 +971,9 @@ fun MetaDetailsScreen(
                     onMarkSeasonUnwatched = { season ->
                         viewModel.onEvent(MetaDetailsEvent.OnMarkSeasonUnwatched(season))
                     },
+                    onResumeFromEpisode = { video ->
+                        viewModel.onEvent(MetaDetailsEvent.OnResumeFromEpisode(video))
+                    },
                     onMarkPreviousEpisodesWatched = { video ->
                         viewModel.onEvent(MetaDetailsEvent.OnMarkPreviousEpisodesWatched(video))
                     },
@@ -1271,6 +1274,7 @@ private fun MetaDetailsContent(
     onToggleEpisodeWatched: (Video) -> Unit,
     onMarkSeasonWatched: (Int) -> Unit,
     onMarkSeasonUnwatched: (Int) -> Unit,
+    onResumeFromEpisode: (Video) -> Unit,
     onMarkPreviousEpisodesWatched: (Video) -> Unit,
     onMarkPreviousSeasonsWatched: (Int) -> Unit,
     isSeasonFullyWatched: (Int) -> Boolean,
@@ -2614,6 +2618,9 @@ private fun MetaDetailsContent(
                             onOpenEpisodeComments = episodeCommentsClick,
                             showOpenEpisodeComments = shouldShowCommentsSection,
                             onMarkPreviousEpisodesWatched = onMarkPreviousEpisodesWatched,
+                            onResumeFromEpisode = onResumeFromEpisode.takeIf {
+                                meta.apiType.equals("series", ignoreCase = true) || meta.apiType.equals("tv", ignoreCase = true)
+                            },
                             upFocusRequester = if (showSeasonTabs) selectedSeasonFocusRequester else (heroPlayFocusRequester ?: heroPlayButtonFocusRequester),
                             downFocusRequester = episodesDownFocusRequester,
                             episodeFocusRequesters = seasonEpisodeFocusRequesters,

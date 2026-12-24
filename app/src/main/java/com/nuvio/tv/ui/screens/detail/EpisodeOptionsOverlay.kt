@@ -110,6 +110,7 @@ internal fun EpisodeOptionsOverlay(
     onMarkSeasonWatched: () -> Unit = {},
     onMarkSeasonUnwatched: () -> Unit = {},
     onMarkPreviousEpisodesWatched: () -> Unit = {},
+    onResumeFromHere: (() -> Unit)? = null,
     showWatchedActions: Boolean = true,
     isCurrentlyPlaying: Boolean = false,
     onNavigateEpisode: ((Int) -> Unit)? = null
@@ -218,6 +219,14 @@ internal fun EpisodeOptionsOverlay(
                 EpisodeOverlayAction(
                     label = stringResource(R.string.episodes_mark_previous_watched),
                     onClick = onMarkPreviousEpisodesWatched
+                )
+            )
+        }
+        if (onResumeFromHere != null) {
+            add(
+                EpisodeOverlayAction(
+                    label = stringResource(R.string.episodes_resume_from_here),
+                    onClick = onResumeFromHere
                 )
             )
         }

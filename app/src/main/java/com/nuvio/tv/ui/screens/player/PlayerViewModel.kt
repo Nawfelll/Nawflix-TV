@@ -103,6 +103,7 @@ class PlayerViewModel @Inject constructor(
     partyRepository: com.nuvio.tv.core.party.PartyRepository,
     profileManager: com.nuvio.tv.core.profile.ProfileManager,
     playlistChannel: com.nuvio.tv.core.playlist.PlaylistChannel,
+    seriesPlaces: com.nuvio.tv.core.playlist.SeriesPlaces,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
@@ -155,7 +156,8 @@ class PlayerViewModel @Inject constructor(
             ?: profileManager.activeProfileId.value,
         savedStateHandle = savedStateHandle,
         scope = viewModelScope,
-        playlistChannel = playlistChannel
+        playlistChannel = playlistChannel,
+        seriesPlaces = seriesPlaces
     )
 
     /** True while a playlist plays like a TV channel. */
