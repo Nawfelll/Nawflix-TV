@@ -42,8 +42,11 @@ class ServerPlayback internal constructor(
         return playback
     }
 
-    fun canFallback(url: String?): Boolean =
-        url?.let { synchronized(lock) { active[it] } }?.playback?.playMethod == ServerPlayMethod.DIRECT_PLAY
+    fun canFallback(url: String?): Boolean {
+        val playback = url?.let { synchronized(lock) { active[it] } }?.playback ?: return false
+        // Nothing can convert the file of a disk.
+        return playback.playMethod == ServerPlayMethod.DIRECT_PLAY && !playback.target.item.isOnDisk
+    }
 
     suspend fun fallback(url: String?): ServerPlaybackSession? {
         val failed = url?.let { synchronized(lock) { active[it] } } ?: return null

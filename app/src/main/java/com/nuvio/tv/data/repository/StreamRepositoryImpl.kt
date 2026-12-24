@@ -214,6 +214,22 @@ class StreamRepositoryImpl @Inject constructor(
                 val totalJobs = streamAddons.size + 1 + serverSources.size
                 val completedJobs = java.util.concurrent.atomic.AtomicInteger(0)
 
+                // A file of the plugged disk comes first: it is there at once and must win over anything online.
+                val (diskSources, networkSources) = serverSources.partition { it.onDisk }
+                diskSources.forEach { source ->
+                    try {
+                        val streams = source.load()
+                        if (streams.isNotEmpty()) {
+                            resultChannel.send(AddonStreams(addonName = source.name, addonLogo = null, streams = streams))
+                        }
+                    } catch (e: Exception) {
+                        if (e is CancellationException) throw e
+                        Log.w(TAG, "Disk lookup failed: ${e.message}")
+                    } finally {
+                        completedJobs.incrementAndGet()
+                    }
+                }
+
                 // Launch addon jobs
                 streamAddons.forEach { addon ->
                     launch {
@@ -272,7 +288,7 @@ class StreamRepositoryImpl @Inject constructor(
                     }
                 }
 
-                serverSources.forEach { source ->
+                networkSources.forEach { source ->
                     launch {
                         try {
                             val streams = source.load()

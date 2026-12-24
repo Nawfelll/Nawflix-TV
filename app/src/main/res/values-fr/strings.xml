@@ -2148,6 +2148,9 @@
     <string name="library_source_saved">Enregistrés</string>
     <string name="playlist_new">Nouvelle playlist</string>
     <string name="playlist_add_to">Ajouter à une playlist</string>
+    <string name="playlist_held_one">Dans %1$s</string>
+    <string name="playlist_held_two">Dans %1$s et %2$s</string>
+    <string name="playlist_held_many">Dans %1$d playlists</string>
     <string name="playlist_start">Lancer au hasard</string>
     <string name="playlist_start_in_order">Lancer dans l’ordre</string>
     <string name="playlist_seasons">Changer les saisons</string>

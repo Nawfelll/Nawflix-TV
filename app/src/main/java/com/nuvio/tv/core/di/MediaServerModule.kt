@@ -1,5 +1,6 @@
 package com.nuvio.tv.core.di
 
+import android.content.Context
 import android.os.Build
 import com.nuvio.tv.BuildConfig
 import com.nuvio.tv.core.network.NoDelaySocketFactory
@@ -8,12 +9,15 @@ import com.nuvio.tv.core.sync.SyncClientIdentity
 import com.nuvio.tv.data.local.ProfileDataStore
 import com.nuvio.tv.data.mediaserver.AndroidServerPersistence
 import com.nuvio.tv.data.mediaserver.ServerRepository
+import com.nuvio.tv.data.mediaserver.disk.DiskLibrary
+import com.nuvio.tv.data.mediaserver.disk.DiskProvider
 import com.nuvio.tv.data.mediaserver.emby.EmbyProvider
 import com.nuvio.tv.data.mediaserver.jellyfin.JellyfinProvider
 import com.nuvio.tv.data.mediaserver.mediabrowser.ServerClientIdentity
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
 import java.util.concurrent.TimeUnit
@@ -32,6 +36,8 @@ object MediaServerModule {
     fun repository(
         persistence: AndroidServerPersistence,
         identity: SyncClientIdentity,
+        @ApplicationContext context: Context,
+        diskLibrary: DiskLibrary,
         profileDataStore: ProfileDataStore
     ): ServerRepository {
         val http = OkHttpClient.Builder()
@@ -48,7 +54,7 @@ object MediaServerModule {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         val repository = ServerRepository(
             persistence = persistence,
-            providers = listOf(JellyfinProvider(http, clientIdentity), EmbyProvider(http, clientIdentity)),
+            providers = listOf(JellyfinProvider(http, clientIdentity), EmbyProvider(http, clientIdentity), DiskProvider(context, diskLibrary)),
             scope = scope
         )
         scope.launch { profileDataStore.activeProfileId.collect(repository::selectProfile) }

@@ -21,10 +21,12 @@ import kotlin.random.Random
 data class ServersUiState(
     val connections: List<ServerConnection> = emptyList(),
     val failures: Map<String, ServerFailure> = emptyMap(),
-    val revision: Int = 0
+    val revision: Int = 0,
+    /** Disks plugged right now. The others keep their settings but show nothing. */
+    val attachedDisks: Set<String> = emptySet()
 ) {
     val enabledConnections: List<ServerConnection>
-        get() = connections.filter { it.enabled }
+        get() = connections.filter { it.enabled && (!it.isDisk || it.remoteServerId in attachedDisks) }
 }
 
 class ServerRepository(
@@ -72,6 +74,15 @@ class ServerRepository(
         ensureLoaded()
         return mutableState.value.enabledConnections
     }
+
+    fun setAttachedDisks(diskIds: Set<String>) {
+        mutableState.update { state ->
+            if (state.attachedDisks == diskIds) state else state.copy(attachedDisks = diskIds, revision = state.revision.nextIfLoaded())
+        }
+    }
+
+    /** Revision 0 means that no profile is loaded yet. */
+    private fun Int.nextIfLoaded(): Int = if (this == 0) 0 else this + 1
 
     fun provider(connection: ServerConnection): ServerProvider? = providers.firstOrNull { it.id == connection.providerId }
 
@@ -148,7 +159,8 @@ class ServerRepository(
         }
         save(
             mutableState.value.connections.filterNot { it.id == connection.id } + connection,
-            updatedTokens
+            updatedTokens,
+            local = !connection.isDisk
         )
         setFailure(connection.id, null)
     }
@@ -185,7 +197,8 @@ class ServerRepository(
         val session = session(connectionId)
         save(
             mutableState.value.connections.filterNot { it.id == connectionId },
-            synchronized(lock) { tokens - connection.credentialRef }
+            synchronized(lock) { tokens - connection.credentialRef },
+            local = !connection.isDisk
         )
         setFailure(connectionId, null)
         if (session != null) {
@@ -206,7 +219,7 @@ class ServerRepository(
         return ServerSyncSnapshot(
             profileId = profileId,
             version = localVersion,
-            servers = mutableState.value.connections.mapNotNull { connection ->
+            servers = mutableState.value.connections.filterNot { it.isDisk }.mapNotNull { connection ->
                 currentTokens[connection.credentialRef]?.let(connection::toSynced)
             },
             pendingPush = pendingPush,
@@ -216,7 +229,8 @@ class ServerRepository(
 
     fun applySync(snapshot: ServerSyncSnapshot, servers: List<SyncedServer>, keys: Set<String>): Boolean {
         if (loadedProfileId != snapshot.profileId || localVersion != snapshot.version) return false
-        val current = mutableState.value.connections
+        // Disks belong to this device: they are neither sent nor removed.
+        val (disks, current) = mutableState.value.connections.partition { it.isDisk }
         val currentByKey = current.associateBy { serverKey(it.providerId, it.remoteServerId, it.remoteUserId) }
         val currentTokens = synchronized(lock) { tokens }
         val usedIds = mutableSetOf<String>()
@@ -231,12 +245,13 @@ class ServerRepository(
             server.toConnection(id, credentialRef)
         }
         (current.map { it.id } - usedIds).forEach { setFailure(it, null) }
+        disks.forEach { disk -> currentTokens[disk.credentialRef]?.let { updatedTokens[disk.credentialRef] = it } }
         pendingPush = false
         syncedKeys = keys
         if (connections == current && updatedTokens == currentTokens) {
-            persist(current, currentTokens)
+            persist(mutableState.value.connections, currentTokens)
         } else {
-            save(connections, updatedTokens, local = false)
+            save(connections + disks, updatedTokens, local = false)
         }
         return true
     }
@@ -261,7 +276,7 @@ class ServerRepository(
         pendingPush = false
         syncedKeys = null
         runCatching { persistence.clear() }.onFailure { Log.w(TAG, "Unable to clear server storage", it) }
-        mutableState.value = ServersUiState(revision = mutableState.value.revision + 1)
+        mutableState.update { ServersUiState(revision = it.revision + 1, attachedDisks = it.attachedDisks) }
     }
 
     private fun load(profileId: Int) {
@@ -271,16 +286,15 @@ class ServerRepository(
         pendingPush = stored.pendingPush
         syncedKeys = stored.syncedKeys?.toSet()
         loadedProfileId = profileId
-        mutableState.value = ServersUiState(
-            connections = stored.connections,
-            revision = mutableState.value.revision + 1
-        )
+        mutableState.update {
+            ServersUiState(connections = stored.connections, revision = it.revision + 1, attachedDisks = it.attachedDisks)
+        }
     }
 
     private fun updateConnection(connectionId: String, transform: (ServerConnection) -> ServerConnection) {
         ensureLoaded()
         val connections = mutableState.value.connections.map { if (it.id == connectionId) transform(it) else it }
-        save(connections, synchronized(lock) { tokens })
+        save(connections, synchronized(lock) { tokens }, local = connections.none { it.id == connectionId && it.isDisk })
     }
 
     private fun save(connections: List<ServerConnection>, updatedTokens: Map<String, String>, local: Boolean = true) {

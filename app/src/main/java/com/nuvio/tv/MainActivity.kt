@@ -331,6 +331,9 @@ open class MainActivity : ComponentActivity() {
     lateinit var playlistReceiver: com.nuvio.tv.core.playlist.PlaylistReceiver
 
     @Inject
+    lateinit var disks: com.nuvio.tv.data.mediaserver.disk.Disks
+
+    @Inject
     lateinit var partyRepository: PartyRepository
 
     private val pendingDeepLinkUrl = MutableStateFlow<String?>(null)
@@ -620,6 +623,10 @@ open class MainActivity : ComponentActivity() {
                 settingsUiStyle = mainUiPrefs.settingsUiStyle
             ) {
                 com.nuvio.tv.ui.components.PlaylistReceiverPrompt(playlistReceiver)
+                com.nuvio.tv.ui.components.DiskPrompt(
+                    disks = disks,
+                    enabled = hasSelectedProfileThisSession || (profiles.size == 1 && !activeProfileHasPin)
+                )
                 val defaultBringIntoViewSpec = LocalBringIntoViewSpec.current
                 val bringIntoViewSpec = if (mainUiPrefs.smoothBringIntoViewEnabled) {
                     NuvioScrollDefaults.smoothScrollSpec
@@ -1264,6 +1271,7 @@ open class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         ScreenReader.refresh(this)
+        disks.onResume()
         ambientIdleController.dismiss()
         if (::jankStats.isInitialized) jankStats.isTrackingEnabled = true
         memberAccessRepository.refreshIfStale()
@@ -1351,6 +1359,7 @@ open class MainActivity : ComponentActivity() {
         externalPlaybackTracker.raiseAutoNextOverlayOnReturn()
         super.onStart()
         playlistReceiver.start()
+        disks.start()
         startupSyncService.startPeriodicSurfacePulls()
         androidTvChannelSyncService.onForegroundChanged(true)
     }
@@ -1359,6 +1368,7 @@ open class MainActivity : ComponentActivity() {
         externalPlaybackTracker.onExternalPlayerCoveredApp()
         super.onStop()
         playlistReceiver.stop()
+        disks.stop()
         startupSyncService.stopPeriodicSurfacePulls()
         // App going to background (e.g. user returning to the launcher): reconcile the
         // Continue Watching channel once so Projectivy repaints it with fresh progress.

@@ -140,7 +140,8 @@ class ServerMatcher internal constructor(
     }
 
     private suspend fun titleItemIds(connection: ServerConnection, request: MatchRequest, forceRefresh: Boolean): List<String> {
-        val ids = withConvertedIds(request)
+        // A disk is indexed by IMDb id: no need to wait for the network when it is already known.
+        val ids = if (connection.isDisk && request.ids.imdb != null) request.ids else withConvertedIds(request)
         val libraries = connection.selectedLibraries(request.kind)
         val original = ids.tmdb?.let { originalTitle(it, request.kind) }?.takeIf { it.isNotBlank() }
         val query = ServerTitleQuery(ids, request.name, request.year, original)
@@ -182,7 +183,8 @@ class ServerMatcher internal constructor(
         val now = System.currentTimeMillis()
         val lookup = synchronized(lock) {
             lookups[key]?.takeIf { existing ->
-                !forceRefresh && !existing.failed && existing.revision == revision && now - existing.startedAtMs < LOOKUP_TTL_MS
+                !forceRefresh && !connection.isDisk && !existing.failed && existing.revision == revision &&
+                    now - existing.startedAtMs < LOOKUP_TTL_MS
             }?.let { return it }
             TitleLookup(revision, now).also { lookups[key] = it }
         }

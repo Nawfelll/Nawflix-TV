@@ -8,6 +8,8 @@ import javax.inject.Singleton
 class ServerStreamSource(
     val name: String,
     val preferred: Boolean,
+    /** Read from a disk of this device: nothing to wait for. */
+    val onDisk: Boolean,
     private val loader: suspend () -> List<Stream>
 ) {
     suspend fun load(): List<Stream> = loader()
@@ -24,7 +26,7 @@ class ServerStreams @Inject constructor(
     fun isNativeRequest(videoId: String): Boolean = ServerItemRef.isServerId(videoId)
 
     fun canServe(type: String, videoId: String): Boolean {
-        ServerItemRef.parse(videoId)?.let { ref -> return repository.connection(ref.connectionId)?.enabled == true }
+        ServerItemRef.parse(videoId)?.let { ref -> return repository.enabledConnections().any { it.id == ref.connectionId } }
         val connections = repository.enabledConnections().ifEmpty { return false }
         val request = matcher.request(type, videoId, season = null, episode = null) ?: return false
         return connections.any { matcher.supports(it, request.kind) }
@@ -61,7 +63,7 @@ class ServerStreams @Inject constructor(
         connection: ServerConnection,
         preferred: Boolean,
         loader: suspend () -> List<Stream>
-    ): ServerStreamSource = ServerStreamSource(repository.sourceLabel(connection), preferred, loader)
+    ): ServerStreamSource = ServerStreamSource(repository.sourceLabel(connection), preferred, connection.isDisk, loader)
 
     suspend fun candidates(ref: ServerItemRef): List<Stream> {
         val connection = repository.connection(ref.connectionId) ?: throw ServerException(ServerFailure.NOT_FOUND)

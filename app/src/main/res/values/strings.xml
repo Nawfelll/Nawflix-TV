@@ -2148,6 +2148,9 @@
     <string name="library_source_saved">Saved</string>
     <string name="playlist_new">New playlist</string>
     <string name="playlist_add_to">Add to a playlist</string>
+    <string name="playlist_held_one">In %1$s</string>
+    <string name="playlist_held_two">In %1$s and %2$s</string>
+    <string name="playlist_held_many">In %1$d playlists</string>
     <string name="playlist_start">Shuffle</string>
     <string name="playlist_start_in_order">Play in order</string>
     <string name="playlist_seasons">Change seasons</string>

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="disk_title">Disque dur</string>
+    <string name="disk_movies">Films du disque</string>
+    <string name="disk_series">Séries du disque</string>
+    <string name="disk_unknown">À identifier</string>
+    <string name="disk_known">Reconnus</string>
+    <string name="disk_unknown_hint">Nawflix n’a pas reconnu ce fichier. Tu peux le lire, ou faire un appui long sur son affiche puis « C’est quoi ? » pour choisir le bon titre.</string>
+    <string name="disk_episode">Épisode %1$d</string>
+    <string name="disk_offer_title">Disque dur détecté</string>
+    <string name="disk_offer_message">Ajouter « %1$s » à Nawflix ? Ses films et séries s’afficheront dans l’accueil tant qu’il est branché. Rien n’est modifié sur le disque.</string>
+    <string name="disk_offer_access">Ton téléviseur va ensuite demander d’autoriser Nawflix à lire les fichiers : active l’autorisation, puis fais Retour.</string>
+    <string name="disk_offer_accept">Ajouter</string>
+    <string name="disk_offer_refuse">Non merci</string>
+    <string name="disk_access_missing">Nawflix n’a pas le droit de lire les fichiers : le disque ne peut pas être utilisé.</string>
+    <string name="disk_access_page_missing">Autorise l’accès aux fichiers pour Nawflix dans les réglages du téléviseur.</string>
+    <string name="disk_allow">Autoriser la lecture des fichiers</string>
+    <string name="disk_unreadable">Le téléviseur n’arrive pas à lire ce disque. Son format n’est peut-être pas pris en charge.</string>
+    <string name="disk_reading">Lecture du disque… Les films vont apparaître au fur et à mesure.</string>
+    <string name="disk_empty">Aucune vidéo trouvée sur le disque.</string>
+    <string name="disk_ready">Disque prêt : %1$s, %2$s.</string>
+    <string name="disk_ready_unknown">Disque prêt : %1$s, %2$s, %3$d à identifier dans les paramètres.</string>
+    <plurals name="disk_film_count">
+        <item quantity="one">%1$d film</item>
+        <item quantity="other">%1$d films</item>
+    </plurals>
+    <plurals name="disk_series_count">
+        <item quantity="one">%1$d série</item>
+        <item quantity="other">%1$d séries</item>
+    </plurals>
+    <plurals name="disk_file_count">
+        <item quantity="one">%1$d fichier</item>
+        <item quantity="other">%1$d fichiers</item>
+    </plurals>
+    <plurals name="disk_unknown_count">
+        <item quantity="one">%1$d titre à identifier</item>
+        <item quantity="other">%1$d titres à identifier</item>
+    </plurals>
+    <string name="disk_settings_subtitle">Films et séries d’un disque ou d’une clé USB branchés au téléviseur</string>
+    <string name="disk_look_for">Chercher un disque</string>
+    <string name="disk_look_for_description">Si le disque que tu viens de brancher n’apparaît pas</string>
+    <string name="disk_none">Aucun disque branché</string>
+    <string name="disk_add">Ajouter « %1$s »</string>
+    <string name="disk_add_description">Afficher ses films et séries dans l’accueil</string>
+    <string name="disk_titles">Titres du disque</string>
+    <string name="disk_titles_description">Voir ce qui a été reconnu et corriger une erreur</string>
+    <string name="disk_titles_help">Choisis un titre pour dire de quel film ou de quelle série il s’agit.</string>
+    <string name="disk_read_again">Relire le disque</string>
+    <string name="disk_read_again_description">Après avoir ajouté des fichiers, ou pour rechercher les titres inconnus</string>
+    <string name="disk_remove">Retirer de Nawflix</string>
+    <string name="disk_remove_title">Retirer « %1$s » ?</string>
+    <string name="disk_remove_description">Les fichiers restent sur le disque. Seul Nawflix l’oublie.</string>
+    <string name="disk_status_reading">lecture en cours…</string>
+    <string name="disk_status_reading_count">recherche des titres : %1$d sur %2$d</string>
+    <string name="disk_status_unplugged">non branché</string>
+    <string name="disk_identify_title">C’est quoi ?</string>
+    <string name="disk_identify_hint">Nom du film ou de la série</string>
+    <string name="disk_identify_search">Rechercher</string>
+    <string name="disk_identify_searching">Recherche…</string>
+    <string name="disk_identify_failed">La recherche n’a pas marché. Vérifie la connexion Internet.</string>
+    <string name="disk_identify_nothing">Rien trouvé. Essaie un autre nom.</string>
+    <string name="disk_wrong_film">Mauvais film ?</string>
+    <string name="disk_wrong_series">Mauvaise série ?</string>
+    <string name="disk_choose_title">Choisis le bon titre</string>
+    <string name="disk_which_file">Quel fichier est mal reconnu ?</string>
+    <string name="disk_current">Choisi actuellement</string>
+    <string name="disk_corrected">C’est noté : %1$s.</string>
+</resources>

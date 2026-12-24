@@ -482,6 +482,13 @@ class MetaRepositoryImpl @Inject constructor(
                 // so callers can cache the outcome instead of asking again on every focus. Only a
                 // request failure stays retryable.
                 val allMissing = lookupResult.allAttemptsMissing
+                if (!allMissing) {
+                    // No network: a film of the plugged disk still opens.
+                    serverCatalog.storedMeta(requestedType, id)?.let { stored ->
+                        emit(NetworkResult.Success(stored))
+                        return@flow
+                    }
+                }
                 emit(
                     NetworkResult.Error(
                         buildAggregateFailureMessage(

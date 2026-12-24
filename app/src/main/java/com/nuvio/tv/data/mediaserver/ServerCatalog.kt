@@ -9,6 +9,7 @@ import com.nuvio.tv.domain.model.CatalogDescriptor
 import com.nuvio.tv.domain.model.CatalogExtra
 import com.nuvio.tv.domain.model.CatalogRow
 import com.nuvio.tv.domain.model.ContentType
+import com.nuvio.tv.domain.model.Meta
 import com.nuvio.tv.domain.model.MetaPreview
 import com.nuvio.tv.domain.model.enabledAddons
 import com.nuvio.tv.domain.repository.AddonRepository
@@ -26,8 +27,11 @@ data class ServerLibraryRef(
     val library: ServerLibrary
 ) {
     val title: String
-        get() = "${connection.name} · ${library.name}"
+        get() = connection.rowTitle(library.name)
 }
+
+/** "Films du disque" says enough by itself; a server gives its name first. */
+private fun ServerConnection.rowTitle(name: String): String = if (isDisk) name else "${this.name} · $name"
 
 internal fun ServerTitle.catalogPreview(addons: List<Addon>): MetaPreview {
     if (preview.apiType == ServerMediaKind.COLLECTION.contentType) return preview
@@ -162,6 +166,19 @@ class ServerCatalog @Inject constructor(
         repository.call(ref.connectionId) { provider, session -> provider.details(session, ref.itemId) }
             .also { detailsLoaded.tryEmit(it) }
 
+    /** The page of a title found on a disk, for when no addon can be reached. */
+    suspend fun storedMeta(type: String, id: String): Meta? {
+        val kind = ServerMediaKind.fromContentType(type) ?: return null
+        if (!id.startsWith("tt")) return null
+        return repository.enabledConnections().filter { it.isDisk }.firstNotNullOfOrNull { connection ->
+            try {
+                repository.call(connection.id) { provider, session -> provider.storedMeta(session, kind, id) }
+            } catch (_: ServerException) {
+                null
+            }
+        }
+    }
+
     private fun addonFor(connection: ServerConnection): Addon? {
         val provider = repository.provider(connection) ?: return null
         val libraries = connection.selectedLibraries
@@ -178,9 +195,9 @@ class ServerCatalog @Inject constructor(
                 type = library.kind.domainType(),
                 rawType = library.kind.contentType,
                 id = library.id,
-                name = "${connection.name} · ${library.name}",
+                name = connection.rowTitle(library.name),
                 extra = listOf(CatalogExtra(name = "skip")),
-                showInHome = true,
+                showInHome = library.id != UNKNOWN_FILES_ID,
                 hasExplicitShowInHome = true
             )
         }
@@ -200,7 +217,7 @@ class ServerCatalog @Inject constructor(
             id = addonId(connection.id),
             name = provider.displayName,
             displayName = label,
-            version = if (connection.useCatalogMetadata) "metadata" else "native",
+            version = provider.contentVersion(connection) ?: if (connection.useCatalogMetadata) "metadata" else "native",
             description = null,
             logo = null,
             baseUrl = baseUrl(connection.id),

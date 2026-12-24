@@ -638,7 +638,13 @@ class StreamScreenViewModel @Inject constructor(
                 // chance to return higher-quality streams before the selector
                 // picks from whatever is available.
                 val shouldAutoSelect = !autoPlayHandledForSession && !resolvedAutoPlayTarget && isAllLoaded
-                val selectedAutoPlayStream = if (earlyBingeGroupMatch != null) {
+                // The file of a plugged disk plays at once, without waiting for the online sources.
+                val diskStream = if (!autoPlayHandledForSession && !resolvedAutoPlayTarget) {
+                    StreamAutoPlaySelector.diskStream(mergedAddonStreams)
+                } else null
+                val selectedAutoPlayStream = if (diskStream != null) {
+                    diskStream
+                } else if (earlyBingeGroupMatch != null) {
                     earlyBingeGroupMatch
                 } else if (!shouldAutoSelect) {
                     null

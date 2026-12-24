@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="disk_title">Hard drive</string>
+    <string name="disk_movies">Movies on the drive</string>
+    <string name="disk_series">Series on the drive</string>
+    <string name="disk_unknown">To identify</string>
+    <string name="disk_known">Recognised</string>
+    <string name="disk_unknown_hint">Nawflix did not recognise this file. You can play it, or press and hold its poster, then “What is it?”, to pick the right title.</string>
+    <string name="disk_episode">Episode %1$d</string>
+    <string name="disk_offer_title">Hard drive detected</string>
+    <string name="disk_offer_message">Add “%1$s” to Nawflix? Its movies and series will show on Home while it is plugged in. Nothing on the drive is changed.</string>
+    <string name="disk_offer_access">Your television will then ask to let Nawflix read files: turn it on, then press Back.</string>
+    <string name="disk_offer_accept">Add</string>
+    <string name="disk_offer_refuse">No thanks</string>
+    <string name="disk_access_missing">Nawflix is not allowed to read files, so the drive cannot be used.</string>
+    <string name="disk_access_page_missing">Allow file access for Nawflix in the settings of the television.</string>
+    <string name="disk_allow">Allow reading files</string>
+    <string name="disk_unreadable">This drive cannot be read by the television. Its format may not be supported.</string>
+    <string name="disk_reading">Reading the drive… The movies will show up little by little.</string>
+    <string name="disk_empty">No video found on the drive.</string>
+    <string name="disk_ready">Drive ready: %1$s, %2$s.</string>
+    <string name="disk_ready_unknown">Drive ready: %1$s, %2$s, %3$d to identify in Settings.</string>
+    <plurals name="disk_film_count">
+        <item quantity="one">%1$d movie</item>
+        <item quantity="other">%1$d movies</item>
+    </plurals>
+    <plurals name="disk_series_count">
+        <item quantity="one">%1$d series</item>
+        <item quantity="other">%1$d series</item>
+    </plurals>
+    <plurals name="disk_file_count">
+        <item quantity="one">%1$d file</item>
+        <item quantity="other">%1$d files</item>
+    </plurals>
+    <plurals name="disk_unknown_count">
+        <item quantity="one">%1$d title to identify</item>
+        <item quantity="other">%1$d titles to identify</item>
+    </plurals>
+    <string name="disk_settings_subtitle">Movies and series of a drive or USB key plugged into the television</string>
+    <string name="disk_look_for">Look for a drive</string>
+    <string name="disk_look_for_description">If the drive you just plugged in does not show</string>
+    <string name="disk_none">No drive plugged in</string>
+    <string name="disk_add">Add “%1$s”</string>
+    <string name="disk_add_description">Show its movies and series on Home</string>
+    <string name="disk_titles">Titles of the drive</string>
+    <string name="disk_titles_description">See what was recognised and correct a mistake</string>
+    <string name="disk_titles_help">Choose a title to say what movie or series it is.</string>
+    <string name="disk_read_again">Read the drive again</string>
+    <string name="disk_read_again_description">After adding files, or to look for unknown titles once more</string>
+    <string name="disk_remove">Remove from Nawflix</string>
+    <string name="disk_remove_title">Remove “%1$s”?</string>
+    <string name="disk_remove_description">The files stay on the drive. Only Nawflix forgets it.</string>
+    <string name="disk_status_reading">reading…</string>
+    <string name="disk_status_reading_count">looking up titles: %1$d of %2$d</string>
+    <string name="disk_status_unplugged">not plugged in</string>
+    <string name="disk_identify_title">What is it?</string>
+    <string name="disk_identify_hint">Name of the movie or series</string>
+    <string name="disk_identify_search">Search</string>
+    <string name="disk_identify_searching">Searching…</string>
+    <string name="disk_identify_failed">The search failed. Check the Internet connection.</string>
+    <string name="disk_identify_nothing">Nothing found. Try another name.</string>
+    <string name="disk_wrong_film">Wrong movie?</string>
+    <string name="disk_wrong_series">Wrong series?</string>
+    <string name="disk_choose_title">Pick the right title</string>
+    <string name="disk_which_file">Which file is wrong?</string>
+    <string name="disk_current">Current choice</string>
+    <string name="disk_corrected">Done: %1$s.</string>
+</resources>

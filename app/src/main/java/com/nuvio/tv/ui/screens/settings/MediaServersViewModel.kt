@@ -2,6 +2,7 @@ package com.nuvio.tv.ui.screens.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nuvio.tv.data.mediaserver.DISK_PROVIDER_ID
 import com.nuvio.tv.data.mediaserver.ServerConnection
 import com.nuvio.tv.data.mediaserver.ServerException
 import com.nuvio.tv.data.mediaserver.ServerFailure
@@ -29,7 +30,8 @@ class MediaServersViewModel @Inject constructor(
     val uiState: StateFlow<ServersUiState> = repository.uiState
 
     val providers: List<ServerProvider>
-        get() = repository.providers
+        // A disk is plugged, not signed in to: it has its own page.
+        get() = repository.providers.filter { it.id != DISK_PROVIDER_ID }
 
     private val mutableSignIn = MutableStateFlow(ServerSignInState())
     val signIn: StateFlow<ServerSignInState> = mutableSignIn.asStateFlow()

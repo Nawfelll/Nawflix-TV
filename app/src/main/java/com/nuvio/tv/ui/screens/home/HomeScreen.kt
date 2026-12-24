@@ -450,16 +450,31 @@ fun HomeScreen(
     playlistItem?.let { item ->
         com.nuvio.tv.ui.components.playlist.AddToPlaylistDialog(item = item, onDismiss = { playlistItem = null })
     }
+    var correcting by remember { mutableStateOf<List<com.nuvio.tv.data.mediaserver.disk.DiskMatch>?>(null) }
+    correcting?.let { matches ->
+        com.nuvio.tv.ui.screens.settings.DiskCorrectionDialog(matches = matches, onDismiss = { correcting = null })
+    }
 
     val selectedPoster = posterOptionsTarget
     if (selectedPoster != null) {
         val item = selectedPoster.item
+        val disks = hiltViewModel<com.nuvio.tv.ui.screens.settings.DisksViewModel>().disks
+        val onDisk = remember(item.id, item.apiType) { disks.filesBehind(item.apiType, item.id) }
         val statusKey = homeItemStatusKey(item.id, item.apiType)
         val isMovie = item.apiType.equals("movie", ignoreCase = true)
         val isSeries = item.apiType.equals("series", ignoreCase = true) ||
             item.apiType.equals("tv", ignoreCase = true) ||
             item.apiType.equals("anime", ignoreCase = true)
-        HomePosterOptionsDialog(
+        val candidate = com.nuvio.tv.domain.model.PlaylistItem(
+            id = item.id,
+            type = item.apiType,
+            name = item.name,
+            poster = item.poster,
+            background = item.background,
+            logo = item.logo,
+            addonBaseUrl = selectedPoster.addonBaseUrl.takeIf { it.isNotBlank() }
+        )
+        com.nuvio.tv.ui.components.posteroptions.PosterOptionsDialog(
             title = item.name,
             isInLibrary = uiState.posterLibraryMembership[statusKey] == true,
             isLibraryPending = statusKey in uiState.posterLibraryPending,
@@ -481,16 +496,9 @@ fun HomeScreen(
                 }
                 posterOptionsTarget = null
             },
+            playlistItem = candidate,
             onAddToPlaylist = {
-                playlistItem = com.nuvio.tv.domain.model.PlaylistItem(
-                    id = item.id,
-                    type = item.apiType,
-                    name = item.name,
-                    poster = item.poster,
-                    background = item.background,
-                    logo = item.logo,
-                    addonBaseUrl = selectedPoster.addonBaseUrl.takeIf { it.isNotBlank() }
-                )
+                playlistItem = candidate
                 posterOptionsTarget = null
             },
             onToggleWatched = {
@@ -499,6 +507,11 @@ fun HomeScreen(
                 } else {
                     viewModel.togglePosterSeriesWatched(item)
                 }
+                posterOptionsTarget = null
+            },
+            correctionLabel = onDisk.firstOrNull()?.let { com.nuvio.tv.ui.screens.settings.correctionLabel(it.group) },
+            onCorrect = {
+                correcting = onDisk
                 posterOptionsTarget = null
             }
         )
@@ -706,102 +719,6 @@ private fun ModernHomeRoute(
         }
     ) { item ->
         viewModel.togglePosterLibrary(item, item.sourceAddonBaseUrl)
-    }
-}
-
-@OptIn(ExperimentalTvMaterial3Api::class)
-@Composable
-private fun HomePosterOptionsDialog(
-    title: String,
-    isInLibrary: Boolean,
-    isLibraryPending: Boolean,
-    showManageLists: Boolean,
-    isMovie: Boolean,
-    isSeries: Boolean = false,
-    isWatched: Boolean,
-    isWatchedPending: Boolean,
-    onDismiss: () -> Unit,
-    onDetails: () -> Unit,
-    onToggleLibrary: () -> Unit,
-    onAddToPlaylist: () -> Unit,
-    onToggleWatched: () -> Unit
-) {
-    val primaryFocusRequester = remember { FocusRequester() }
-
-    LaunchedEffect(Unit) {
-        primaryFocusRequester.requestFocus()
-    }
-
-    NuvioDialog(
-        onDismiss = onDismiss,
-        title = title,
-        subtitle = stringResource(R.string.home_poster_dialog_subtitle)
-    ) {
-        Button(
-            onClick = onDetails,
-            modifier = Modifier
-                .fillMaxWidth()
-                .focusRequester(primaryFocusRequester),
-            colors = ButtonDefaults.colors(
-                containerColor = NuvioTheme.colors.BackgroundCard,
-                contentColor = NuvioTheme.colors.TextPrimary
-            )
-        ) {
-            Text(stringResource(R.string.cw_action_go_to_details))
-        }
-
-        Button(
-            onClick = onToggleLibrary,
-            enabled = !isLibraryPending,
-            modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.colors(
-                containerColor = NuvioTheme.colors.BackgroundCard,
-                contentColor = NuvioTheme.colors.TextPrimary
-            )
-        ) {
-            Text(
-                if (showManageLists) {
-                    stringResource(R.string.library_manage_lists)
-                } else {
-                    if (isInLibrary) {
-                        stringResource(R.string.hero_remove_from_library)
-                    } else {
-                        stringResource(R.string.hero_add_to_library)
-                    }
-                }
-            )
-        }
-
-        if (isMovie || isSeries) {
-            Button(
-                onClick = onAddToPlaylist,
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.colors(
-                    containerColor = NuvioTheme.colors.BackgroundCard,
-                    contentColor = NuvioTheme.colors.TextPrimary
-                )
-            ) {
-                Text(stringResource(R.string.playlist_add_to))
-            }
-
-            Button(
-                onClick = onToggleWatched,
-                enabled = !isWatchedPending,
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.colors(
-                    containerColor = NuvioTheme.colors.BackgroundCard,
-                    contentColor = NuvioTheme.colors.TextPrimary
-                )
-            ) {
-                Text(
-                    if (isWatched) {
-                        stringResource(R.string.hero_mark_unwatched)
-                    } else {
-                        stringResource(R.string.hero_mark_watched)
-                    }
-                )
-            }
-        }
     }
 }
 

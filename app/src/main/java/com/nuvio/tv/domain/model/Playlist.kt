@@ -45,6 +45,10 @@ data class PlaylistPlay(
     val at: Long
 )
 
+/** The playlists that hold the title [itemKey]. */
+fun List<Playlist>.holding(itemKey: String): List<Playlist> =
+    filter { playlist -> playlist.items.any { it.key == itemKey } }
+
 /** Every film and series reachable from [rootId], nested playlists included, each only once. */
 fun List<Playlist>.titlesOf(rootId: String): List<PlaylistItem> {
     val byId = associateBy { it.id }

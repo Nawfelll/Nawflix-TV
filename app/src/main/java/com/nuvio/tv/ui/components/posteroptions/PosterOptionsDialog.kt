@@ -33,17 +33,23 @@ import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.nuvio.tv.R
 import com.nuvio.tv.core.tracking.TrackingMembershipRemovalImpact
 import com.nuvio.tv.core.tracking.TrackingMembershipRemovalConfirmation
 import com.nuvio.tv.core.tracking.LOCAL_LIBRARY_LIST_KEY
 import com.nuvio.tv.core.tracking.supportsMembershipFor
+import com.nuvio.tv.data.mediaserver.disk.DiskMatch
 import com.nuvio.tv.domain.model.LibraryListTab
 import com.nuvio.tv.domain.model.localizedMembershipTitle
 import com.nuvio.tv.domain.model.LibrarySourceMode
 import com.nuvio.tv.domain.model.PlaylistItem
 import com.nuvio.tv.ui.components.NuvioDialog
+import com.nuvio.tv.ui.components.playlist.AddToPlaylistButton
 import com.nuvio.tv.ui.components.playlist.AddToPlaylistDialog
+import com.nuvio.tv.ui.screens.settings.DiskCorrectionDialog
+import com.nuvio.tv.ui.screens.settings.DisksViewModel
+import com.nuvio.tv.ui.screens.settings.correctionLabel
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
@@ -59,8 +65,12 @@ fun PosterOptionsDialog(
     onDismiss: () -> Unit,
     onDetails: () -> Unit,
     onToggleLibrary: () -> Unit,
+    playlistItem: PlaylistItem,
     onAddToPlaylist: () -> Unit,
-    onToggleWatched: () -> Unit
+    onToggleWatched: () -> Unit,
+    /** Only for a title found on a disk. */
+    correctionLabel: String? = null,
+    onCorrect: () -> Unit = {}
 ) {
     val primaryFocusRequester = remember { FocusRequester() }
 
@@ -109,16 +119,7 @@ fun PosterOptionsDialog(
         }
 
         if (isMovie || isSeries) {
-            Button(
-                onClick = onAddToPlaylist,
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.colors(
-                    containerColor = NuvioTheme.colors.BackgroundCard,
-                    contentColor = NuvioTheme.colors.TextPrimary
-                )
-            ) {
-                Text(stringResource(R.string.playlist_add_to))
-            }
+            AddToPlaylistButton(item = playlistItem, onClick = onAddToPlaylist)
 
             Button(
                 onClick = onToggleWatched,
@@ -136,6 +137,19 @@ fun PosterOptionsDialog(
                         stringResource(R.string.hero_mark_watched)
                     }
                 )
+            }
+        }
+
+        if (correctionLabel != null) {
+            Button(
+                onClick = onCorrect,
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.colors(
+                    containerColor = NuvioTheme.colors.BackgroundCard,
+                    contentColor = NuvioTheme.colors.TextPrimary
+                )
+            ) {
+                Text(correctionLabel)
             }
         }
     }
@@ -235,13 +249,28 @@ fun PosterOptionsHost(
     playlistItem?.let { item ->
         AddToPlaylistDialog(item = item, onDismiss = { playlistItem = null })
     }
+    var correcting by remember { mutableStateOf<List<DiskMatch>?>(null) }
+    correcting?.let { matches ->
+        DiskCorrectionDialog(matches = matches, onDismiss = { correcting = null })
+    }
 
     val target = state.target
     if (target != null) {
+        val disks = hiltViewModel<DisksViewModel>().disks
+        val onDisk = remember(target.id, target.apiType) { disks.filesBehind(target.apiType, target.id) }
         val isMovie = target.apiType.equals("movie", ignoreCase = true)
         val isSeries = target.apiType.equals("series", ignoreCase = true) ||
             target.apiType.equals("tv", ignoreCase = true) ||
             target.apiType.equals("anime", ignoreCase = true)
+        val candidate = PlaylistItem(
+            id = target.id,
+            type = target.apiType,
+            name = target.name,
+            poster = target.poster,
+            background = target.background,
+            logo = target.logo,
+            addonBaseUrl = state.addonBaseUrl.takeIf { it.isNotBlank() }
+        )
         PosterOptionsDialog(
             title = target.name,
             isInLibrary = state.isInLibrary,
@@ -264,16 +293,9 @@ fun PosterOptionsHost(
                     controller.dismiss()
                 }
             },
+            playlistItem = candidate,
             onAddToPlaylist = {
-                playlistItem = PlaylistItem(
-                    id = target.id,
-                    type = target.apiType,
-                    name = target.name,
-                    poster = target.poster,
-                    background = target.background,
-                    logo = target.logo,
-                    addonBaseUrl = state.addonBaseUrl.takeIf { it.isNotBlank() }
-                )
+                playlistItem = candidate
                 controller.dismiss()
             },
             onToggleWatched = {
@@ -282,6 +304,11 @@ fun PosterOptionsHost(
                 } else {
                     controller.toggleSeriesWatched()
                 }
+                controller.dismiss()
+            },
+            correctionLabel = onDisk.firstOrNull()?.let { correctionLabel(it.group) },
+            onCorrect = {
+                correcting = onDisk
                 controller.dismiss()
             }
         )

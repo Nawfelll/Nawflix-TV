@@ -33,6 +33,7 @@ import androidx.tv.material3.Text
 import com.nuvio.tv.R
 import com.nuvio.tv.data.mediaserver.ServerConnection
 import com.nuvio.tv.data.mediaserver.ServerFailure
+import com.nuvio.tv.data.mediaserver.isDisk
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 @Composable
@@ -43,7 +44,7 @@ internal fun MediaServersSettingsContent(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var signIn by remember { mutableStateOf<ServerSignInRequest?>(null) }
-    val connections = uiState.connections
+    val connections = uiState.connections.filterNot { it.isDisk }
     val focusModifier = initialFocusRequester?.let { Modifier.focusRequester(it) } ?: Modifier
 
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {

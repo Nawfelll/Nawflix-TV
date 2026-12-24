@@ -2050,7 +2050,9 @@ internal fun PlayerRuntimeController.playNextEpisode(userInitiated: Boolean = fa
                         is NetworkResult.Success -> {
                             lastSuccessData = result.data
                             if (!autoSelectTriggered) {
+                                val diskStream = StreamAutoPlaySelector.diskStream(result.data)
                                 val candidate = when {
+                                    diskStream != null -> diskStream
                                     timeoutElapsed -> trySelectStream(result.data)
                                     playerSettings.streamAutoPlayPreferBingeGroupForNextEpisode ->
                                         tryBingeGroupOnly(result.data)

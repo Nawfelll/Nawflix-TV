@@ -47,9 +47,34 @@ import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
 import com.nuvio.tv.R
 import com.nuvio.tv.domain.model.PlaylistItem
+import com.nuvio.tv.domain.model.holding
 import com.nuvio.tv.ui.components.NuvioDialog
 import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
 import com.nuvio.tv.ui.theme.NuvioTheme
+
+/** "In Comedies", "In Evening and Comedies", "In 3 playlists". Null when no playlist holds the title. */
+@Composable
+fun heldInPlaylistsLabel(item: PlaylistItem, viewModel: PlaylistsViewModel = hiltViewModel()): String? {
+    val playlists by viewModel.playlists.collectAsState()
+    val holders = remember(playlists, item.key) { playlists.orEmpty().holding(item.key) }
+    return when (holders.size) {
+        0 -> null
+        1 -> stringResource(R.string.playlist_held_one, holders[0].name)
+        2 -> stringResource(R.string.playlist_held_two, holders[0].name, holders[1].name)
+        else -> stringResource(R.string.playlist_held_many, holders.size)
+    }
+}
+
+/** The menu entry of a title. It keeps its check as long as one playlist holds the title. */
+@Composable
+fun AddToPlaylistButton(item: PlaylistItem, onClick: () -> Unit) {
+    val held = heldInPlaylistsLabel(item)
+    PlaylistDialogButton(
+        text = held ?: stringResource(R.string.playlist_add_to),
+        icon = Icons.Default.Check.takeIf { held != null },
+        onClick = onClick
+    )
+}
 
 /** Tick the playlists a film or series belongs to, or start a new one with it. */
 @Composable

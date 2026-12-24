@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -108,6 +109,7 @@ fun HeroContentSection(
     isInLibrary: Boolean,
     onToggleLibrary: () -> Unit,
     onLibraryLongPress: () -> Unit,
+    heldInPlaylists: String? = null,
     onAddToPlaylist: () -> Unit,
     isMovieWatched: Boolean,
     isMovieWatchedPending: Boolean,
@@ -344,7 +346,8 @@ fun HeroContentSection(
 
                         LabelledActionButton(
                             icon = Icons.AutoMirrored.Filled.PlaylistAdd,
-                            text = stringResource(R.string.playlist_add_to),
+                            text = heldInPlaylists ?: stringResource(R.string.playlist_add_to),
+                            checked = heldInPlaylists != null,
                             onClick = onAddToPlaylist,
                             onFocused = onHeroActionFocused
                         )
@@ -529,7 +532,8 @@ private fun LabelledActionButton(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     text: String,
     onClick: () -> Unit,
-    onFocused: () -> Unit
+    onFocused: () -> Unit,
+    checked: Boolean = false
 ) {
     Button(
         onClick = onClick,
@@ -556,8 +560,16 @@ private fun LabelledActionButton(
             text = text,
             style = MaterialTheme.typography.labelLarge,
             maxLines = 1,
-            modifier = Modifier.padding(start = NuvioTheme.spacing.sm)
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(start = NuvioTheme.spacing.sm).widthIn(max = 220.dp)
         )
+        if (checked) {
+            Icon(
+                imageVector = Icons.Default.Check,
+                contentDescription = null,
+                modifier = Modifier.padding(start = NuvioTheme.spacing.sm).size(20.dp)
+            )
+        }
     }
 }
 

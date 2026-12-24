@@ -3,6 +3,7 @@ package com.nuvio.tv.core.player
 import com.nuvio.tv.core.build.AppFeaturePolicy
 import com.nuvio.tv.data.local.StreamAutoPlayMode
 import com.nuvio.tv.data.local.StreamAutoPlaySource
+import com.nuvio.tv.data.mediaserver.isOnDisk
 import com.nuvio.tv.domain.model.AddonStreams
 import com.nuvio.tv.domain.model.Stream
 import com.nuvio.tv.domain.model.StreamDebridCacheState
@@ -34,6 +35,10 @@ object StreamAutoPlaySelector {
         val orderedAddons = addonEntries.sortedBy { addonRankByName.getValue(it.addonName) }
         return directDebridEntries + orderedAddons + pluginEntries
     }
+
+    /** The file of a plugged disk, always played before anything online. */
+    fun diskStream(streams: List<AddonStreams>): Stream? =
+        streams.firstNotNullOfOrNull { group -> group.streams.firstOrNull { it.serverTarget?.item?.isOnDisk == true } }
 
     private fun isPlayable(stream: Stream): Boolean {
         // External URL streams (e.g. error pages, web links) are not playable.
