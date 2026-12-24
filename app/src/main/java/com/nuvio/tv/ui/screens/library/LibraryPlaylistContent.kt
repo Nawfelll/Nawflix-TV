@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,9 +25,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -70,6 +76,7 @@ internal sealed interface PlaylistDialog {
     data class Delete(val playlist: Playlist) : PlaylistDialog
     data class AddPlaylist(val playlistId: String) : PlaylistDialog
     data class Item(val playlistId: String, val item: PlaylistItem) : PlaylistDialog
+    data class Seasons(val playlistId: String, val itemKey: String? = null) : PlaylistDialog
 }
 
 /** The list of playlists, or the inside of [open]. */
@@ -78,11 +85,11 @@ internal fun LazyGridScope.libraryPlaylistContent(
     open: Playlist?,
     starting: Boolean,
     posterCardStyle: PosterCardStyle,
-    /** Goes to "Launch" inside a playlist, and to the card of the last one opened in the list. */
+    /** Goes to "Launch" inside a playlist, and in the list to the last one opened, or to "New" when it is empty. */
     focusRequester: FocusRequester,
     lastOpenId: String?,
     onOpen: (String) -> Unit,
-    onStart: (String) -> Unit,
+    onStart: (id: String, inOrder: Boolean) -> Unit,
     onDialog: (PlaylistDialog) -> Unit
 ) {
     if (open == null) {
@@ -110,7 +117,8 @@ internal fun LazyGridScope.libraryPlaylistContent(
                 label = stringResource(R.string.playlist_new),
                 detail = "",
                 style = posterCardStyle,
-                onClick = { onDialog(PlaylistDialog.Create) }
+                onClick = { onDialog(PlaylistDialog.Create) },
+                modifier = if (playlists.isEmpty()) Modifier.focusRequester(focusRequester) else Modifier
             ) {
                 Icon(
                     Icons.Default.Add,
@@ -130,7 +138,7 @@ internal fun LazyGridScope.libraryPlaylistContent(
             starting = starting,
             canAddPlaylist = playlists.any { !playlists.wouldLoop(open.id, it.id) },
             focusRequester = focusRequester,
-            onStart = { onStart(open.id) },
+            onStart = { inOrder -> onStart(open.id, inOrder) },
             onDialog = onDialog
         )
     }
@@ -160,7 +168,7 @@ private fun PlaylistHeader(
     starting: Boolean,
     canAddPlaylist: Boolean,
     focusRequester: FocusRequester,
-    onStart: () -> Unit,
+    onStart: (inOrder: Boolean) -> Unit,
     onDialog: (PlaylistDialog) -> Unit
 ) {
     val colors = ButtonDefaults.colors(
@@ -182,17 +190,29 @@ private fun PlaylistHeader(
             style = MaterialTheme.typography.bodyMedium,
             color = NuvioTheme.colors.TextSecondary
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md),
+            verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
+        ) {
             Button(
-                onClick = { if (!starting && count > 0) onStart() },
+                onClick = { if (!starting && count > 0) onStart(false) },
                 modifier = Modifier.focusRequester(focusRequester),
                 colors = colors
             ) {
-                Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(20.dp))
+                Icon(Icons.Default.Shuffle, contentDescription = null, modifier = Modifier.size(20.dp))
                 Text(
                     text = stringResource(if (starting) R.string.playlist_starting else R.string.playlist_start),
                     modifier = Modifier.padding(start = NuvioTheme.spacing.sm)
                 )
+            }
+            Button(onClick = { if (!starting && count > 0) onStart(true) }, colors = colors) {
+                Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(20.dp))
+                Text(stringResource(R.string.playlist_start_in_order), modifier = Modifier.padding(start = NuvioTheme.spacing.sm))
+            }
+            if (playlist.items.any { it.isSeries }) {
+                Button(onClick = { onDialog(PlaylistDialog.Seasons(playlist.id)) }, colors = colors) {
+                    Text(stringResource(R.string.playlist_seasons))
+                }
             }
             if (canAddPlaylist) {
                 Button(onClick = { onDialog(PlaylistDialog.AddPlaylist(playlist.id)) }, colors = colors) {
@@ -301,6 +321,7 @@ internal fun LibraryPlaylistDialogs(
     onOpenPlaylist: (String) -> Unit,
     onOpenTitle: (PlaylistItem) -> Unit,
     onDeleted: () -> Unit,
+    onDialog: (PlaylistDialog) -> Unit,
     onDismiss: () -> Unit
 ) {
     when (dialog) {
@@ -348,6 +369,12 @@ internal fun LibraryPlaylistDialogs(
                 },
                 modifier = Modifier.focusRequester(firstFocus)
             )
+            if (dialog.item.isSeries) {
+                PlaylistDialogButton(
+                    text = stringResource(R.string.playlist_seasons),
+                    onClick = { onDialog(PlaylistDialog.Seasons(dialog.playlistId, dialog.item.key)) }
+                )
+            }
             PlaylistDialogButton(
                 text = stringResource(R.string.playlist_remove_item),
                 onClick = {
@@ -355,6 +382,31 @@ internal fun LibraryPlaylistDialogs(
                     onDismiss()
                 }
             )
+        }
+        is PlaylistDialog.Seasons -> {
+            val series = playlists.firstOrNull { it.id == dialog.playlistId }?.items.orEmpty().filter { it.isSeries }
+            val item = series.firstOrNull { it.key == dialog.itemKey } ?: series.singleOrNull()
+            if (item != null) {
+                SeasonsDialog(item, viewModel, onDismiss) { hidden ->
+                    viewModel.setHiddenSeasons(dialog.playlistId, item.key, hidden)
+                }
+            } else {
+                ChoiceDialog(title = stringResource(R.string.playlist_seasons_which), onDismiss = onDismiss) { firstFocus ->
+                    LazyColumn(
+                        modifier = Modifier.fillMaxWidth().heightIn(max = 300.dp),
+                        contentPadding = PaddingValues(vertical = 4.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        items(series, key = { it.key }) { other ->
+                            PlaylistDialogButton(
+                                text = other.name,
+                                onClick = { onDialog(PlaylistDialog.Seasons(dialog.playlistId, other.key)) },
+                                modifier = if (other.key == series.first().key) Modifier.focusRequester(firstFocus) else Modifier
+                            )
+                        }
+                    }
+                }
+            }
         }
         is PlaylistDialog.AddPlaylist -> {
             val parent = playlists.firstOrNull { it.id == dialog.playlistId } ?: return
@@ -384,6 +436,73 @@ internal fun LibraryPlaylistDialogs(
                     }
                 }
             }
+        }
+    }
+}
+
+/** Untick the seasons of [item] that should not play from this playlist. */
+@Composable
+private fun SeasonsDialog(
+    item: PlaylistItem,
+    viewModel: PlaylistsViewModel,
+    onDismiss: () -> Unit,
+    onChange: (List<Int>) -> Unit
+) {
+    var loading by remember(item.key) { mutableStateOf(true) }
+    var seasons by remember(item.key) { mutableStateOf<Map<Int, Int>>(emptyMap()) }
+    val firstFocus = remember(item.key) { FocusRequester() }
+    LaunchedEffect(item.key) {
+        seasons = viewModel.seasons(item).orEmpty()
+        loading = false
+        firstFocus.requestFocusAfterFrames()
+    }
+    NuvioDialog(
+        onDismiss = onDismiss,
+        title = item.name,
+        subtitle = stringResource(
+            when {
+                loading -> R.string.playlist_seasons_loading
+                seasons.isEmpty() -> R.string.playlist_seasons_error
+                seasons.keys.all { it in item.hiddenSeasons } -> R.string.playlist_seasons_empty
+                else -> R.string.playlist_seasons_hint
+            }
+        ),
+        width = 460.dp
+    ) {
+        LazyColumn(
+            modifier = Modifier.fillMaxWidth().heightIn(max = 300.dp),
+            contentPadding = PaddingValues(vertical = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            if (seasons.size > 1) {
+                item(key = "all") {
+                    val allShown = seasons.keys.none { it in item.hiddenSeasons }
+                    PlaylistDialogButton(
+                        text = stringResource(if (allShown) R.string.playlist_seasons_none else R.string.playlist_seasons_all),
+                        onClick = { onChange(if (allShown) seasons.keys.sorted() else emptyList()) },
+                        modifier = Modifier.focusRequester(firstFocus)
+                    )
+                }
+            }
+            items(seasons.toList(), key = { it.first }) { (season, episodes) ->
+                val shown = season !in item.hiddenSeasons
+                PlaylistDialogButton(
+                    text = pluralStringResource(R.plurals.playlist_season_episodes, episodes, season, episodes),
+                    icon = Icons.Default.Check.takeIf { shown },
+                    checkable = true,
+                    onClick = {
+                        onChange((if (shown) item.hiddenSeasons + season else item.hiddenSeasons - season).sorted())
+                    },
+                    modifier = if (seasons.size == 1) Modifier.focusRequester(firstFocus) else Modifier
+                )
+            }
+        }
+        if (seasons.isEmpty()) {
+            PlaylistDialogButton(
+                text = stringResource(R.string.action_cancel),
+                onClick = onDismiss,
+                modifier = Modifier.focusRequester(firstFocus)
+            )
         }
     }
 }

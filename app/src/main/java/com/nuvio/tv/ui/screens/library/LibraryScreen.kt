@@ -1,8 +1,6 @@
 package com.nuvio.tv.ui.screens.library
 
 import android.view.KeyEvent as AndroidKeyEvent
-import android.widget.Toast
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -99,7 +97,6 @@ import com.nuvio.tv.domain.model.PosterShape
 import com.nuvio.tv.data.local.PlayerPreference
 import com.nuvio.tv.ui.components.EmptyScreenState
 import com.nuvio.tv.ui.components.GridContentCard
-import com.nuvio.tv.ui.components.playlist.PlaylistsViewModel
 import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
 import com.nuvio.tv.ui.screens.home.HeroBackdropState
 import com.nuvio.tv.ui.screens.stream.PlayerChoiceDialog
@@ -122,7 +119,6 @@ private const val KEY_REPEAT_THROTTLE_MS = 80L
 
 private enum class LibraryViewMode {
     Saved,
-    Playlists,
     Cloud,
     Servers
 }
@@ -138,13 +134,10 @@ private fun localizedTypeLabel(key: String): String = when (key.lowercase()) {
 fun LibraryScreen(
     viewModel: LibraryViewModel = hiltViewModel(),
     serversViewModel: LibraryServersViewModel = hiltViewModel(),
-    playlistsViewModel: PlaylistsViewModel = hiltViewModel(),
     showBuiltInHeader: Boolean = true,
     onNavigateToDetail: (String, String, String?) -> Unit,
     onNavigateToCatalogSeeAll: (String, String, String) -> Unit = { _, _, _ -> },
-    onCloudPlaybackResolved: (CloudLibraryPlaybackInfo) -> Unit = {},
-    /** Starts a playlist as a channel; false when nothing in it can be played. */
-    onPlayPlaylist: suspend (String) -> Boolean = { false }
+    onCloudPlaybackResolved: (CloudLibraryPlaybackInfo) -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val watchedMovieIds by viewModel.watchedMovieIds.collectAsState()
@@ -162,13 +155,6 @@ fun LibraryScreen(
     var activeCloudItem by remember { mutableStateOf<CloudLibraryItem?>(null) }
     var pendingCloudPlayback by remember { mutableStateOf<CloudLibraryPlaybackInfo?>(null) }
     var showCloudPlayerChoice by remember { mutableStateOf(false) }
-    val playlists by playlistsViewModel.playlists.collectAsState()
-    var openPlaylistId by rememberSaveable { mutableStateOf<String?>(null) }
-    var lastOpenPlaylistId by rememberSaveable { mutableStateOf<String?>(null) }
-    val openPlaylist = playlists?.firstOrNull { it.id == openPlaylistId }
-    var playlistDialog by remember { mutableStateOf<PlaylistDialog?>(null) }
-    var startingPlaylist by remember { mutableStateOf(false) }
-    val playlistFocusRequester = remember { FocusRequester() }
     val primaryFocusRequester = remember { FocusRequester() }
     val selectorFocusRequester = remember { FocusRequester() }
     val gridState = rememberLazyGridState()
@@ -220,20 +206,6 @@ fun LibraryScreen(
         if (viewMode == LibraryViewMode.Cloud) {
             viewModel.ensureCloudLibraryLoaded()
         }
-    }
-
-    val showsOpenPlaylist = viewMode == LibraryViewMode.Playlists && openPlaylist != null
-    BackHandler(enabled = showsOpenPlaylist) { openPlaylistId = null }
-    LaunchedEffect(showsOpenPlaylist, openPlaylist?.id, uiState.isLoading) {
-        if (uiState.isLoading || viewMode != LibraryViewMode.Playlists) return@LaunchedEffect
-        if (showsOpenPlaylist) {
-            lastOpenPlaylistId = openPlaylist?.id
-            pendingPrimaryFocus = false
-        } else if (lastOpenPlaylistId == null || pendingPrimaryFocus) {
-            return@LaunchedEffect
-        }
-        runCatching { gridState.scrollToItem(0) }
-        playlistFocusRequester.requestFocusAfterFrames()
     }
 
     LaunchedEffect(viewMode, servers.revision) {
@@ -339,9 +311,6 @@ fun LibraryScreen(
             .fillMaxSize()
             .background(NuvioTheme.colors.Background)
             .focusRestorer {
-                if (viewMode == LibraryViewMode.Playlists) {
-                    return@focusRestorer if (showsOpenPlaylist) playlistFocusRequester else primaryFocusRequester
-                }
                 val lastKey = lastFocusedPosterKey
                 (if (lastKey != null && lastKey in posterFocusRequesters) {
                     posterFocusRequesters[lastKey]
@@ -400,9 +369,6 @@ fun LibraryScreen(
                 modes = viewModes,
                 selectedMode = viewMode,
                 primaryFocusRequester = primaryFocusRequester,
-                downFocusRequester = playlistFocusRequester.takeIf {
-                    viewMode == LibraryViewMode.Playlists && !playlists.isNullOrEmpty()
-                },
                 onSelected = { mode ->
                     selectedViewMode = mode
                     expandedPicker = null
@@ -546,29 +512,6 @@ fun LibraryScreen(
                     }
                 )
             }
-        } else if (viewMode == LibraryViewMode.Playlists) {
-            playlists?.let { all ->
-                libraryPlaylistContent(
-                    playlists = all,
-                    open = openPlaylist,
-                    starting = startingPlaylist,
-                    posterCardStyle = posterCardStyle,
-                    focusRequester = playlistFocusRequester,
-                    lastOpenId = lastOpenPlaylistId,
-                    onOpen = { openPlaylistId = it },
-                    onStart = { id ->
-                        startingPlaylist = true
-                        scope.launch {
-                            val started = onPlayPlaylist(id)
-                            startingPlaylist = false
-                            if (!started) {
-                                Toast.makeText(activityContext, R.string.playlist_nothing_to_play, Toast.LENGTH_LONG).show()
-                            }
-                        }
-                    },
-                    onDialog = { playlistDialog = it }
-                )
-            }
         } else if (viewMode == LibraryViewMode.Servers) {
             libraryServerContent(
                 shelves = serverShelves,
@@ -676,20 +619,6 @@ fun LibraryScreen(
 
         item(span = { GridItemSpan(maxLineSpan) }) { Spacer(modifier = Modifier.height(NuvioTheme.spacing.sm)) }
     }
-
-    LibraryPlaylistDialogs(
-        dialog = playlistDialog,
-        playlists = playlists.orEmpty(),
-        viewModel = playlistsViewModel,
-        onOpenPlaylist = { openPlaylistId = it },
-        onOpenTitle = { onNavigateToDetail(it.id, it.type, it.addonBaseUrl) },
-        onDeleted = {
-            openPlaylistId = null
-            lastOpenPlaylistId = null
-            runCatching { primaryFocusRequester.requestFocus() }
-        },
-        onDismiss = { playlistDialog = null }
-    )
 
     if (uiState.showManageDialog && uiState.listManagement != null) {
         ManageListsDialog(
@@ -804,7 +733,6 @@ private fun LibraryViewModeRow(
     modes: List<LibraryViewMode>,
     selectedMode: LibraryViewMode,
     primaryFocusRequester: FocusRequester,
-    downFocusRequester: FocusRequester? = null,
     onSelected: (LibraryViewMode) -> Unit,
     /** Optional action pinned to the right of the tabs (used for the cloud refresh button). */
     trailing: (@Composable () -> Unit)? = null
@@ -821,7 +749,6 @@ private fun LibraryViewModeRow(
                     onClick = { onSelected(mode) },
                     modifier = Modifier
                         .then(if (selected) Modifier.focusRequester(primaryFocusRequester) else Modifier)
-                        .then(if (downFocusRequester != null) Modifier.focusProperties { down = downFocusRequester } else Modifier)
                         .semantics {
                             role = Role.Tab
                             this.selected = selected
@@ -834,7 +761,6 @@ private fun LibraryViewModeRow(
                     Text(
                         text = when (mode) {
                             LibraryViewMode.Saved -> stringResource(R.string.library_source_saved)
-                            LibraryViewMode.Playlists -> stringResource(R.string.library_source_playlists)
                             LibraryViewMode.Cloud -> stringResource(R.string.library_source_cloud)
                             LibraryViewMode.Servers -> stringResource(R.string.library_source_servers)
                         }

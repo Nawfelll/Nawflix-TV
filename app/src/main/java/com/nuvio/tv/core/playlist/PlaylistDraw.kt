@@ -59,15 +59,41 @@ object PlaylistDraw {
         plays: List<PlaylistPlay>,
         lastKey: String?,
         now: Long,
-        random: Random = Random
+        random: Random = Random,
+        hiddenSeasons: List<Int> = emptyList()
     ): Video? {
+        val pool = pool(videos, hiddenSeasons)
+        val others = pool.filter { episodeKey(it.season, it.episode) != lastKey }.ifEmpty { pool }
+        return pick(others, random) { weight(episodeKey(it.season, it.episode), plays, pool.size, now) }
+    }
+
+    /** The episodes a series can show: already out, without the specials nor the [hiddenSeasons]. */
+    fun pool(videos: List<Video>, hiddenSeasons: List<Int> = emptyList()): List<Video> {
         val aired = videos.filter {
             it.season != null && it.episode != null && it.available != false &&
                 PlayerNextEpisodeRules.hasEpisodeAired(it.released)
         }
-        val pool = aired.filter { (it.season ?: 0) > 0 }.ifEmpty { aired }
-        val others = pool.filter { episodeKey(it.season, it.episode) != lastKey }.ifEmpty { pool }
-        return pick(others, random) { weight(episodeKey(it.season, it.episode), plays, pool.size, now) }
+        return aired.filter { (it.season ?: 0) > 0 }.ifEmpty { aired }.filterNot { it.season in hiddenSeasons }
+    }
+
+    /**
+     * The episode that follows [lastKey], the last one watched, in the order of the series. After the last
+     * episode comes the first again. [passed] are left out unless nothing else is left.
+     */
+    fun nextInOrder(
+        videos: List<Video>,
+        hiddenSeasons: List<Int>,
+        lastKey: String?,
+        passed: Set<String> = emptySet()
+    ): Video? {
+        val inOrder = pool(videos, hiddenSeasons).sortedWith(compareBy({ it.season }, { it.episode }))
+        val last = lastKey?.split(':')?.mapNotNull { it.toIntOrNull() }?.takeIf { it.size == 2 }
+        val (after, before) = inOrder.partition {
+            val season = it.season ?: 0
+            last == null || season > last[0] || (season == last[0] && (it.episode ?: 0) > last[1])
+        }
+        val upcoming = after + before
+        return upcoming.firstOrNull { episodeKey(it.season, it.episode) !in passed } ?: upcoming.firstOrNull()
     }
 
     fun <T> pick(items: List<T>, random: Random, weightOf: (T) -> Double): T? {

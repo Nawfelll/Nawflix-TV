@@ -86,6 +86,35 @@ class PlaylistDrawTest {
         assertEquals("x:1:1", PlaylistDraw.episode(videos.take(1), emptyList(), "1:1", now)?.id)
     }
 
+@Test
+    fun `in order a series goes on after the last one watched and starts again at the end`() {
+        val videos = listOf(video(2, 1), video(1, 2), video(1, 1), video(0, 1))
+        fun after(last: String?) = PlaylistDraw.nextInOrder(videos, emptyList(), last)?.id
+        assertEquals("x:1:1", after(null))
+        assertEquals("x:1:2", after("1:1"))
+        assertEquals("x:2:1", after("1:2"))
+        assertEquals("x:1:1", after("2:1"))
+    }
+
+    @Test
+    fun `a season taken out never plays at random or in order`() {
+        val videos = listOf(video(1, 1), video(1, 2), video(2, 1), video(3, 1))
+        repeat(50) { seed ->
+            val drawn = PlaylistDraw.episode(videos, emptyList(), null, now, Random(seed), hiddenSeasons = listOf(2, 3))
+            assertEquals(1, drawn?.season)
+        }
+        assertEquals("x:3:1", PlaylistDraw.nextInOrder(videos, listOf(2), "1:2")?.id)
+        assertEquals("x:3:1", PlaylistDraw.nextInOrder(videos, listOf(1, 2), "1:2")?.id)
+        assertNull(PlaylistDraw.nextInOrder(videos, listOf(1, 2, 3), null))
+    }
+
+    @Test
+    fun `an episode given up is passed over unless it is the only one`() {
+        val videos = listOf(video(1, 1), video(1, 2))
+        assertEquals("x:1:2", PlaylistDraw.nextInOrder(videos, emptyList(), null, setOf("1:1"))?.id)
+        assertEquals("x:1:1", PlaylistDraw.nextInOrder(videos.take(1), emptyList(), null, setOf("1:1"))?.id)
+    }
+
     @Test
     fun `every series gets the same share and a film just seen steps aside`() {
         val titles = listOf(series("a"), series("b"), movie("m"))

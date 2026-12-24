@@ -7,6 +7,7 @@ import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.domain.model.Playlist
 import com.nuvio.tv.domain.model.PlaylistItem
 import com.nuvio.tv.domain.model.PlaylistPlay
+import com.nuvio.tv.domain.model.mergedWith
 import com.nuvio.tv.domain.model.wouldLoop
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.Types
@@ -41,6 +42,12 @@ class PlaylistStore @Inject constructor(
         )
     }
 
+    private val orderAdapter by lazy {
+        moshi.adapter<Map<String, String>>(
+            Types.newParameterizedType(Map::class.java, String::class.java, String::class.java)
+        )
+    }
+
     private fun store() = factory.get(profileManager.activeProfileId.value, FEATURE)
 
     val playlists: Flow<List<Playlist>> = profileManager.activeProfileId
@@ -51,6 +58,20 @@ class PlaylistStore @Inject constructor(
 
     /** What was watched to the end from a playlist, by title, oldest first. */
     suspend fun history(): Map<String, List<PlaylistPlay>> = readHistory(store().data.first()[HISTORY])
+
+    /** The last episode watched of each series when playing in order. */
+    suspend fun lastInOrder(): Map<String, String> = readOrder(store().data.first()[ORDER])
+
+    suspend fun recordInOrder(titleKey: String, episodeKey: String) {
+        store().edit { it[ORDER] = orderAdapter.toJson(readOrder(it[ORDER]) + (titleKey to episodeKey)) }
+    }
+
+    suspend fun setHiddenSeasons(id: String, itemKey: String, seasons: List<Int>) = edit { all ->
+        all.map { playlist ->
+            if (playlist.id != id) playlist
+            else playlist.copy(items = playlist.items.map { if (it.key == itemKey) it.copy(hiddenSeasons = seasons) else it })
+        }
+    }
 
     suspend fun create(name: String, firstItem: PlaylistItem? = null): String {
         val id = UUID.randomUUID().toString()
@@ -86,6 +107,13 @@ class PlaylistStore @Inject constructor(
         }
     }
 
+    /** Takes in the playlists sent by a computer. False when [json] is not a list of playlists. */
+    suspend fun receive(json: String): Boolean {
+        val sent = runCatching { playlistsAdapter.fromJson(json) }.getOrNull() ?: return false
+        edit { it.mergedWith(sent) }
+        return true
+    }
+
     suspend fun recordWatched(titleKey: String, episodeKey: String, at: Long = System.currentTimeMillis()) {
         store().edit { preferences ->
             val history = readHistory(preferences[HISTORY])
@@ -96,19 +124,30 @@ class PlaylistStore @Inject constructor(
 
     private suspend fun edit(change: (List<Playlist>) -> List<Playlist>) {
         store().edit { preferences ->
-            preferences[PLAYLISTS] = playlistsAdapter.toJson(change(readPlaylists(preferences[PLAYLISTS])))
+            val saved = preferences[PLAYLISTS]
+            val known = parsePlaylists(saved)
+            // Never write over playlists this version cannot read: they are kept aside.
+            if (known == null && saved != null) preferences[UNREADABLE] = saved
+            preferences[PLAYLISTS] = playlistsAdapter.toJson(change(known.orEmpty()))
         }
     }
 
-    private fun readPlaylists(json: String?): List<Playlist> =
-        json?.let { runCatching { playlistsAdapter.fromJson(it) }.getOrNull() }.orEmpty()
+    private fun readPlaylists(json: String?): List<Playlist> = parsePlaylists(json).orEmpty()
+
+    private fun parsePlaylists(json: String?): List<Playlist>? =
+        json?.let { runCatching { playlistsAdapter.fromJson(it) }.getOrNull() }
 
     private fun readHistory(json: String?): Map<String, List<PlaylistPlay>> =
         json?.let { runCatching { historyAdapter.fromJson(it) }.getOrNull() }.orEmpty()
 
+    private fun readOrder(json: String?): Map<String, String> =
+        json?.let { runCatching { orderAdapter.fromJson(it) }.getOrNull() }.orEmpty()
+
     private companion object {
         const val FEATURE = "playlists"
         val PLAYLISTS: Preferences.Key<String> = stringPreferencesKey("playlists")
+        val UNREADABLE: Preferences.Key<String> = stringPreferencesKey("playlists_unreadable")
         val HISTORY: Preferences.Key<String> = stringPreferencesKey("watched")
+        val ORDER: Preferences.Key<String> = stringPreferencesKey("order")
     }
 }

@@ -22,11 +22,14 @@ data class PlaylistItem(
     val poster: String? = null,
     val background: String? = null,
     val logo: String? = null,
-    val addonBaseUrl: String? = null
+    val addonBaseUrl: String? = null,
+    /** Seasons of a series that never play from this playlist. */
+    val hiddenSeasons: List<Int> = emptyList()
 ) {
     val key: String get() = "${type.lowercase()}:$id"
     val isPlaylist: Boolean get() = type == PLAYLIST_TYPE
     val isMovie: Boolean get() = type.equals("movie", ignoreCase = true)
+    val isSeries: Boolean get() = !isPlaylist && !isMovie
 
     companion object {
         const val PLAYLIST_TYPE = "playlist"
@@ -55,6 +58,27 @@ fun List<Playlist>.titlesOf(rootId: String): List<PlaylistItem> {
     }
     visit(rootId)
     return titles.values.toList()
+}
+
+/**
+ * Adds the playlists [sent] by another device. One known here, by id or by name, is replaced; the others stay.
+ * A playlist known by name keeps the id it has here, so playlists that contain it still find it.
+ */
+fun List<Playlist>.mergedWith(sent: List<Playlist>): List<Playlist> {
+    val idHere = sent.associate { playlist ->
+        val known = firstOrNull { it.id == playlist.id }
+            ?: firstOrNull { it.name.trim().equals(playlist.name.trim(), ignoreCase = true) }
+        playlist.id to (known?.id ?: playlist.id)
+    }
+    val arrived = sent.map { playlist ->
+        playlist.copy(
+            id = idHere.getValue(playlist.id),
+            items = playlist.items.map { item -> if (item.isPlaylist) item.copy(id = idHere[item.id] ?: item.id) else item }
+        )
+    }.distinctBy { it.id }
+    val arrivedById = arrived.associateBy { it.id }
+    val knownIds = mapTo(mutableSetOf()) { it.id }
+    return map { arrivedById[it.id] ?: it } + arrived.filterNot { it.id in knownIds }
 }
 
 /** Whether putting [childId] inside [parentId] would make a playlist contain itself. */

@@ -45,6 +45,7 @@ import com.nuvio.tv.ui.screens.home.HomeScreen
 import com.nuvio.tv.ui.screens.addon.AddonManagerScreen
 import com.nuvio.tv.ui.screens.addon.CatalogOrderScreen
 import com.nuvio.tv.ui.screens.library.LibraryScreen
+import com.nuvio.tv.ui.screens.library.PlaylistsScreen
 import com.nuvio.tv.ui.screens.player.PlayerExitReason
 import com.nuvio.tv.ui.screens.player.PlayerScreen
 import com.nuvio.tv.ui.screens.player.PostPlayRecommendation
@@ -1293,14 +1294,22 @@ private fun PlaybackNavHost(
             )
         }
 
-        composable(Screen.Library.route) {
-            LibraryScreen(
-                showBuiltInHeader = !hideBuiltInHeaders,
-                onPlayPlaylist = { playlistId ->
-                    val pick = channel.start(playlistId)
+        composable(Screen.Playlists.route) {
+            PlaylistsScreen(
+                onPlay = { playlistId, inOrder ->
+                    val pick = channel.start(playlistId, inOrder)
                     if (pick != null) showOnChannel(pick)
                     pick != null
                 },
+                onNavigateToDetail = { itemId, itemType, addonBaseUrl ->
+                    navController.navigate(Screen.Detail.createRoute(itemId, itemType, addonBaseUrl))
+                }
+            )
+        }
+
+        composable(Screen.Library.route) {
+            LibraryScreen(
+                showBuiltInHeader = !hideBuiltInHeaders,
                 onNavigateToDetail = { itemId, itemType, addonBaseUrl ->
                     navController.navigate(Screen.Detail.createRoute(itemId, itemType, addonBaseUrl))
                 },

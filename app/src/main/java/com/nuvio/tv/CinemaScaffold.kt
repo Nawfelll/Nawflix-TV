@@ -42,7 +42,7 @@ internal fun CinemaScaffold(
     onExit: () -> Unit
 ) {
     val tabs = remember {
-        listOf("Accueil" to "home", "Bibliothèque" to "library", "Recherche" to "search", "Découvrir" to "discover", "Réglages" to "settings")
+        listOf("Accueil" to "home", "Bibliothèque" to "library", "Recherche" to "search", "Découvrir" to "discover", "Playlists" to "playlists", "Réglages" to "settings")
     }
     val potato = NawflixPerformance.potato
     val accent = NuvioTheme.colors.Secondary
