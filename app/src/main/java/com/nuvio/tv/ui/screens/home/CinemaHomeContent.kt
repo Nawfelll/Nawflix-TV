@@ -29,6 +29,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -119,7 +120,6 @@ internal fun CinemaHomeContent(
     val scrolledPastHero by remember {
         derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 24 }
     }
-    val heroAlpha = if (scrolledPastHero) 0f else 1f
 
     val appendContinueShelf: LazyListScope.() -> Unit = {
         if (resumeItems.isNotEmpty()) {
@@ -180,9 +180,10 @@ internal fun CinemaHomeContent(
             }
         }
         // Dim the artwork while browsing the shelves so titles stay readable. Read in the draw phase.
-        val backdropAlpha = animateFloatAsState(
+        // Potato snaps, so it needs no animation state and no recomposition at all.
+        val backdropAlpha = if (potato) null else animateFloatAsState(
             targetValue = if (scrolledPastHero) .45f else 1f,
-            animationSpec = if (potato) snap() else tween(250),
+            animationSpec = tween(250),
             label = "backdrop-dim"
         )
         AsyncImage(
@@ -191,7 +192,11 @@ internal fun CinemaHomeContent(
             placeholder = shown,
             onSuccess = { shown = it.painter },
             contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize().graphicsLayer { alpha = backdropAlpha.value }
+            modifier = Modifier.fillMaxSize().graphicsLayer {
+                alpha = backdropAlpha?.value ?: if (scrolledPastHero) .45f else 1f
+                // A single bitmap: apply the alpha to the draw call instead of a full screen offscreen buffer.
+                compositingStrategy = CompositingStrategy.ModulateAlpha
+            }
         )
 
         Hero(
@@ -214,7 +219,8 @@ internal fun CinemaHomeContent(
                 .fillMaxWidth()
                 .height(shelvesTop)
                 .padding(top = TopBarHeight)
-                .graphicsLayer { alpha = heroAlpha }
+                // Read in the layer block: scrolling must not recompose the whole home.
+                .graphicsLayer { alpha = if (scrolledPastHero) 0f else 1f }
         )
 
         // The shelves' viewport starts under the top bar, so scrolled posters are clipped instead of

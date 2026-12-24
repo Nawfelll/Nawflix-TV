@@ -37779,3 +37779,18 @@ Lretrofit2/http/DELETE;
 Lretrofit2/http/GET;
 Lretrofit2/http/Path;
 Lretrofit2/http/Url;
+
+# Nawflix screens: written by hand, the generated profile predates them.
+HSPLcom/nuvio/tv/CinemaScaffoldKt**->**(**)**
+Lcom/nuvio/tv/CinemaScaffoldKt**;
+HSPLcom/nuvio/tv/ui/screens/home/CinemaHomeContentKt**->**(**)**
+Lcom/nuvio/tv/ui/screens/home/CinemaHomeContentKt**;
+HSPLcom/nuvio/tv/ui/screens/home/WeeklyMovieSelectionKt**->**(**)**
+HSPLcom/nuvio/tv/ui/components/NawflixBrandKt**->**(**)**
+Lcom/nuvio/tv/ui/components/NawflixBrandKt**;
+HSPLcom/nuvio/tv/ui/components/CinemaScrimTransformation**->**(**)**
+Lcom/nuvio/tv/ui/components/CinemaScrimTransformation**;
+HSPLcom/nuvio/tv/core/sound/**->**(**)**
+Lcom/nuvio/tv/core/sound/**;
+HSPLcom/nuvio/tv/core/perf/**->**(**)**
+Lcom/nuvio/tv/core/perf/**;
