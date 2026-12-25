@@ -108,6 +108,7 @@ fun GridContentCard(
     val requestWidthPx = remember(density, requestCardWidth) { with(density) { requestCardWidth.roundToPx() }.coerceAtLeast(1) }
     val requestHeightPx = remember(density, cardHeight) { with(density) { cardHeight.roundToPx() }.coerceAtLeast(1) }
     var isFocused by remember { mutableStateOf(false) }
+    val place = rememberPosterPlace()
     var longPressTriggered by remember { mutableStateOf(false) }
     val longPressKeyTracker = rememberLongPressKeyTracker()
 
@@ -121,10 +122,12 @@ fun GridContentCard(
                 if (longPressTriggered) {
                     longPressTriggered = false
                 } else {
+                    FilmOpening.press(place.coordinates, item, if (globalLandscape) item.landscapePoster ?: item.background ?: item.poster else item.poster)
                     onClick()
                 }
             },
             modifier = Modifier
+                .posterPlace(place)
                 .then(
                     if (globalLandscape) Modifier.fillMaxWidth().aspectRatio(PosterShape.LANDSCAPE.aspectRatio())
                     else Modifier.width(posterCardStyle.width).height(cardHeight)

@@ -1,6 +1,8 @@
 package com.nuvio.tv
 
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.nuvio.tv.ui.components.FilmOpeningLayer
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.geometry.Rect
@@ -52,9 +54,13 @@ internal fun CinemaScaffold(
     currentRoute: String?,
     onExit: () -> Unit
 ) {
-    // Watching together stays in the settings, and Discover is reached from the search.
-    val tabs = remember {
-        listOf("Accueil" to "home", "Bibliothèque" to "library", "Playlists" to "playlists", "Recherche" to "search", "Réglages" to "settings")
+    // Watching together stays in the settings.
+    val tabs = remember(Glass.old) {
+        listOfNotNull(
+            "Accueil" to "home", "Bibliothèque" to "library", "Playlists" to "playlists", "Recherche" to "search",
+            if (Glass.old) null else "Découvrir" to "discover",
+            "Réglages" to "settings"
+        )
     }
     val potato = NawflixPerformance.potato
     val accent = NuvioTheme.colors.Secondary
@@ -62,6 +68,8 @@ internal fun CinemaScaffold(
     val root = tabs.any { it.second == routeBase }
     val first = remember { FocusRequester() }
     val content = remember { FocusRequester() }
+    var pageFocused by remember { mutableStateOf(false) }
+    var started by remember { mutableStateOf(false) }
     BackHandler(enabled = root) {
         if (routeBase != "home") navController.navigate("home") { popUpTo("home"); launchSingleTop = true }
         else onExit()
@@ -83,6 +91,7 @@ internal fun CinemaScaffold(
         ) {
             Box(Modifier.fillMaxSize()
                 .padding(top = if (root && routeBase != "home") 66.dp else 0.dp)
+                .onFocusChanged { pageFocused = it.hasFocus }
                 .focusRequester(content)
                 .focusGroup()) {
                 NuvioNavHost(navController = navController, startDestination = startDestination, hideBuiltInHeaders = true)
@@ -159,7 +168,17 @@ internal fun CinemaScaffold(
                     }
                 }
             }
-            LaunchedEffect(Unit) { first.requestFocus() }
+            LaunchedEffect(Unit) {
+                if (Glass.old || !started) {
+                    started = true
+                    first.requestFocus()
+                } else {
+                    // Back from a film: the page gives the focus to the poster it had. Only help when it does not.
+                    delay(900)
+                    if (!pageFocused && focusedTab < 0) runCatching { content.requestFocus() }
+                }
+            }
         }
+        FilmOpeningLayer(currentRoute)
     }
 }

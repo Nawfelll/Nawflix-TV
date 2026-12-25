@@ -20,7 +20,9 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.platform.LocalContext
 import com.nuvio.tv.R
+import com.nuvio.tv.ui.screens.player.CinemaTrailers
 import com.nuvio.tv.data.local.AudioLanguageOption
 import com.nuvio.tv.data.local.SubtitleLanguageOption
 import kotlinx.coroutines.launch
@@ -81,6 +83,17 @@ fun EssentialPlaybackSettingsContent(
                             }
                         },
                         enabled = settings != null
+                    )
+                    val context = LocalContext.current
+                    var trailersBefore by remember { mutableStateOf(CinemaTrailers.enabled(context)) }
+                    SettingsToggleRow(
+                        title = "Bande-annonce avant un film",
+                        subtitle = "Comme au cinéma : la bande-annonce d'un film que tu n'as pas vu, avant celui que tu lances.",
+                        checked = trailersBefore,
+                        onToggle = {
+                            trailersBefore = !trailersBefore
+                            CinemaTrailers.enable(context, trailersBefore)
+                        }
                     )
                 }
             }

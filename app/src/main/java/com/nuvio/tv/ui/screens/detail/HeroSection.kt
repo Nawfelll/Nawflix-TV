@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.detail
 
+import com.nuvio.tv.ui.components.NamedButton
 import com.nuvio.tv.core.playlist.Sagas
 import com.nuvio.tv.ui.components.liquidGlass
 import com.nuvio.tv.ui.components.LocalGlassBackdrop
@@ -613,6 +614,7 @@ private fun ActionIconButtonPainter(
     onFocused: () -> Unit = {},
     enabled: Boolean = true
 ) {
+    NamedButton(contentDescription) {
     IconButton(
         onClick = onClick,
         enabled = enabled,
@@ -645,6 +647,7 @@ private fun ActionIconButtonPainter(
             modifier = Modifier.size(22.dp)
         )
     }
+    }
 }
 
 @OptIn(ExperimentalTvMaterial3Api::class, ExperimentalComposeUiApi::class)
@@ -668,6 +671,7 @@ private fun ActionIconButton(
     var longPressTriggered by remember { mutableStateOf(false) }
     val longPressKeyTracker = rememberLongPressKeyTracker()
 
+    NamedButton(contentDescription) {
     IconButton(
         onClick = {
             if (longPressTriggered) {
@@ -751,6 +755,7 @@ private fun ActionIconButton(
                 modifier = Modifier.size(NuvioTheme.spacing.xl)
             )
         }
+    }
     }
 }
 

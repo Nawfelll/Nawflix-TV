@@ -20,7 +20,8 @@ object Sagas {
         else listOf(SagaOrder(release, films), SagaOrder(told, story.map { films[it - 1] })),
     )
 
-    private fun film(id: String, name: String, year: String) = SagaFilm(id, name, year)
+    /** [name] is the original one: the French one is used where there is one. */
+    private fun film(id: String, name: String, year: String) = SagaFilm(id, FrenchTitles[id] ?: name, year)
 
     // One function each: all of them in one would be too long for the machine.
     private fun s0() = saga(

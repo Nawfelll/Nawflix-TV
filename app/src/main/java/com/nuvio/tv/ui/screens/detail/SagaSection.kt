@@ -52,7 +52,11 @@ import com.nuvio.tv.data.local.PlaylistStore
 import com.nuvio.tv.domain.model.LibraryEntryInput
 import com.nuvio.tv.domain.model.PlaylistItem
 import com.nuvio.tv.domain.repository.LibraryRepository
+import com.nuvio.tv.domain.repository.WatchProgressRepository
+import com.nuvio.tv.ui.components.Glass
 import com.nuvio.tv.ui.components.NuvioDialog
+import androidx.compose.runtime.collectAsState
+import kotlinx.coroutines.flow.Flow
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -62,8 +66,12 @@ import javax.inject.Inject
 @HiltViewModel
 class SagaViewModel @Inject constructor(
     private val library: LibraryRepository,
-    private val playlists: PlaylistStore
+    private val playlists: PlaylistStore,
+    progress: WatchProgressRepository
 ) : ViewModel() {
+    /** The films already seen. */
+    val seen: Flow<Set<String>> = progress.observeWatchedMovieIds()
+
     /** Saves the films of a saga, and makes the playlist that plays them one after the other. */
     fun add(saga: Saga, order: SagaOrder, done: () -> Unit) {
         viewModelScope.launch {
@@ -113,6 +121,23 @@ fun SagaButton(metaId: String, imdbId: String?, onFocused: () -> Unit) {
         onFocused = onFocused
     )
     if (!open) return
+    val add = { order: SagaOrder ->
+        open = false
+        viewModel.add(saga, order) {
+            Toast.makeText(context, "Saga ajoutée à ta bibliothèque et en playlist.", Toast.LENGTH_LONG).show()
+        }
+    }
+    if (!Glass.old) {
+        val openFilm = LocalOpenFilm.current
+        val seen by viewModel.seen.collectAsState(emptySet())
+        SagaWindow(saga, here, seen, chosen, { chosen = it }, add, { open = false }) { film ->
+            if (film.id != here) {
+                open = false
+                openFilm(film.id)
+            }
+        }
+        return
+    }
     val order = saga.orders[chosen.coerceIn(0, saga.orders.lastIndex)]
     NuvioDialog(
         onDismiss = { open = false },
@@ -132,12 +157,7 @@ fun SagaButton(metaId: String, imdbId: String?, onFocused: () -> Unit) {
         }
         SagaPosters(order, here)
         Button(
-            onClick = {
-                open = false
-                viewModel.add(saga, order) {
-                    Toast.makeText(context, "Saga ajoutée à ta bibliothèque et en playlist.", Toast.LENGTH_LONG).show()
-                }
-            }
+            onClick = { add(order) }
         ) { Text("Ajouter la saga à ma bibliothèque") }
     }
 }

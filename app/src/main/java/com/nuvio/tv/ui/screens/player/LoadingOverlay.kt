@@ -46,6 +46,7 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import androidx.compose.ui.platform.LocalContext
+import com.nuvio.tv.ui.components.Glass
 import com.nuvio.tv.ui.components.LoadingIndicator
 import androidx.compose.ui.res.stringResource
 import androidx.tv.material3.MaterialTheme
@@ -71,6 +72,10 @@ fun LoadingOverlay(
         exit = fadeOut(animationSpec = tween(200)),
         modifier = modifier
     ) {
+        if (!Glass.old) {
+            FilmLaunch(backdropUrl, logoUrl, title, message, progress, ready = !visible)
+            return@AnimatedVisibility
+        }
         val context = LocalContext.current
         val logoAlpha by animateFloatAsState(
             targetValue = 1f,

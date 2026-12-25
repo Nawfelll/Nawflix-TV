@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.first
 import com.nuvio.tv.data.local.TmdbSettingsDataStore
 import com.nuvio.tv.core.tmdb.MetaPreviewEnricher
+import com.nuvio.tv.ui.screens.player.CinemaTrailers
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nuvio.tv.core.playlist.ExtraRules
@@ -228,6 +229,7 @@ class RecommendationsViewModel @Inject constructor(
             }
         }
         reasons = why
+        CinemaTrailers.films = rows.flatMap { it.items }.filter { it.apiType == "movie" }.distinctBy { it.id }
         val hero = rows.take(2).flatMap { it.items.take(4) }.filter { !it.background.isNullOrBlank() }
         _home.value = if (rows.isEmpty()) null else RecommendedHome(hero, rows)
     }

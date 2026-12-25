@@ -1,6 +1,12 @@
 package com.nuvio.tv.ui.screens.home
 
 import androidx.compose.ui.unit.TextUnit
+import coil3.toBitmap
+import com.nuvio.tv.ui.components.FilmOpening
+import com.nuvio.tv.ui.components.FilmTint
+import com.nuvio.tv.ui.components.posterPlace
+import com.nuvio.tv.ui.components.rememberPosterPlace
+import com.nuvio.tv.ui.theme.NuvioMotion
 import com.nuvio.tv.ui.theme.InterFamily
 import com.nuvio.tv.ui.theme.DMSansFamily
 import androidx.compose.ui.text.withStyle
@@ -127,8 +133,11 @@ internal fun CinemaHomeContent(
     LaunchedEffect(selection) { recommendations.loadLogos(selection) }
     var featured by rememberSaveable { mutableIntStateOf(0) }
     val hero = selection[featured.coerceIn(0, count - 1)]
-    val catalogRows = remember(state.catalogRows, recommended) {
-        recommended?.rows ?: state.catalogRows.filter { it.items.isNotEmpty() }
+    val catalogRows = remember(state.catalogRows, recommended, state.continueWatchingItems.isEmpty(), Glass.old) {
+        val rows = recommended?.rows ?: state.catalogRows.filter { it.items.isNotEmpty() }
+        // A short page: the rows that are always there count too.
+        val others = (if (state.continueWatchingItems.isEmpty()) 0 else 1) + (if (recommended == null) 2 else 0)
+        if (Glass.old) rows else rows.take(HOME_ROWS - others)
     }
     val extreme = NawflixPerformance.extreme
     val rowLimit = if (extreme) 8 else if (potato) 12 else 24
@@ -164,6 +173,27 @@ internal fun CinemaHomeContent(
             firstRequesters[index].requestFocus()
         }
     }
+    // What was pressed before leaving the page gets the focus back.
+    var leftFrom by rememberSaveable { mutableStateOf<String?>(null) }
+    val returnTo = remember { leftFrom.takeIf { !Glass.old } }
+    val returnFocus = remember { FocusRequester() }
+    LaunchedEffect(Unit) {
+        val key = returnTo ?: return@LaunchedEffect
+        leftFrom = null
+        if (key == HERO_KEY) {
+            focusHero()
+        } else if (key.startsWith(CONTINUE_KEY)) {
+            // The film just watched may have moved in the row, or left it.
+            firstFocused = resumeItems.indexOfFirst { key == CONTINUE_KEY + it.contentId() }.coerceAtLeast(0)
+            if (resumeFirst) focusFirstShelf() else focusHero()
+        } else {
+            for (attempt in 1..30) {
+                withFrameNanos { }
+                if (runCatching { returnFocus.requestFocus() }.getOrDefault(false)) return@LaunchedEffect
+            }
+        }
+    }
+    fun back(key: String): Modifier = if (key == returnTo) Modifier.focusRequester(returnFocus) else Modifier
     // Holding OK (or Menu) on a tile opens its options.
     var resumeOptions by remember { mutableStateOf<ContinueWatchingItem?>(null) }
     val scrolledPastHero by remember {
@@ -182,7 +212,7 @@ internal fun CinemaHomeContent(
                             title = item.progress.name,
                             url = item.episodeThumbnail ?: item.progress.backdrop ?: item.progress.poster,
                             progress = item.progress.progressPercentage,
-                            onClick = { onResume(item) },
+                            onClick = { leftFrom = CONTINUE_KEY + item.contentId(); onResume(item) },
                             onFocus = { firstFocused = index },
                             potato = potato,
                             modifier = tile
@@ -191,7 +221,7 @@ internal fun CinemaHomeContent(
                             title = item.info.name,
                             url = item.info.thumbnail ?: item.info.backdrop ?: item.info.poster,
                             progress = null,
-                            onClick = { onResume(item) },
+                            onClick = { leftFrom = CONTINUE_KEY + item.contentId(); onResume(item) },
                             onFocus = { firstFocused = index },
                             subtitle = "Saison ${item.info.season} · Ép. ${item.info.episode}",
                             potato = potato,
@@ -235,20 +265,42 @@ internal fun CinemaHomeContent(
         // Potato snaps, so it needs no animation state and no recomposition at all.
         val backdropAlpha = if (potato) null else animateFloatAsState(
             targetValue = if (scrolledPastHero) .45f else 1f,
-            animationSpec = tween(250),
+            animationSpec = NuvioMotion.mediumTween(),
             label = "backdrop-dim"
         )
+        // The page takes a little of the colour of the film.
+        val tint = remember { FilmTint(PageColor) }
+        val tinted = Glass.on
+        var picture by remember { mutableStateOf<android.graphics.Bitmap?>(null) }
+        LaunchedEffect(picture) { picture?.let { tint.follow(it) } }
+        if (tinted) Spacer(Modifier.fillMaxSize().drawBehind {
+            // Potato: only once the picture is gone, so the screen is never filled twice.
+            if (!potato || scrolledPastHero) drawRect(tint.color)
+        })
         AsyncImage(
             model = model,
             contentDescription = null,
             placeholder = shown,
-            onSuccess = { shown = it.painter },
+            onSuccess = {
+                shown = it.painter
+                if (tinted) picture = runCatching { it.result.image.toBitmap() }.getOrNull()
+            },
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize().glassSource(LocalGlassBackdrop.current).graphicsLayer {
                 // Potato: no artwork behind the shelves, it cost a full-screen blended layer per scrolled frame.
                 alpha = backdropAlpha?.value ?: if (scrolledPastHero) 0f else 1f
                 // A single bitmap: apply the alpha to the draw call instead of a full screen offscreen buffer.
                 compositingStrategy = CompositingStrategy.ModulateAlpha
+            }
+        )
+        if (tinted && !potato) Spacer(
+            Modifier.fillMaxSize().drawBehind {
+                val from = size.height * .55f
+                drawRect(
+                    Brush.verticalGradient(listOf(Color.Transparent, tint.color.copy(alpha = .75f)), startY = from, endY = size.height),
+                    Offset(0f, from),
+                    Size(size.width, size.height - from)
+                )
             }
         )
 
@@ -261,7 +313,7 @@ internal fun CinemaHomeContent(
             nextName = selection[(featured + 1) % count].name,
             onPrevious = { featured = (featured + count - 1) % count },
             onNext = { featured = (featured + 1) % count },
-            onDetail = onDetail,
+            onDetail = { id, type, base -> leftFrom = HERO_KEY; onDetail(id, type, base) },
             onLibrary = onLibrary,
             heroEntry = heroEntry,
             onFocus = scrollToTop,
@@ -298,10 +350,11 @@ internal fun CinemaHomeContent(
                         title = item.name,
                         url = item.landscapePoster,
                         progress = null,
-                        onClick = { onDetail(item.id, item.apiType, item.sourceAddonBaseUrl.orEmpty()) },
+                        onClick = { leftFrom = WEEKLY_KEY + item.id; onDetail(item.id, item.apiType, item.sourceAddonBaseUrl.orEmpty()) },
                         onFocus = { if (!resumeFirst) firstFocused = index },
                         potato = potato,
-                        modifier = Modifier.stopAtEnds(index, count - 1)
+                        film = item,
+                        modifier = back(WEEKLY_KEY + item.id).stopAtEnds(index, count - 1)
                             .onHold { onOptions(item, item.sourceAddonBaseUrl.orEmpty()) }.then(
                             firstRequesters.getOrNull(index)?.takeIf { !resumeFirst }
                                 ?.let { firstShelfModifier(it, focusHero) } ?: Modifier
@@ -319,10 +372,11 @@ internal fun CinemaHomeContent(
                             title = item.name,
                             url = item.landscapePoster ?: item.background ?: item.poster,
                             progress = null,
-                            onClick = { onDetail(item.id, item.apiType, row.addonBaseUrl) },
+                            onClick = { leftFrom = shelfKey + item.id; onDetail(item.id, item.apiType, row.addonBaseUrl) },
                             onFocus = { if (leads) firstFocused = index },
                             potato = potato,
-                            modifier = Modifier.stopAtEnds(index, minOf(row.items.size, rowLimit) - 1)
+                            film = item,
+                            modifier = back(shelfKey + item.id).stopAtEnds(index, minOf(row.items.size, rowLimit) - 1)
                                 .onHold { onOptions(item, row.addonBaseUrl) }
                                 .then(
                                     firstRequesters.getOrNull(index)?.takeIf { leads }
@@ -353,9 +407,10 @@ internal fun CinemaHomeContent(
                         title = item.name,
                         url = item.landscapePoster ?: item.poster,
                         progress = null,
-                        onClick = { onDetail(item.id, item.apiType, item.sourceAddonBaseUrl.orEmpty()) },
+                        onClick = { leftFrom = REGE_KEY + item.id; onDetail(item.id, item.apiType, item.sourceAddonBaseUrl.orEmpty()) },
                         potato = potato,
-                        modifier = Modifier.stopAtEnds(index, regeCineClubSelection.lastIndex)
+                        film = item,
+                        modifier = back(REGE_KEY + item.id).stopAtEnds(index, regeCineClubSelection.lastIndex)
                             .onHold { onOptions(item, item.sourceAddonBaseUrl.orEmpty()) }
                     )
                 }
@@ -376,6 +431,7 @@ internal fun CinemaHomeContent(
             },
             onDetails = {
                 resumeOptions = null
+                leftFrom = CONTINUE_KEY + item.contentId()
                 onDetail(item.contentId(), item.contentType(), "")
             },
             onStartFromBeginning = {
@@ -385,7 +441,9 @@ internal fun CinemaHomeContent(
         )
     }
 }
+private const val HOME_ROWS = 6
 private const val CONTINUE_KEY = "continue-watching"
+private const val HERO_KEY = "hero"
 private const val WEEKLY_KEY = "weekly-movies"
 private const val REGE_KEY = "rege-cine-club-films"
 
@@ -664,12 +722,14 @@ private fun CinemaTile(
     onFocus: () -> Unit = {},
     subtitle: String? = null,
     potato: Boolean = false,
+    film: MetaPreview? = null,
     modifier: Modifier = Modifier
 ) {
+    val place = rememberPosterPlace()
     val focused = remember { mutableStateOf(false) }
     val accent = NuvioTheme.colors.Secondary
     val square = NawflixPerformance.extreme
-    val zoom = if (potato) null else animateFloatAsState(if (focused.value) 1.05f else 1f, label = "tile-zoom")
+    val zoom = if (potato) null else animateFloatAsState(if (focused.value) 1.05f else 1f, NuvioMotion.focusTween(), label = "tile-zoom")
     Column(Modifier.width(TileWidth)) {
         Box(
             modifier
@@ -690,9 +750,13 @@ private fun CinemaTile(
                         else drawRoundRect(accent, topLeft, area, CornerRadius(TileRadius.toPx() - ring / 2f), Stroke(ring))
                     }
                 }
+                .then(if (film == null) Modifier else Modifier.posterPlace(place))
                 .then(if (square) Modifier else Modifier.clip(TileShape))
                 .background(TileColor)
-                .clickable(interactionSource = null, indication = null, onClick = onClick)
+                .clickable(interactionSource = null, indication = null) {
+                    if (film != null) FilmOpening.press(place.coordinates, film, url)
+                    onClick()
+                }
         ) {
             AsyncImage(url, contentDescription = title, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             if (progress != null) {

@@ -70,7 +70,9 @@ import com.nuvio.tv.ui.screens.cast.CastDetailScreen
 import com.nuvio.tv.ui.screens.profile.ProfileSelectionMode
 import com.nuvio.tv.ui.screens.profile.ProfileSelectionScreen
 import com.nuvio.tv.ui.screens.tmdb.TmdbEntityBrowseScreen
+import com.nuvio.tv.ui.components.FilmOpening
 import com.nuvio.tv.ui.screens.home.HeroBackdropState
+import com.nuvio.tv.ui.screens.player.CinemaPreShow
 
 @Composable
 fun NuvioNavHost(
@@ -196,7 +198,7 @@ private fun PlaybackNavHost(
             if (isStreamToPlayer(from, to) && isAutoPlayNav) {
                 EnterTransition.None
             } else {
-                fadeIn(animationSpec = tween(NuvioMotion.tokens.durations.medium))
+                fadeIn(animationSpec = NuvioMotion.mediumTween())
             }
         },
         exitTransition = {
@@ -208,7 +210,7 @@ private fun PlaybackNavHost(
             if (isStreamToPlayer(from, to) && isAutoPlayNav) {
                 ExitTransition.None
             } else {
-                fadeOut(animationSpec = tween(NuvioMotion.tokens.durations.medium))
+                fadeOut(animationSpec = NuvioMotion.mediumTween())
             }
         },
         popEnterTransition = {
@@ -220,7 +222,7 @@ private fun PlaybackNavHost(
             if (isPlayerToStream(from, to) && isAutoPlayNav) {
                 EnterTransition.None
             } else {
-                fadeIn(animationSpec = tween(NuvioMotion.tokens.durations.medium))
+                fadeIn(animationSpec = NuvioMotion.mediumTween())
             }
         },
         popExitTransition = {
@@ -232,7 +234,7 @@ private fun PlaybackNavHost(
             if (isPlayerToStream(from, to) && isAutoPlayNav) {
                 ExitTransition.None
             } else {
-                fadeOut(animationSpec = tween(NuvioMotion.tokens.durations.medium))
+                fadeOut(animationSpec = NuvioMotion.mediumTween())
             }
         }
     ) {
@@ -315,7 +317,7 @@ private fun PlaybackNavHost(
 
             HomeScreen(
                 onNavigateToDetail = { itemId, itemType, addonBaseUrl ->
-                    val heroBackdrop = HeroBackdropState.consumeAndClear()
+                    val heroBackdrop = HeroBackdropState.consumeAndClear() ?: FilmOpening.picture()
                     navController.navigate(
                         Screen.Detail.createRoute(
                             itemId = itemId,
@@ -978,6 +980,15 @@ private fun PlaybackNavHost(
             val onChannel = remember(backStackEntry) {
                 channel.isShowing(backStackEntry.arguments?.getString("videoId"))
             }
+            val launch = backStackEntry.arguments
+            CinemaPreShow(
+                contentType = launch?.getString("contentType"),
+                contentId = launch?.getString("contentId")?.takeIf { it.isNotBlank() },
+                fromBeginning = launch?.getString("startFromBeginning")?.toBooleanStrictOrNull() == true,
+                backdrop = launch?.getString("backdrop"),
+                logo = launch?.getString("logo"),
+                title = launch?.getString("title")
+            ) {
             PlayerScreen(
                 onChannelNext = ::continueChannel,
                 onBackPress = onBack@{ currentVideoId, currentSeason, currentEpisode, autoPlayEnabled, playbackCompleted ->
@@ -1250,6 +1261,7 @@ private fun PlaybackNavHost(
                     }
                 }
             )
+            }
         }
 
         composable(Screen.Search.route) { backStackEntry ->
@@ -1258,7 +1270,7 @@ private fun PlaybackNavHost(
             SearchScreen(
                 viewModel = searchViewModel,
                 onNavigateToDetail = { itemId, itemType, addonBaseUrl ->
-                    val heroBackdrop = HeroBackdropState.consumeAndClear()
+                    val heroBackdrop = HeroBackdropState.consumeAndClear() ?: FilmOpening.picture()
                     navController.navigate(
                         Screen.Detail.createRoute(
                             itemId = itemId,
@@ -1281,7 +1293,7 @@ private fun PlaybackNavHost(
             DiscoverScreen(
                 showBuiltInHeader = !hideBuiltInHeaders,
                 onNavigateToDetail = { itemId, itemType, addonBaseUrl ->
-                    val heroBackdrop = HeroBackdropState.consumeAndClear()
+                    val heroBackdrop = HeroBackdropState.consumeAndClear() ?: FilmOpening.picture()
                     navController.navigate(
                         Screen.Detail.createRoute(
                             itemId = itemId,
@@ -1302,7 +1314,9 @@ private fun PlaybackNavHost(
                     pick != null
                 },
                 onNavigateToDetail = { itemId, itemType, addonBaseUrl ->
-                    navController.navigate(Screen.Detail.createRoute(itemId, itemType, addonBaseUrl))
+                    navController.navigate(
+                        Screen.Detail.createRoute(itemId, itemType, addonBaseUrl, heroBackdropUrl = FilmOpening.picture())
+                    )
                 }
             )
         }
@@ -1311,7 +1325,10 @@ private fun PlaybackNavHost(
             LibraryScreen(
                 showBuiltInHeader = !hideBuiltInHeaders,
                 onNavigateToDetail = { itemId, itemType, addonBaseUrl ->
-                    navController.navigate(Screen.Detail.createRoute(itemId, itemType, addonBaseUrl))
+                    val heroBackdrop = HeroBackdropState.consumeAndClear() ?: FilmOpening.picture()
+                    navController.navigate(
+                        Screen.Detail.createRoute(itemId, itemType, addonBaseUrl, heroBackdropUrl = heroBackdrop)
+                    )
                 },
                 onNavigateToCatalogSeeAll = { catalogId, addonId, type ->
                     navController.navigate(Screen.CatalogSeeAll.createRoute(catalogId, addonId, type))
@@ -1479,7 +1496,7 @@ private fun PlaybackNavHost(
         ) {
             com.nuvio.tv.ui.screens.collection.FolderDetailScreen(
                 onNavigateToDetail = { itemId, itemType, addonBaseUrl ->
-                    val heroBackdrop = HeroBackdropState.consumeAndClear()
+                    val heroBackdrop = HeroBackdropState.consumeAndClear() ?: FilmOpening.picture()
                     navController.navigate(Screen.Detail.createRoute(itemId, itemType, addonBaseUrl, heroBackdropUrl = heroBackdrop))
                 },
                 onBack = { navController.popBackStack() }
@@ -1567,7 +1584,9 @@ private fun PlaybackNavHost(
                 searchViewModel = searchViewModel,
                 viewModel = homeViewModel,
                 onNavigateToDetail = { itemId, itemType, addonBaseUrl ->
-                    navController.navigate(Screen.Detail.createRoute(itemId, itemType, addonBaseUrl))
+                    navController.navigate(
+                        Screen.Detail.createRoute(itemId, itemType, addonBaseUrl, heroBackdropUrl = FilmOpening.picture())
+                    )
                 },
                 onBackPress = { navController.popBackStack() }
             )
@@ -1587,7 +1606,9 @@ private fun PlaybackNavHost(
             CastDetailScreen(
                 onBackPress = { navController.popBackStack() },
                 onNavigateToDetail = { itemId, itemType, addonBaseUrl ->
-                    navController.navigate(Screen.Detail.createRoute(itemId, itemType, addonBaseUrl))
+                    navController.navigate(
+                        Screen.Detail.createRoute(itemId, itemType, addonBaseUrl, heroBackdropUrl = FilmOpening.picture())
+                    )
                 }
             )
         }
@@ -1607,7 +1628,9 @@ private fun PlaybackNavHost(
             TmdbEntityBrowseScreen(
                 onBackPress = { navController.popBackStack() },
                 onNavigateToDetail = { itemId, itemType, addonBaseUrl ->
-                    navController.navigate(Screen.Detail.createRoute(itemId, itemType, addonBaseUrl))
+                    navController.navigate(
+                        Screen.Detail.createRoute(itemId, itemType, addonBaseUrl, heroBackdropUrl = FilmOpening.picture())
+                    )
                 }
             )
         }

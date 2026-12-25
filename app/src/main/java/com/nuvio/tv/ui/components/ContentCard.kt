@@ -133,6 +133,7 @@ fun ContentCard(
     val effectiveExpandEnabled = focusedPosterBackdropExpandEnabled
 
     var isFocused by remember { mutableStateOf(false) }
+    val place = rememberPosterPlace()
     var longPressTriggered by remember { mutableStateOf(false) }
     val longPressKeyTracker = rememberLongPressKeyTracker()
     var interactionNonce by remember { mutableIntStateOf(0) }
@@ -308,10 +309,12 @@ fun ContentCard(
                 if (longPressTriggered) {
                     longPressTriggered = false
                 } else {
+                    FilmOpening.press(place.coordinates, item, imageUrl)
                     onClick()
                 }
             },
             modifier = Modifier
+                .posterPlace(place)
                 .fillMaxWidth()
                 .onFocusChanged { state ->
                     val focusedNow = state.isFocused

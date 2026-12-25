@@ -418,7 +418,7 @@ fun HomeScreen(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
-                LoadingIndicator()
+                if (com.nuvio.tv.ui.components.Glass.old) LoadingIndicator() else HomeShapes()
             }
         }
 

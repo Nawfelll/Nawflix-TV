@@ -60,7 +60,7 @@ data class NuvioFocusTokens(
 )
 
 object NuvioMotion {
-    val tokens = NuvioMotionTokens(
+    private val before = NuvioMotionTokens(
         durations = NuvioMotionDurations(
             instant = 0,
             quick = 125,
@@ -89,6 +89,15 @@ object NuvioMotion {
         pressedScale = 0.98f,
         reducedMotionScale = 1f
     )
+
+    /** The one movement of the app: everything that opens, closes or lights up shares this speed and this softness. */
+    private val soft = before.copy(
+        durations = before.durations.copy(fast = 200, medium = 240, slow = 240, overlay = 240, hero = 320),
+        easings = before.easings.copy(standard = before.easings.emphasized, decelerate = before.easings.emphasized)
+    )
+
+    /** The old interface keeps its own movements. */
+    val tokens: NuvioMotionTokens get() = if (com.nuvio.tv.ui.components.Glass.old) before else soft
 
     fun <T> quickTween(): TweenSpec<T> = tween(tokens.durations.quick, easing = tokens.easings.standard)
 

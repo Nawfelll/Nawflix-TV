@@ -192,7 +192,7 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
                     (result?.image as? coil3.BitmapImage)?.bitmap?.prepareToDraw()
                 }
             })
-            .crossfade(false)
+            .crossfade(if (potato) 0 else 200)
             .precision(coil3.size.Precision.INEXACT)
             .allowHardware(false)
             .allowRgb565(potato || imagePerformancePreferences.rgb565Enabled)

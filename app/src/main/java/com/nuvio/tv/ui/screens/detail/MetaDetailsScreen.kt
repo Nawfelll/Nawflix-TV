@@ -855,7 +855,10 @@ fun MetaDetailsScreen(
                 if (playOnLoad && !playOnLoadReturnContentRevealed) {
                     PlaybackHandoffBackdrop(backdropUrl = heroBackdropUrl ?: meta.backdropUrl)
                 }
-                CompositionLocalProvider(LocalGlassBackdrop provides rememberGlassBackdrop()) {
+                CompositionLocalProvider(
+                    LocalGlassBackdrop provides rememberGlassBackdrop(),
+                    LocalOpenFilm provides { id: String -> onNavigateToDetail(id, "movie", null) }
+                ) {
                 MetaDetailsContent(
                     modifier = Modifier.graphicsLayer {
                         alpha = playOnLoadReturnContentAlpha
