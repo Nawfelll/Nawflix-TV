@@ -70,7 +70,10 @@ fun PosterOptionsDialog(
     onToggleWatched: () -> Unit,
     /** Only for a title found on a disk. */
     correctionLabel: String? = null,
-    onCorrect: () -> Unit = {}
+    onCorrect: () -> Unit = {},
+    /** Only for a recommendation of the home page. */
+    reason: String? = null,
+    onRefuse: () -> Unit = {}
 ) {
     val primaryFocusRequester = remember { FocusRequester() }
 
@@ -137,6 +140,30 @@ fun PosterOptionsDialog(
                         stringResource(R.string.hero_mark_watched)
                     }
                 )
+            }
+        }
+
+        if (reason != null) {
+            var explained by remember { mutableStateOf(false) }
+            Button(
+                onClick = { explained = true },
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.colors(
+                    containerColor = NuvioTheme.colors.BackgroundCard,
+                    contentColor = NuvioTheme.colors.TextPrimary
+                )
+            ) {
+                Text(if (explained) reason else "Pourquoi ce film ?")
+            }
+            Button(
+                onClick = onRefuse,
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.colors(
+                    containerColor = NuvioTheme.colors.BackgroundCard,
+                    contentColor = NuvioTheme.colors.TextPrimary
+                )
+            ) {
+                Text("Ne plus me proposer")
             }
         }
 

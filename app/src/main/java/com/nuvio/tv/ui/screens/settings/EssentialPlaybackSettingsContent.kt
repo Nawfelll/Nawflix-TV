@@ -22,9 +22,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.tv.R
 import com.nuvio.tv.data.local.AudioLanguageOption
-import com.nuvio.tv.data.local.StreamAutoPlayMode
 import com.nuvio.tv.data.local.SubtitleLanguageOption
-import com.nuvio.tv.ui.components.P2pConsentDialog
 import kotlinx.coroutines.launch
 
 @Composable
@@ -33,12 +31,10 @@ fun EssentialPlaybackSettingsContent(
     viewModel: PlaybackSettingsViewModel = hiltViewModel()
 ) {
     val playerSettings by viewModel.playerSettings.collectAsStateWithLifecycle(initialValue = null)
-    val torrentSettings by viewModel.torrentSettingsFlow.collectAsStateWithLifecycle(initialValue = null)
     val coroutineScope = rememberCoroutineScope()
     var showSubtitleLanguageDialog by remember { mutableStateOf(false) }
     var showAudioLanguageDialog by remember { mutableStateOf(false) }
-    var showDecoderPriorityDialog by remember { mutableStateOf(false) }
-    var showP2pConsentDialog by remember { mutableStateOf(false) }
+    var showFrameRateDialog by remember { mutableStateOf(false) }
     val settings = playerSettings
 
     val listState = rememberLazyListState()
@@ -57,31 +53,6 @@ fun EssentialPlaybackSettingsContent(
             }
             item(key = "playback_basics") {
                 SettingsGroupCard(modifier = Modifier.fillMaxWidth(), title = stringResource(R.string.essential_playback_basics)) {
-                    SettingsActionRow(
-                        title = stringResource(R.string.essential_stream_selection),
-                        subtitle = stringResource(R.string.essential_stream_selection_subtitle),
-                        value = when (settings?.streamAutoPlayMode) {
-                            StreamAutoPlayMode.FIRST_STREAM -> stringResource(R.string.stream_auto_play_first_stream)
-                            StreamAutoPlayMode.MANUAL -> stringResource(R.string.stream_auto_play_manual_short)
-                            StreamAutoPlayMode.REGEX_MATCH -> stringResource(R.string.stream_auto_play_smart_match)
-                            null -> ""
-                        },
-                        onClick = {
-                            val current = settings?.streamAutoPlayMode ?: StreamAutoPlayMode.MANUAL
-                            val next = if (current == StreamAutoPlayMode.MANUAL) {
-                                StreamAutoPlayMode.FIRST_STREAM
-                            } else {
-                                StreamAutoPlayMode.MANUAL
-                            }
-                            coroutineScope.launch { viewModel.setStreamAutoPlayMode(next) }
-                        },
-                        enabled = settings != null,
-                        modifier = if (initialFocusRequester != null) {
-                            Modifier.focusRequester(initialFocusRequester)
-                        } else {
-                            Modifier
-                        }
-                    )
                     SettingsToggleRow(
                         title = stringResource(R.string.essential_autoplay_next_episode),
                         subtitle = stringResource(R.string.essential_autoplay_next_episode_subtitle),
@@ -92,7 +63,12 @@ fun EssentialPlaybackSettingsContent(
                                 viewModel.setStreamAutoPlayNextEpisodeEnabled(!current.streamAutoPlayNextEpisodeEnabled)
                             }
                         },
-                        enabled = settings != null
+                        enabled = settings != null,
+                        modifier = if (initialFocusRequester != null) {
+                            Modifier.focusRequester(initialFocusRequester)
+                        } else {
+                            Modifier
+                        }
                     )
                     SettingsToggleRow(
                         title = stringResource(R.string.autoplay_post_play_recommendations),
@@ -106,19 +82,16 @@ fun EssentialPlaybackSettingsContent(
                         },
                         enabled = settings != null
                     )
-                    SettingsToggleRow(
-                        title = stringResource(R.string.essential_p2p_streams),
-                        subtitle = stringResource(R.string.essential_p2p_streams_subtitle),
-                        checked = torrentSettings?.p2pEnabled == true,
-                        onToggle = {
-                            val current = torrentSettings ?: return@SettingsToggleRow
-                            if (current.p2pEnabled) {
-                                viewModel.setP2pEnabled(false)
-                            } else {
-                                showP2pConsentDialog = true
-                            }
-                        },
-                        enabled = torrentSettings != null
+                }
+            }
+            item(key = "picture") {
+                SettingsGroupCard(modifier = Modifier.fillMaxWidth(), title = stringResource(R.string.essential_picture)) {
+                    SettingsActionRow(
+                        title = stringResource(R.string.playback_afr_mode),
+                        subtitle = stringResource(R.string.essential_frame_rate_subtitle),
+                        value = settings?.let { frameRateMatchingLabel(it.frameRateMatchingMode) },
+                        onClick = { showFrameRateDialog = true },
+                        enabled = settings != null
                     )
                 }
             }
@@ -146,13 +119,6 @@ fun EssentialPlaybackSettingsContent(
                         subtitle = stringResource(R.string.essential_audio_language_subtitle),
                         value = settings?.let { audioLanguageLabel(it.preferredAudioLanguage) },
                         onClick = { showAudioLanguageDialog = true },
-                        enabled = settings != null
-                    )
-                    SettingsActionRow(
-                        title = stringResource(R.string.audio_decoder_priority),
-                        subtitle = stringResource(R.string.audio_decoder_controls),
-                        value = settings?.let { decoderPriorityLabel(it.decoderPriority) },
-                        onClick = { showDecoderPriorityDialog = true },
                         enabled = settings != null
                     )
                 }
@@ -197,23 +163,14 @@ fun EssentialPlaybackSettingsContent(
             onDismiss = { showAudioLanguageDialog = false }
         )
     }
-    if (showDecoderPriorityDialog && settings != null) {
-        DecoderPriorityDialog(
-            selectedPriority = settings.decoderPriority,
-            onPrioritySelected = { priority ->
-                coroutineScope.launch { viewModel.setDecoderPriority(priority) }
-                showDecoderPriorityDialog = false
+    if (showFrameRateDialog && settings != null) {
+        FrameRateMatchingDialog(
+            selectedMode = settings.frameRateMatchingMode,
+            onModeSelected = { mode ->
+                coroutineScope.launch { viewModel.setFrameRateMatchingMode(mode) }
+                showFrameRateDialog = false
             },
-            onDismiss = { showDecoderPriorityDialog = false }
-        )
-    }
-    if (showP2pConsentDialog) {
-        P2pConsentDialog(
-            onEnableP2p = {
-                viewModel.setP2pEnabled(true)
-                showP2pConsentDialog = false
-            },
-            onDismiss = { showP2pConsentDialog = false }
+            onDismiss = { showFrameRateDialog = false }
         )
     }
 }

@@ -270,6 +270,15 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
         mpv.setPropertyDouble("speed", speed.toDouble())
     }
 
+    fun applyNightMode() {
+        if (!initialized) return
+        runCatching {
+            mpv.setPropertyString("af", NightMode.mpvFilter)
+        }.onFailure {
+            Log.w(TAG, "Failed to apply night mode on mpv: ${it.message}")
+        }
+    }
+
     fun applyAudioAmplificationDb(db: Int) {
         if (!initialized) return
         val clampedDb = db.coerceIn(AUDIO_AMPLIFICATION_MIN_DB, AUDIO_AMPLIFICATION_MAX_DB)

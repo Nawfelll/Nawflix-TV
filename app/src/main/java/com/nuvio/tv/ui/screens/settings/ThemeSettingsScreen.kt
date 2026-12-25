@@ -2,6 +2,7 @@
 
 package com.nuvio.tv.ui.screens.settings
 
+import com.nuvio.tv.ui.components.Glass
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import android.app.Activity
@@ -260,6 +261,18 @@ fun ThemeSettingsContent(
                         }
                     )
                 }
+            }
+
+            SettingsGroupCard(
+                modifier = Modifier.fillMaxWidth(),
+                title = stringResource(R.string.appearance_interface)
+            ) {
+                SettingsToggleRow(
+                    title = stringResource(R.string.appearance_old_interface),
+                    subtitle = stringResource(R.string.appearance_old_interface_subtitle),
+                    checked = Glass.old,
+                    onToggle = { Glass.chooseOld(context, !Glass.old) }
+                )
             }
 
             SettingsGroupCard(

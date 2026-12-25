@@ -1,5 +1,14 @@
 package com.nuvio.tv.ui.screens.library
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.runtime.CompositionLocalProvider
+import com.nuvio.tv.ui.components.LocalGlassBackdrop
+import com.nuvio.tv.ui.components.rememberGlassBackdrop
+import com.nuvio.tv.ui.components.liquidGlass
+import com.nuvio.tv.ui.components.glassSource
+import com.nuvio.tv.ui.components.DarkGlass
+import com.nuvio.tv.ui.components.Glass
 import android.view.KeyEvent as AndroidKeyEvent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -304,6 +313,18 @@ fun LibraryScreen(
 
     val globalLandscape = com.nuvio.tv.ui.components.LocalLandscapePosterMode.current
 
+    // The page is plain: the glass of its buttons is dark, with only its edges catching the light.
+    val backdrop = rememberGlassBackdrop()
+    var showFilters by rememberSaveable { mutableStateOf(false) }
+    val filterCount = listOf(
+        uiState.selectedTypeTab != null && uiState.selectedTypeTab?.key != LibraryTypeTab.ALL_KEY,
+        uiState.selectedGenre != null,
+        uiState.selectedYear != null,
+        uiState.selectedWatchedFilter != LibraryWatchedFilter.ALL
+    ).count { it }
+    Box(Modifier.fillMaxSize()) {
+    Box(Modifier.fillMaxSize().glassSource(backdrop).background(NuvioTheme.colors.Background))
+    CompositionLocalProvider(LocalGlassBackdrop provides backdrop) {
     LazyVerticalGrid(
         columns = GridCells.Adaptive(
             minSize = if (globalLandscape) posterCardStyle.height else posterCardStyle.width
@@ -311,7 +332,6 @@ fun LibraryScreen(
         state = gridState,
         modifier = Modifier
             .fillMaxSize()
-            .background(NuvioTheme.colors.Background)
             .focusRestorer {
                 val lastKey = lastFocusedPosterKey
                 (if (lastKey != null && lastKey in posterFocusRequesters) {
@@ -379,13 +399,9 @@ fun LibraryScreen(
                 // Refresh belongs to the cloud view only, pinned right in line with the tabs.
                 trailing = if (viewMode == LibraryViewMode.Cloud) {
                     {
-                        Button(
+                        LibraryGlassButton(
                             onClick = viewModel::refreshCloudLibrary,
-                            enabled = !uiState.cloudLibrary.isRefreshing,
-                            colors = ButtonDefaults.colors(
-                                containerColor = NuvioTheme.colors.BackgroundCard,
-                                contentColor = NuvioTheme.colors.TextPrimary
-                            )
+                            enabled = !uiState.cloudLibrary.isRefreshing
                         ) {
                             Text(
                                 if (uiState.cloudLibrary.isRefreshing) {
@@ -396,6 +412,21 @@ fun LibraryScreen(
                             )
                         }
                     }
+                } else if (viewMode == LibraryViewMode.Saved && !Glass.old) {
+                    {
+                        // The filters stay out of the way until they are asked for.
+                        LibraryGlassButton(
+                            onClick = {
+                                showFilters = !showFilters
+                                expandedPicker = null
+                            },
+                            lit = showFilters || filterCount > 0
+                        ) {
+                            Icon(Icons.Default.FilterList, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(NuvioTheme.spacing.sm))
+                            Text(stringResource(R.string.library_filters) + if (filterCount > 0) " · $filterCount" else "")
+                        }
+                    }
                 } else {
                     null
                 }
@@ -403,7 +434,7 @@ fun LibraryScreen(
         }
 
         if (viewMode == LibraryViewMode.Saved) {
-            item(span = { GridItemSpan(maxLineSpan) }) {
+            if (showFilters || Glass.old) item(key = "filters", span = { GridItemSpan(maxLineSpan) }) {
                 LibrarySelectorsRow(
                     sourceMode = uiState.sourceMode,
                     listTabs = uiState.listTabs,
@@ -622,6 +653,8 @@ fun LibraryScreen(
 
         item(span = { GridItemSpan(maxLineSpan) }) { Spacer(modifier = Modifier.height(NuvioTheme.spacing.sm)) }
     }
+    }
+    }
 
     if (uiState.showManageDialog && uiState.listManagement != null) {
         ManageListsDialog(
@@ -730,6 +763,32 @@ fun LibraryScreen(
     )
 }
 
+/** A dark pane of glass; [lit] takes the accent, for the page shown and the filters in use. */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun LibraryGlassButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    lit: Boolean = false,
+    content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit
+) {
+    val tint = if (lit) NuvioTheme.colors.Secondary.copy(alpha = .34f) else DarkGlass.copy(alpha = .80f)
+    val plain = if (lit) NuvioTheme.colors.FocusBackground else NuvioTheme.colors.BackgroundCard
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier.liquidGlass(50.dp, LocalGlassBackdrop.current, tint),
+        colors = ButtonDefaults.colors(
+            containerColor = if (Glass.on) Color.Transparent else plain,
+            contentColor = NuvioTheme.colors.TextPrimary
+        ),
+        // The glass does not grow with the button: neither does.
+        scale = if (Glass.old) ButtonDefaults.scale() else ButtonDefaults.scale(focusedScale = 1f),
+        content = content
+    )
+}
+
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 private fun LibraryViewModeRow(
@@ -750,18 +809,15 @@ private fun LibraryViewModeRow(
         Row(horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
             modes.forEach { mode ->
                 val selected = mode == selectedMode
-                Button(
+                LibraryGlassButton(
                     onClick = { onSelected(mode) },
+                    lit = selected,
                     modifier = Modifier
                         .then(if (selected) Modifier.focusRequester(primaryFocusRequester) else Modifier)
                         .semantics {
                             role = Role.Tab
                             this.selected = selected
-                        },
-                    colors = ButtonDefaults.colors(
-                        containerColor = if (selected) NuvioTheme.colors.FocusBackground else NuvioTheme.colors.BackgroundCard,
-                        contentColor = NuvioTheme.colors.TextPrimary
-                    )
+                        }
                 ) {
                     Text(
                         text = when (mode) {
@@ -1370,6 +1426,7 @@ private fun LibraryDropdownPicker(
             onClick = { onExpandedChange(!expanded) },
             modifier = Modifier
                 .fillMaxWidth()
+                .liquidGlass(14.dp, LocalGlassBackdrop.current, DarkGlass.copy(alpha = .80f))
                 .then(
                     if (upFocusRequester != null) {
                         Modifier.focusProperties { up = upFocusRequester }
@@ -1381,11 +1438,11 @@ private fun LibraryDropdownPicker(
                 .onFocusChanged { isFocused = it.isFocused },
             shape = CardDefaults.shape(shape = RoundedCornerShape(14.dp)),
             colors = CardDefaults.colors(
-                containerColor = NuvioTheme.colors.BackgroundCard,
+                containerColor = if (Glass.on) Color.Transparent else NuvioTheme.colors.BackgroundCard,
                 focusedContainerColor = NuvioTheme.colors.FocusBackground
             ),
             border = CardDefaults.border(
-                border = androidx.tv.material3.Border(
+                border = if (Glass.on) androidx.tv.material3.Border.None else androidx.tv.material3.Border(
                     border = BorderStroke(NuvioTheme.spacing.hairline, NuvioTheme.colors.Border),
                     shape = RoundedCornerShape(14.dp)
                 ),
@@ -1528,24 +1585,16 @@ private fun LibraryActionsRow(
         horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
     ) {
         if (showManageLists) {
-            Button(
+            LibraryGlassButton(
                 onClick = onManageLists,
-                enabled = !pending && !isSyncing,
-                colors = ButtonDefaults.colors(
-                    containerColor = NuvioTheme.colors.BackgroundCard,
-                    contentColor = NuvioTheme.colors.TextPrimary
-                )
+                enabled = !pending && !isSyncing
             ) {
                 Text(stringResource(R.string.library_manage_lists))
             }
         }
-        Button(
+        LibraryGlassButton(
             onClick = onRefresh,
-            enabled = !pending && !isSyncing,
-            colors = ButtonDefaults.colors(
-                containerColor = NuvioTheme.colors.BackgroundCard,
-                contentColor = NuvioTheme.colors.TextPrimary
-            )
+            enabled = !pending && !isSyncing
         ) {
             Text(if (isSyncing) stringResource(R.string.library_syncing_btn) else stringResource(R.string.library_sync_btn))
         }

@@ -1,5 +1,8 @@
 package com.nuvio.tv.ui.screens.detail
 
+import com.nuvio.tv.ui.components.LocalGlassBackdrop
+import com.nuvio.tv.ui.components.glassSource
+import com.nuvio.tv.ui.components.rememberGlassBackdrop
 import com.nuvio.tv.ui.components.LocalPlaybackAvailability
 import com.nuvio.tv.ui.navigation.LocalDetailChildClosedEpoch
 import com.nuvio.tv.ui.navigation.LocalDetailChildOverlayVisible
@@ -852,6 +855,7 @@ fun MetaDetailsScreen(
                 if (playOnLoad && !playOnLoadReturnContentRevealed) {
                     PlaybackHandoffBackdrop(backdropUrl = heroBackdropUrl ?: meta.backdropUrl)
                 }
+                CompositionLocalProvider(LocalGlassBackdrop provides rememberGlassBackdrop()) {
                 MetaDetailsContent(
                     modifier = Modifier.graphicsLayer {
                         alpha = playOnLoadReturnContentAlpha
@@ -1097,6 +1101,7 @@ fun MetaDetailsScreen(
                     onNavigateToDetail = onNavigateToDetail,
                     onPosterLongPress = { item -> viewModel.posterOptions.show(item, null) }
                 )
+                }
             }
         }
 
@@ -3344,7 +3349,7 @@ private fun BackdropLayer(
         AsyncImage(
             model = backdropRequest,
             contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().glassSource(LocalGlassBackdrop.current),
             alpha = backdropAlphaState.value,
             onSuccess = { showHeroBackdropUnderlay = false },
             contentScale = ContentScale.Crop,

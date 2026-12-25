@@ -3,6 +3,7 @@ package com.nuvio.tv.data.local
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.nuvio.tv.core.playlist.SeriesPlace
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.domain.model.Playlist
@@ -85,6 +86,17 @@ class PlaylistStore @Inject constructor(
         }
     }
 
+    suspend fun setDiscovery(id: String, on: Boolean) = edit { all ->
+        all.map { if (it.id == id) it.copy(discovery = on) else it }
+    }
+
+    /** Titles the user said were not for them, never proposed again. */
+    suspend fun refused(): Set<String> = store().data.first()[REFUSED].orEmpty()
+
+    suspend fun refuse(titleKey: String) {
+        store().edit { it[REFUSED] = it[REFUSED].orEmpty() + titleKey.lowercase() }
+    }
+
     suspend fun create(name: String, firstItem: PlaylistItem? = null): String {
         val id = UUID.randomUUID().toString()
         edit { it + Playlist(id, name.trim(), listOfNotNull(firstItem)) }
@@ -161,5 +173,6 @@ class PlaylistStore @Inject constructor(
         val UNREADABLE: Preferences.Key<String> = stringPreferencesKey("playlists_unreadable")
         val HISTORY: Preferences.Key<String> = stringPreferencesKey("watched")
         val ORDER: Preferences.Key<String> = stringPreferencesKey("order")
+        val REFUSED: Preferences.Key<Set<String>> = stringSetPreferencesKey("extras_refused")
     }
 }

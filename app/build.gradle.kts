@@ -136,8 +136,8 @@ android {
         ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a") }
         minSdk = 24
         targetSdk = 36
-        versionCode = 1093
-        versionName = "2.1.0"
+        versionCode = 1095
+        versionName = "2.2.0"
 
         buildConfigField("String", "PARENTAL_GUIDE_API_URL", "\"${localProperties.getProperty("PARENTAL_GUIDE_API_URL", "")}\"")
         buildConfigField("String", "INTRODB_API_URL", "\"${localProperties.getProperty("INTRODB_API_URL", "")}\"")

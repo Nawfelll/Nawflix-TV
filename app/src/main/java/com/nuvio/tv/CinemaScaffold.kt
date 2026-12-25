@@ -1,5 +1,17 @@
 package com.nuvio.tv
 
+import kotlinx.coroutines.launch
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.boundsInParent
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.Animatable
+import com.nuvio.tv.ui.components.rememberGlassBackdrop
+import com.nuvio.tv.ui.components.liquidGlass
+import com.nuvio.tv.ui.components.LocalGlassBackdrop
+import com.nuvio.tv.ui.components.Glass
+import androidx.compose.runtime.getValue
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.background
@@ -29,7 +41,6 @@ import com.nuvio.tv.ui.components.NawflixWordmark
 import com.nuvio.tv.ui.navigation.NuvioNavHost
 import com.nuvio.tv.ui.theme.NuvioTheme
 
-private val BarShape = RoundedCornerShape(40.dp)
 private val TabShape = RoundedCornerShape(30.dp)
 
 /** Native TV navigation: persistent on root screens, hidden during playback/details. */
@@ -41,8 +52,9 @@ internal fun CinemaScaffold(
     currentRoute: String?,
     onExit: () -> Unit
 ) {
+    // Watching together stays in the settings, and Discover is reached from the search.
     val tabs = remember {
-        listOf("Accueil" to "home", "Bibliothèque" to "library", "Recherche" to "search", "Découvrir" to "discover", "Playlists" to "playlists", "Réglages" to "settings")
+        listOf("Accueil" to "home", "Bibliothèque" to "library", "Playlists" to "playlists", "Recherche" to "search", "Réglages" to "settings")
     }
     val potato = NawflixPerformance.potato
     val accent = NuvioTheme.colors.Secondary
@@ -62,8 +74,13 @@ internal fun CinemaScaffold(
     DisposableEffect(Unit) { onDispose { UiSounds.suspended = false; UiSounds.inTopBar = false } }
 
     // No extra background here: the root Surface already paints the page colour (one less full-screen layer).
+    val barBackdrop = rememberGlassBackdrop()
     Box(Modifier.fillMaxSize()) {
-        CompositionLocalProvider(LocalSidebarExpanded provides false, LocalContentFocusRequester provides content) {
+        CompositionLocalProvider(
+            LocalSidebarExpanded provides false,
+            LocalContentFocusRequester provides content,
+            LocalGlassBackdrop provides barBackdrop
+        ) {
             Box(Modifier.fillMaxSize()
                 .padding(top = if (root && routeBase != "home") 66.dp else 0.dp)
                 .focusRequester(content)
@@ -72,35 +89,73 @@ internal fun CinemaScaffold(
             }
         }
         if (root) {
-            NawflixWordmark(Modifier.align(Alignment.TopStart).padding(start = 56.dp, top = 20.dp).height(30.dp))
-            Row(Modifier.align(Alignment.TopCenter).padding(top = 14.dp)
-                .onFocusChanged { UiSounds.inTopBar = it.hasFocus }
+            NawflixWordmark(
+                if (Glass.old) Modifier.align(Alignment.TopStart).padding(start = 56.dp, top = 20.dp).height(30.dp)
+                else Modifier.align(Alignment.TopStart).padding(start = 52.dp, top = 19.dp).height(26.dp)
+            )
+            // Where each tab lies in the bar, for the drop that slides from one to the other.
+            val places = remember(tabs) { mutableStateMapOf<Int, Rect>() }
+            var focusedTab by remember { mutableIntStateOf(-1) }
+            val target = places[if (focusedTab >= 0) focusedTab else tabs.indexOfFirst { it.second == routeBase }]
+            val left = remember { Animatable(0f) }
+            val right = remember { Animatable(0f) }
+            LaunchedEffect(target) {
+                if (target == null) return@LaunchedEffect
+                if (right.value == 0f || potato) {
+                    left.snapTo(target.left)
+                    right.snapTo(target.right)
+                    return@LaunchedEffect
+                }
+                // The side that leads goes faster: the drop stretches, then gathers.
+                val forward = target.left > left.value
+                launch { left.animateTo(target.left, spring(.8f, if (forward) 320f else 900f)) }
+                launch { right.animateTo(target.right, spring(.8f, if (forward) 900f else 320f)) }
+            }
+            Row(Modifier.align(Alignment.TopCenter).padding(top = if (Glass.old) 14.dp else 13.dp)
+                .liquidGlass(20.dp, barBackdrop.takeIf { routeBase == "home" })
+                .padding(if (Glass.old) 0.dp else 4.dp)
+                .drawBehind {
+                    val at = target ?: return@drawBehind
+                    if (Glass.on) drawRoundRect(
+                        accent.copy(alpha = if (focusedTab >= 0) .42f else .20f),
+                        topLeft = Offset(left.value, at.top),
+                        size = Size(right.value - left.value, at.height),
+                        cornerRadius = CornerRadius(at.height / 2)
+                    )
+                }
+                .onFocusChanged {
+                    UiSounds.inTopBar = it.hasFocus
+                    if (!it.hasFocus) focusedTab = -1
+                }
                 .onPreviewKeyEvent { event ->
                     if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionDown) {
                         runCatching { content.requestFocus() }.getOrDefault(false)
                     } else false
                 },
-                horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                horizontalArrangement = Arrangement.spacedBy(if (Glass.old) 3.dp else 1.dp)) {
                 tabs.forEachIndexed { index, (title, route) ->
                     val selected = routeBase == route
                     Button(onClick = {
                         navController.navigate(route) { popUpTo("home"); launchSingleTop = true }
-                    }, modifier = if (index == 0) Modifier.focusRequester(first) else Modifier,
+                    }, modifier = (if (index == 0) Modifier.focusRequester(first) else Modifier)
+                        .onPlaced { places[index] = it.boundsInParent() }
+                        .onFocusChanged { if (it.isFocused) focusedTab = index },
                         colors = ButtonDefaults.colors(
                             containerColor = Color.Transparent,
                             contentColor = Color.White,
-                            focusedContainerColor = accent.copy(alpha = .18f),
+                            focusedContainerColor = if (Glass.on) Color.Transparent else accent.copy(alpha = .18f),
                             focusedContentColor = Color.White),
                         shape = ButtonDefaults.shape(shape = TabShape),
+                        contentPadding = if (Glass.old) ButtonDefaults.ContentPadding else PaddingValues(horizontal = 13.dp, vertical = 6.dp),
                         scale = ButtonDefaults.scale(scale = 1f, focusedScale = if (potato) 1f else 1.04f)) {
                         // The selected section follows the accent chosen in Appearance.
                         Box(Modifier.drawBehind {
-                            if (selected) drawRect(
+                            if (selected && !Glass.on) drawRect(
                                 accent,
                                 topLeft = Offset(size.width * .3f, size.height + 3.dp.toPx()),
                                 size = Size(size.width * .4f, 2.dp.toPx())
                             )
-                        }) { Text(title, fontSize = 13.sp) }
+                        }) { if (Glass.old) Text(title, fontSize = 13.sp) else Text(title, fontSize = 12.sp, lineHeight = 16.sp) }
                     }
                 }
             }

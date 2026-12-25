@@ -1864,6 +1864,7 @@ fun PlayerRuntimeController.onEvent(event: PlayerEvent) {
             filterSourceStreamsByAddon(event.addonName)
         }
         is PlayerEvent.OnSourceStreamSelected -> {
+            sourceIsAutomatic = false
             switchToSourceStream(event.stream)
         }
         PlayerEvent.OnDismissTransientOverlay -> {
@@ -1961,6 +1962,7 @@ fun PlayerRuntimeController.onEvent(event: PlayerEvent) {
             playNextEpisode(userInitiated = true)
         }
         PlayerEvent.OnZapEpisode -> zapEpisode()
+        PlayerEvent.OnNightModeChanged -> mpvView?.applyNightMode() ?: Unit
         PlayerEvent.OnDismissNextEpisodeCard -> {
             nextEpisodeAutoPlayJob?.cancel()
             nextEpisodeAutoPlayJob = null

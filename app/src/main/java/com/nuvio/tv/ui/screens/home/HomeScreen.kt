@@ -474,7 +474,13 @@ fun HomeScreen(
             logo = item.logo,
             addonBaseUrl = selectedPoster.addonBaseUrl.takeIf { it.isNotBlank() }
         )
+        val recommendations: RecommendationsViewModel = androidx.hilt.navigation.compose.hiltViewModel()
         com.nuvio.tv.ui.components.posteroptions.PosterOptionsDialog(
+            reason = recommendations.reason(item),
+            onRefuse = {
+                recommendations.refuse(item)
+                posterOptionsTarget = null
+            },
             title = item.name,
             isInLibrary = uiState.posterLibraryMembership[statusKey] == true,
             isLibraryPending = statusKey in uiState.posterLibraryPending,

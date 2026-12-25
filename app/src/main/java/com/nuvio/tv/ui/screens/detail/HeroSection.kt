@@ -1,5 +1,9 @@
 package com.nuvio.tv.ui.screens.detail
 
+import com.nuvio.tv.core.playlist.Sagas
+import com.nuvio.tv.ui.components.liquidGlass
+import com.nuvio.tv.ui.components.LocalGlassBackdrop
+import com.nuvio.tv.ui.components.Glass
 import com.nuvio.tv.ui.theme.NuvioMotion
 
 import android.view.KeyEvent as AndroidKeyEvent
@@ -11,7 +15,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,7 +26,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -79,6 +81,7 @@ import com.nuvio.tv.ui.theme.NuvioTheme
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.ui.platform.LocalConfiguration
@@ -95,6 +98,12 @@ import java.util.Locale
 private const val MAX_VISIBLE_HERO_GENRES = 6
 
 private val HeroButtonShape = RoundedCornerShape(12.dp)
+
+/** Resting buttons are panes of glass over the picture; without glass, quiet translucent blocks. */
+private val RestingColor: Color get() = if (Glass.on) Color.Transparent else Color.White.copy(alpha = .14f)
+
+@Composable
+private fun Modifier.heroGlass(): Modifier = liquidGlass(12.dp, LocalGlassBackdrop.current)
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
@@ -303,6 +312,7 @@ fun HeroContentSection(
                         )
                     }
 
+                    val hasSaga = meta.apiType == "movie" && (Sagas.of(meta.id) ?: Sagas.of(meta.imdbId)) != null
                     Spacer(modifier = Modifier.height(22.dp))
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md),
@@ -322,15 +332,6 @@ fun HeroContentSection(
                             }
                         )
 
-                        if (onChooseSource != null) {
-                            PlayButton(
-                                text = "Choisir une source",
-                                enabled = isPlayEnabled,
-                                onClick = onChooseSource,
-                                upFocusRequester = synopsisRequester.takeIf { synopsisTruncated }
-                            )
-                        }
-
                         ActionIconButton(
                             icon = if (isInLibrary) Icons.Default.Check else null,
                             painter = if (!isInLibrary) {
@@ -344,13 +345,26 @@ fun HeroContentSection(
                             onFocused = onHeroActionFocused
                         )
 
-                        LabelledActionButton(
-                            icon = Icons.AutoMirrored.Filled.PlaylistAdd,
-                            text = heldInPlaylists ?: stringResource(R.string.playlist_add_to),
-                            checked = heldInPlaylists != null,
-                            onClick = onAddToPlaylist,
-                            onFocused = onHeroActionFocused
-                        )
+                        // The saga button takes the room of a second worded one: nothing may be cut on the row.
+                        if (hasSaga) {
+                            ActionIconButton(
+                                icon = Icons.AutoMirrored.Filled.PlaylistAdd,
+                                contentDescription = heldInPlaylists ?: stringResource(R.string.playlist_add_to),
+                                selected = heldInPlaylists != null,
+                                selectedContainerColor = Color.White,
+                                selectedContentColor = Color.Black,
+                                onClick = onAddToPlaylist,
+                                onFocused = onHeroActionFocused
+                            )
+                        } else {
+                            LabelledActionButton(
+                                icon = Icons.AutoMirrored.Filled.PlaylistAdd,
+                                text = heldInPlaylists ?: stringResource(R.string.playlist_add_to),
+                                checked = heldInPlaylists != null,
+                                onClick = onAddToPlaylist,
+                                onFocused = onHeroActionFocused
+                            )
+                        }
 
                         if (meta.apiType == "movie") {
                             ActionIconButton(
@@ -383,12 +397,27 @@ fun HeroContentSection(
                             )
                         }
 
+                        if (meta.apiType == "movie") {
+                            SagaButton(meta.id, meta.imdbId, onHeroActionFocused)
+                        }
+
                         if (showRandomEpisodeButton) {
                             ShuffleButton(
                                 active = episodeShuffle.enabled,
                                 pending = shuffleActionPending,
                                 onClick = onRandomEpisodeClick,
                                 focusRequester = randomEpisodeFocusRequester,
+                                onFocused = onHeroActionFocused
+                            )
+                        }
+
+                        // The app picks the version; the others stay one press away, at the end of the row.
+                        if (onChooseSource != null) {
+                            ActionIconButton(
+                                icon = Icons.Default.Layers,
+                                contentDescription = stringResource(R.string.hero_other_versions),
+                                enabled = isPlayEnabled,
+                                onClick = onChooseSource,
                                 onFocused = onHeroActionFocused
                             )
                         }
@@ -433,6 +462,7 @@ internal fun PlayButton(
             }
         },
         modifier = modifier
+            .heroGlass()
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .onFocusChanged {
                 if (it.isFocused) {
@@ -481,7 +511,7 @@ internal fun PlayButton(
             ),
         colors = ButtonDefaults.colors(
             // White means focused, and nothing else.
-            containerColor = Color.White.copy(alpha = .14f),
+            containerColor = RestingColor,
             focusedContainerColor = androidx.compose.ui.graphics.Color.White,
             contentColor = Color.White,
             focusedContentColor = androidx.compose.ui.graphics.Color.Black
@@ -528,7 +558,7 @@ internal fun PlayButton(
 
 @OptIn(ExperimentalTvMaterial3Api::class, ExperimentalComposeUiApi::class)
 @Composable
-private fun LabelledActionButton(
+internal fun LabelledActionButton(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     text: String,
     onClick: () -> Unit,
@@ -538,10 +568,11 @@ private fun LabelledActionButton(
     Button(
         onClick = onClick,
         modifier = Modifier
+            .heroGlass()
             .onFocusChanged { if (it.isFocused) onFocused() }
             .focusProperties { up = FocusRequester.Cancel },
         colors = ButtonDefaults.colors(
-            containerColor = Color.White.copy(alpha = .14f),
+            containerColor = RestingColor,
             focusedContainerColor = Color.White,
             contentColor = Color.White,
             focusedContentColor = Color.Black
@@ -586,13 +617,14 @@ private fun ActionIconButtonPainter(
         onClick = onClick,
         enabled = enabled,
         modifier = Modifier
+            .heroGlass()
             .size(NuvioTheme.spacing.xxxl)
             .onFocusChanged { state ->
                 if (state.isFocused) onFocused()
             }
             .focusProperties { up = FocusRequester.Cancel },
         colors = IconButtonDefaults.colors(
-            containerColor = Color.White.copy(alpha = .14f),
+            containerColor = RestingColor,
             focusedContainerColor = NuvioTheme.colors.Secondary,
             contentColor = NuvioTheme.colors.TextPrimary,
             focusedContentColor = NuvioTheme.colors.OnSecondary
@@ -646,6 +678,7 @@ private fun ActionIconButton(
         },
         enabled = enabled,
         modifier = Modifier
+            .then(if (selected) Modifier else Modifier.heroGlass())
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .size(NuvioTheme.spacing.xxxl)
             .onFocusChanged { state ->
@@ -691,7 +724,7 @@ private fun ActionIconButton(
                 }
             },
         colors = IconButtonDefaults.colors(
-            containerColor = if (selected) selectedContainerColor else Color.White.copy(alpha = .14f),
+            containerColor = if (selected) selectedContainerColor else RestingColor,
             focusedContainerColor = NuvioTheme.colors.Secondary,
             contentColor = if (selected) selectedContentColor else NuvioTheme.colors.TextPrimary,
             focusedContentColor = NuvioTheme.colors.OnSecondary
@@ -735,7 +768,7 @@ private fun MetaInfoRow(
             .take(MAX_VISIBLE_HERO_GENRES)
             .joinToString(" • ") { localizedGenreLabel(context, it) }
     }
-    val runtimeText = remember(meta.runtime) { meta.runtime?.let { formatRuntime(it) } }
+    val runtimeText = remember(meta.runtime) { meta.runtime?.let { formatRuntime(it) }?.takeIf { it.isNotBlank() } }
     val yearText = remember(meta.releaseInfo, meta.released, meta.type, showFullReleaseDate) {
         if (showFullReleaseDate && meta.type == ContentType.MOVIE) {
             meta.released
@@ -748,8 +781,6 @@ private fun MetaInfoRow(
     }
     val imdbRating = if (hideImdbRating) null else meta.imdbRating
     val reserveImdbRatingHeight = meta.imdbRating != null
-    val shouldShowImdbRating = imdbRating != null
-    val shouldShowTmdbRating = tmdbRating != null
     val tmdbModel = remember(context) {
         ImageRequest.Builder(context)
             .data(com.nuvio.tv.R.raw.mdblist_tmdb)
@@ -759,22 +790,20 @@ private fun MetaInfoRow(
         meta.ageRating?.trim()?.takeIf { it.isNotBlank() }
     }
     val isSeries = meta.type == ContentType.SERIES || meta.type == ContentType.TV
-    val strStatusEnded = stringResource(if (isSeries) R.string.series_status_ended else R.string.movie_status_ended)
     val strStatusContinuing = stringResource(if (isSeries) R.string.series_status_continuing else R.string.movie_status_continuing)
     val strStatusCurrent = stringResource(if (isSeries) R.string.series_status_current else R.string.movie_status_current)
     val strStatusCancelled = stringResource(if (isSeries) R.string.series_status_cancelled else R.string.movie_status_cancelled)
-    val strStatusReleased = stringResource(if (isSeries) R.string.series_status_released else R.string.movie_status_released)
     val strStatusPlanned = stringResource(if (isSeries) R.string.series_status_planned else R.string.movie_status_planned)
     val strStatusRumored = stringResource(if (isSeries) R.string.series_status_rumored else R.string.movie_status_rumored)
     val strStatusInProduction = stringResource(if (isSeries) R.string.series_status_in_production else R.string.movie_status_in_production)
     val strStatusPostProduction = stringResource(if (isSeries) R.string.series_status_post_production else R.string.movie_status_post_production)
     val statusBadge = remember(meta.status, isSeries) {
         when (meta.status?.trim()?.lowercase()) {
-            "ended" -> strStatusEnded.uppercase()
             "continuing", "returning series" -> strStatusContinuing.uppercase()
             "current" -> strStatusCurrent.uppercase()
             "cancelled", "canceled" -> strStatusCancelled.uppercase()
-            "released" -> strStatusReleased.uppercase()
+            // Out, or over: nothing the viewer needs to be told.
+            "released", "ended" -> null
             "planned" -> strStatusPlanned.uppercase()
             "rumored" -> strStatusRumored.uppercase()
             "in production" -> strStatusInProduction.uppercase()
@@ -782,123 +811,79 @@ private fun MetaInfoRow(
             else -> meta.status?.trim()?.takeIf { it.isNotBlank() }?.uppercase()
         }
     }
-    val secondaryItems = remember(runtimeText, meta.country, meta.language) {
-        buildList<String> {
-            runtimeText?.takeIf { it.isNotBlank() }?.let { add(it) }
-            meta.country?.trim()?.takeIf { it.isNotBlank() }?.let { add(normalizeCountryLabel(it)) }
-            meta.language?.trim()?.takeIf { it.isNotBlank() }?.let { add(it.uppercase()) }
+    // Everything on one line: genres, year, length, age, rating.
+    Row(
+        modifier = if (reserveImdbRatingHeight) Modifier.height(30.dp) else Modifier,
+        horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (meta.genres.isNotEmpty()) {
+            Text(
+                text = genresText,
+                modifier = Modifier.weight(1f, fill = false),
+                style = MaterialTheme.typography.labelLarge,
+                color = NuvioTheme.extendedColors.textSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (yearText != null || runtimeText != null) MetaInfoDivider()
         }
-    }
 
-    Column(verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)) {
-        // Primary row: Genres, Release, Ratings
-        Row(
-            modifier = if (reserveImdbRatingHeight) Modifier.height(30.dp) else Modifier,
-            horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            if (meta.genres.isNotEmpty()) {
-                Text(
-                    text = genresText,
-                    modifier = Modifier.weight(1f, fill = false),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = NuvioTheme.extendedColors.textSecondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+        yearText?.let { year ->
+            Text(
+                text = year,
+                style = MaterialTheme.typography.labelLarge,
+                color = NuvioTheme.extendedColors.textSecondary
+            )
+            if (runtimeText != null) MetaInfoDivider()
+        }
+
+        runtimeText?.let { length ->
+            Text(
+                text = length,
+                style = MaterialTheme.typography.labelLarge,
+                color = NuvioTheme.extendedColors.textSecondary
+            )
+        }
+        ageRatingBadge?.let { HeroMetaBadge(text = it) }
+        statusBadge?.let { HeroMetaBadge(text = it, contentColor = NuvioTheme.colors.TextPrimary) }
+
+        imdbRating?.let { rating ->
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xs)
+            ) {
+                ImdbRatingSourceLabel(
+                    logoModifier = Modifier.size(30.dp),
+                    textStyle = MaterialTheme.typography.labelLarge,
+                    textColor = NuvioTheme.extendedColors.textSecondary
                 )
-                if (yearText != null || shouldShowImdbRating || shouldShowTmdbRating) {
-                    MetaInfoDivider()
-                }
-            }
-
-            yearText?.let { year ->
+                val ratingText = remember(rating) { String.format("%.1f", rating) }
                 Text(
-                    text = year,
+                    text = ratingText,
                     style = MaterialTheme.typography.labelLarge,
                     color = NuvioTheme.extendedColors.textSecondary
                 )
-                if (shouldShowImdbRating || shouldShowTmdbRating) {
-                    MetaInfoDivider()
-                }
-            }
-
-            imdbRating?.let { rating ->
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xs)
-                ) {
-                    ImdbRatingSourceLabel(
-                        logoModifier = Modifier.size(30.dp),
-                        textStyle = MaterialTheme.typography.labelLarge,
-                        textColor = NuvioTheme.extendedColors.textSecondary
-                    )
-                    val ratingText = remember(rating) { String.format("%.1f", rating) }
-                    Text(
-                        text = ratingText,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = NuvioTheme.extendedColors.textSecondary
-                    )
-                }
-            }
-
-            tmdbRating?.let { rating ->
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xs)
-                ) {
-                    AsyncImage(
-                        model = tmdbModel,
-                        contentDescription = null,
-                        modifier = Modifier.size(NuvioTheme.spacing.xl),
-                        contentScale = ContentScale.Fit
-                    )
-                    val ratingText = remember(rating) { (rating * 10).toInt().toString() }
-                    Text(
-                        text = ratingText,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = NuvioTheme.extendedColors.textSecondary
-                    )
-                }
             }
         }
 
-        // Secondary row: Runtime, Age Rating, Status, Country, Language
-        if (ageRatingBadge != null || statusBadge != null || secondaryItems.isNotEmpty()) {
+        tmdbRating?.let { rating ->
             Row(
-                horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md),
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xs)
             ) {
-                if (ageRatingBadge != null && statusBadge != null) {
-                    CombinedMetaBadge(
-                        leftText = ageRatingBadge,
-                        leftColor = NuvioTheme.colors.TextSecondary,
-                        rightText = statusBadge,
-                        rightColor = NuvioTheme.colors.TextPrimary
-                    )
-                } else {
-                    ageRatingBadge?.let { badge ->
-                        HeroMetaBadge(text = badge)
-                    }
-                    statusBadge?.let { badge ->
-                        HeroMetaBadge(
-                            text = badge,
-                            contentColor = NuvioTheme.colors.TextPrimary
-                        )
-                    }
-                }
-                if ((ageRatingBadge != null || statusBadge != null) && secondaryItems.isNotEmpty()) {
-                    MetaInfoDivider()
-                }
-                secondaryItems.forEachIndexed { index, value ->
-                    Text(
-                        text = value,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = NuvioTheme.colors.TextPrimary
-                    )
-                    if (index < secondaryItems.lastIndex) {
-                        MetaInfoDivider()
-                    }
-                }
+                AsyncImage(
+                    model = tmdbModel,
+                    contentDescription = null,
+                    modifier = Modifier.size(NuvioTheme.spacing.xl),
+                    contentScale = ContentScale.Fit
+                )
+                val ratingText = remember(rating) { (rating * 10).toInt().toString() }
+                Text(
+                    text = ratingText,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = NuvioTheme.extendedColors.textSecondary
+                )
             }
         }
     }
@@ -925,59 +910,6 @@ private fun HeroMetaBadge(
             maxLines = 1
         )
     }
-}
-
-@Composable
-private fun CombinedMetaBadge(
-    leftText: String,
-    leftColor: Color = NuvioTheme.colors.TextSecondary,
-    rightText: String,
-    rightColor: Color = NuvioTheme.colors.TextPrimary
-) {
-    val dividerColor = leftColor.copy(alpha = 0.55f)
-    Row(
-        modifier = Modifier
-            .border(
-                border = BorderStroke(NuvioTheme.spacing.hairline, dividerColor),
-                shape = RoundedCornerShape(6.dp)
-            )
-            .padding(horizontal = NuvioTheme.spacing.sm, vertical = NuvioTheme.spacing.xs),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)
-    ) {
-        Text(
-            text = leftText,
-            style = MaterialTheme.typography.labelMedium,
-            color = leftColor,
-            maxLines = 1
-        )
-        Box(
-            modifier = Modifier
-                .width(NuvioTheme.spacing.hairline)
-                .height(NuvioTheme.spacing.md)
-                .background(dividerColor)
-        )
-        Text(
-            text = rightText,
-            style = MaterialTheme.typography.labelMedium,
-            color = rightColor,
-            maxLines = 1
-        )
-    }
-}
-
-private fun normalizeCountryLabel(raw: String): String {
-    val displayLocale = Locale.getDefault()
-    return raw
-        .split(",")
-        .joinToString(", ") { part ->
-            val code = part.trim()
-            if (code.matches(Regex("[A-Za-z]{2}"))) {
-                Locale("", code).getDisplayCountry(displayLocale).takeIf { it.isNotBlank() } ?: code
-            } else {
-                code
-            }
-        }
 }
 
 private fun isSelectKey(keyCode: Int): Boolean {

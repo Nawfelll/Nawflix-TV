@@ -35,6 +35,11 @@ internal fun visibleSettingsCategories(
         SettingsCategory.PROFILES -> isPrimaryProfile
         SettingsCategory.WATCH_PARTY -> isWatchPartyAvailable
         SettingsCategory.DEBUG -> isDebugBuild && !isEssentialMode
+        // The front page is picture, sound, subtitles and look. The rest waits behind "Avancé".
+        SettingsCategory.LAYOUT,
+        SettingsCategory.CONTENT_DISCOVERY,
+        SettingsCategory.INTEGRATION,
+        SettingsCategory.TRACKING -> !isEssentialMode
         SettingsCategory.EXPERIENCE -> false
         else -> true
     }

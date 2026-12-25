@@ -85,6 +85,7 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
         super.attachBaseContext(base)
         // Before anything else: injection already starts coroutines.
         NawflixPerformance.init(base)
+        com.nuvio.tv.ui.components.Glass.init(base)
     }
 
     override fun onCreate() {

@@ -54,6 +54,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
 import com.nuvio.tv.R
+import com.nuvio.tv.core.playlist.toExtraItem
 import com.nuvio.tv.domain.model.ContentType
 import com.nuvio.tv.domain.model.MetaPreview
 import com.nuvio.tv.domain.model.Playlist
@@ -77,6 +78,7 @@ internal sealed interface PlaylistDialog {
     data class AddPlaylist(val playlistId: String) : PlaylistDialog
     data class Item(val playlistId: String, val item: PlaylistItem) : PlaylistDialog
     data class Seasons(val playlistId: String, val itemKey: String? = null) : PlaylistDialog
+    data class Extra(val playlistId: String, val preview: MetaPreview) : PlaylistDialog
 }
 
 /** The list of playlists, or the inside of [open]. */
@@ -90,7 +92,9 @@ internal fun LazyGridScope.libraryPlaylistContent(
     lastOpenId: String?,
     onOpen: (String) -> Unit,
     onStart: (id: String, inOrder: Boolean) -> Unit,
-    onDialog: (PlaylistDialog) -> Unit
+    onDialog: (PlaylistDialog) -> Unit,
+    extras: List<MetaPreview>,
+    onDiscovery: (id: String, on: Boolean) -> Unit
 ) {
     if (open == null) {
         if (playlists.isEmpty()) {
@@ -139,7 +143,8 @@ internal fun LazyGridScope.libraryPlaylistContent(
             canAddPlaylist = playlists.any { !playlists.wouldLoop(open.id, it.id) },
             focusRequester = focusRequester,
             onStart = { inOrder -> onStart(open.id, inOrder) },
-            onDialog = onDialog
+            onDialog = onDialog,
+            onDiscovery = { onDiscovery(open.id, !open.discovery) }
         )
     }
     items(open.items, key = { "playlist_item_${it.key}" }) { item ->
@@ -158,6 +163,23 @@ internal fun LazyGridScope.libraryPlaylistContent(
             )
         }
     }
+    if (extras.isNotEmpty()) {
+        item(key = "playlist_extras_title", span = { GridItemSpan(maxLineSpan) }) {
+            Text(
+                text = stringResource(R.string.playlist_extras),
+                style = MaterialTheme.typography.titleLarge,
+                color = NuvioTheme.colors.TextPrimary,
+                modifier = Modifier.padding(top = NuvioTheme.spacing.lg)
+            )
+        }
+        items(extras, key = { "playlist_extra_${it.apiType}:${it.id}" }) { preview ->
+            GridContentCard(
+                item = preview,
+                posterCardStyle = posterCardStyle,
+                onClick = { onDialog(PlaylistDialog.Extra(open.id, preview)) }
+            )
+        }
+    }
 }
 
 @OptIn(ExperimentalTvMaterial3Api::class)
@@ -169,7 +191,8 @@ private fun PlaylistHeader(
     canAddPlaylist: Boolean,
     focusRequester: FocusRequester,
     onStart: (inOrder: Boolean) -> Unit,
-    onDialog: (PlaylistDialog) -> Unit
+    onDialog: (PlaylistDialog) -> Unit,
+    onDiscovery: () -> Unit
 ) {
     val colors = ButtonDefaults.colors(
         containerColor = NuvioTheme.colors.BackgroundCard,
@@ -213,6 +236,9 @@ private fun PlaylistHeader(
                 Button(onClick = { onDialog(PlaylistDialog.Seasons(playlist.id)) }, colors = colors) {
                     Text(stringResource(R.string.playlist_seasons))
                 }
+            }
+            Button(onClick = onDiscovery, colors = colors) {
+                Text(stringResource(if (playlist.discovery) R.string.playlist_discovery_on else R.string.playlist_discovery_off))
             }
             if (canAddPlaylist) {
                 Button(onClick = { onDialog(PlaylistDialog.AddPlaylist(playlist.id)) }, colors = colors) {
@@ -379,6 +405,30 @@ internal fun LibraryPlaylistDialogs(
                 text = stringResource(R.string.playlist_remove_item),
                 onClick = {
                     viewModel.toggle(dialog.playlistId, dialog.item)
+                    onDismiss()
+                }
+            )
+        }
+        is PlaylistDialog.Extra -> ChoiceDialog(title = dialog.preview.name, onDismiss = onDismiss) { firstFocus ->
+            PlaylistDialogButton(
+                text = stringResource(R.string.playlist_extra_add),
+                onClick = {
+                    viewModel.addExtra(dialog.playlistId, dialog.preview)
+                    onDismiss()
+                },
+                modifier = Modifier.focusRequester(firstFocus)
+            )
+            PlaylistDialogButton(
+                text = stringResource(R.string.cw_action_go_to_details),
+                onClick = {
+                    onDismiss()
+                    onOpenTitle(dialog.preview.toExtraItem())
+                }
+            )
+            PlaylistDialogButton(
+                text = stringResource(R.string.playlist_extra_refuse),
+                onClick = {
+                    viewModel.refuseExtra(dialog.preview)
                     onDismiss()
                 }
             )

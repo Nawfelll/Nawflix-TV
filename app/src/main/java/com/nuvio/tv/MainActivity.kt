@@ -247,7 +247,7 @@ private data class MainUiPrefs(
     val theme: AppTheme = AppTheme.Default,
     val customThemeColors: CustomThemeColors = CustomThemeColors.Default,
     val memberAccess: MemberAccess = MemberAccess.None,
-    val font: AppFont = AppFont.INTER,
+    val font: AppFont = AppFont.DM_SANS,
     val amoledMode: Boolean = false,
     val amoledSurfacesMode: Boolean = false,
     val hasChosenLayout: Boolean? = null,
@@ -1199,6 +1199,12 @@ open class MainActivity : ComponentActivity() {
                             val isTrailerPlaying by trailerPlayerPool.isTrailerPlaying.collectAsState()
                             LaunchedEffect(isTrailerPlaying) {
                                 if (!isTrailerPlaying) ambientIdleController.onInteraction()
+                            }
+                            if (!com.nuvio.tv.core.perf.NawflixPerformance.potato &&
+                                currentRoute?.startsWith("player/") != true
+                            ) {
+                                com.nuvio.tv.ui.components.XmasSnow()
+                                com.nuvio.tv.ui.components.XmasGarland()
                             }
                             AmbientModeHost(
                                 controller = ambientIdleController,

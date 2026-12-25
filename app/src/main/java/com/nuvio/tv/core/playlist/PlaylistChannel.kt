@@ -27,7 +27,9 @@ data class ChannelPick(
     val videoId: String,
     val season: Int?,
     val episode: Int?,
-    val episodeName: String?
+    val episodeName: String?,
+    /** A title the playlist did not hold, played in discovery mode. */
+    val discovery: Boolean = false
 ) {
     val episodeKey: String
         get() = if (episode == null) PlaylistDraw.MOVIE_KEY else PlaylistDraw.episodeKey(season, episode)
@@ -43,12 +45,14 @@ data class ChannelPick(
 class PlaylistChannel @Inject constructor(
     private val store: PlaylistStore,
     private val places: SeriesPlaces,
-    private val metaRepository: MetaRepository
+    private val metaRepository: MetaRepository,
+    private val extras: PlaylistExtras
 ) {
     private class Session(val playlistId: String, val inOrder: Boolean) {
         @Volatile var pick: ChannelPick? = null
         @Volatile var recorded = false
         @Volatile var failures = 0
+        @Volatile var sinceDiscovery = 0
 
         /** Where each series stands, ahead of what is written to disk. */
         @Volatile var lastInOrder: Map<String, String> = emptyMap()
@@ -94,7 +98,13 @@ class PlaylistChannel @Inject constructor(
         val pick = current.pick?.takeIf { it.videoId == videoId } ?: return
         if (current.recorded) return
         current.recorded = true
-        scope.launch { store.recordWatched(pick.title.key, pick.episodeKey) }
+        scope.launch {
+            // A discovery watched to the end stays in the playlist.
+            if (pick.discovery && store.playlists.first().titlesOf(current.playlistId).none { it.key == pick.title.key }) {
+                store.toggle(current.playlistId, pick.title)
+            }
+            store.recordWatched(pick.title.key, pick.episodeKey)
+        }
         if (current.inOrder && pick.episode != null) moveOn(current, pick)
     }
 
@@ -106,7 +116,8 @@ class PlaylistChannel @Inject constructor(
         val current = session ?: return
         val pick = current.pick?.takeIf { it.videoId == videoId } ?: return
         if (current.recorded) return
-        if (current.inOrder && pick.episode != null) moveOn(current, pick)
+        if (pick.discovery) scope.launch { store.refuse(pick.title.key) }
+        else if (current.inOrder && pick.episode != null) moveOn(current, pick)
         else scope.launch { store.recordWatched(pick.title.key, pick.episodeKey) }
     }
 
@@ -132,6 +143,17 @@ class PlaylistChannel @Inject constructor(
         // left before the end of its episode: it comes back later.
         val asideKey = last?.takeIf { it.episode == null || (current.inOrder && !current.recorded) }?.title?.key
         val (aside, others) = store.playlists.first().titlesOf(current.playlistId).partition { it.key == asideKey }
+        val discovery = store.playlists.first().any { it.id == current.playlistId && it.discovery }
+        if (discovery && current.sinceDiscovery >= DISCOVERY_EVERY) {
+            val found = discover(current)
+            if (session !== current) return@withContext null
+            if (found != null) {
+                current.sinceDiscovery = 0
+                current.recorded = false
+                current.pick = found
+                return@withContext found
+            }
+        }
         for (titles in listOf(others, aside)) {
             if (titles === aside && last != null && !current.recorded) current.pass(last)
             val candidates = titles.toMutableList()
@@ -140,6 +162,7 @@ class PlaylistChannel @Inject constructor(
                 val pick = meta(title)?.let { pickFrom(current, title, it, history[title.key].orEmpty(), now) }
                 if (session !== current) return@withContext null
                 if (pick != null) {
+                    current.sinceDiscovery++
                     current.recorded = false
                     current.pick = pick
                     return@withContext pick
@@ -148,6 +171,19 @@ class PlaylistChannel @Inject constructor(
             }
         }
         null
+    }
+
+    /** A new title, from its beginning: the film, or the first episode of the series. */
+    private suspend fun discover(current: Session): ChannelPick? {
+        for (preview in extras.suggest(current.playlistId).shuffled().take(3)) {
+            val title = preview.toExtraItem()
+            if (current.passedOf(title.key).isNotEmpty()) continue
+            val meta = meta(title) ?: continue
+            if (title.isMovie) return ChannelPick(title, meta, meta.id, null, null, null, discovery = true)
+            val first = PlaylistDraw.nextInOrder(meta.videos, emptyList(), null) ?: continue
+            return ChannelPick(title, meta, first.id, first.season, first.episode, first.title, discovery = true)
+        }
+        return null
     }
 
     private suspend fun pickFrom(
@@ -190,5 +226,6 @@ class PlaylistChannel @Inject constructor(
     private companion object {
         const val META_TIMEOUT_MS = 15_000L
         const val MAX_FAILURES = 5
+        const val DISCOVERY_EVERY = 4
     }
 }

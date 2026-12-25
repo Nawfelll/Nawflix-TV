@@ -372,6 +372,7 @@ sealed class PlayerEvent {
     data object OnPlayNextEpisode : PlayerEvent()
     /** The episode on now is not wanted: passed for good, unlike [OnPlayNextEpisode]. */
     data object OnZapEpisode : PlayerEvent()
+    data object OnNightModeChanged : PlayerEvent()
     data object OnDismissNextEpisodeCard : PlayerEvent()
     data object OnStillWatchingContinue : PlayerEvent()
     data object OnDismissStillWatchingPrompt : PlayerEvent()

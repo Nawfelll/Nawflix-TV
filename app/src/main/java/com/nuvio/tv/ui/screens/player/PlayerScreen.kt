@@ -5,6 +5,9 @@
 
 package com.nuvio.tv.ui.screens.player
 
+import com.nuvio.tv.ui.components.xmasSleighRoom
+import com.nuvio.tv.ui.components.xmasSleigh
+import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.ui.layout.boundsInWindow
 import android.graphics.RectF
@@ -64,6 +67,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.AspectRatio
+import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Check
@@ -3013,6 +3017,37 @@ private fun PlayerControlsOverlay(
                         )
                     }
 
+                    val nightContext = LocalContext.current
+                    var night by remember { mutableStateOf(NightMode.enabled) }
+                    ControlButton(
+                        icon = Icons.Default.Bedtime,
+                        label = if (night) stringResource(R.string.player_night_on) else null,
+                        contentDescription = stringResource(R.string.player_night),
+                        onClick = {
+                            NightMode.toggle(nightContext)
+                            night = NightMode.enabled
+                            viewModel.onEvent(PlayerEvent.OnNightModeChanged)
+                        },
+                        upFocusRequester = progressUpTarget,
+                        onDownKey = onHideControls,
+                        onFocused = onResetHideTimer
+                    )
+
+                    var equal by remember { mutableStateOf(NightMode.equal) }
+                    ControlButton(
+                        icon = Icons.Default.GraphicEq,
+                        label = if (equal) "Volume égal" else null,
+                        contentDescription = "Même volume pour tous les films",
+                        onClick = {
+                            NightMode.toggleEqual(nightContext)
+                            equal = NightMode.equal
+                            viewModel.onEvent(PlayerEvent.OnNightModeChanged)
+                        },
+                        upFocusRequester = progressUpTarget,
+                        onDownKey = onHideControls,
+                        onFocused = onResetHideTimer
+                    )
+
                     if (hasSubtitleControl) {
                         ControlButton(
                             icon = Icons.Default.ClosedCaption,
@@ -3216,6 +3251,7 @@ private fun PlayerControlsProgressBarHost(
     val playbackTimeline by viewModel.playbackTimeline.collectAsState()
 
     ChapterTitle(chapters = chapters, positionMs = playbackTimeline.currentPosition)
+    Spacer(modifier = Modifier.height(xmasSleighRoom()))
     ProgressBar(
         chapters = chapters,
         currentPosition = playbackTimeline.currentPosition,
@@ -3403,7 +3439,7 @@ private fun ProgressBar(
     /** Position (ms) up to which content is buffered. Pass 0 to skip the overlay. */
     bufferedPosition: Long = 0L,
     /** Each chapter after the first gets a mark where it starts. */
-    chapters: List<PlayerChapter> = emptyList()
+    chapters: List<PlayerChapter> = emptyList(),
 ) {
     val accentBrush = NuvioTheme.palette.accentBrush()
     val seekBarLabel = stringResource(R.string.cd_seek_bar)
@@ -3533,7 +3569,12 @@ private fun ProgressBar(
                 } else {
                     false
                 }
-            },
+            }
+            .xmasSleigh(
+                shown = duration > 0,
+                progress = { animatedProgress },
+                barHeight = if (isFocused) NuvioTheme.spacing.md else NuvioTheme.spacing.sm
+            ),
         contentAlignment = Alignment.Center
     ) {
         Box(
@@ -3590,7 +3631,7 @@ private fun SeekOverlay(
     currentPosition: Long,
     duration: Long,
     bufferedPosition: Long = 0L,
-    chapters: List<PlayerChapter> = emptyList()
+    chapters: List<PlayerChapter> = emptyList(),
 ) {
     Column(
         modifier = Modifier
@@ -3599,6 +3640,7 @@ private fun SeekOverlay(
     ) {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             ChapterTitle(chapters = chapters, positionMs = currentPosition)
+            Spacer(modifier = Modifier.height(xmasSleighRoom()))
             ProgressBar(
                 currentPosition = currentPosition,
                 duration = duration,
@@ -3633,7 +3675,7 @@ private fun SeekOverlayHost(viewModel: PlayerViewModel, chapters: List<PlayerCha
         currentPosition = playbackTimeline.currentPosition,
         duration = playbackTimeline.duration,
         bufferedPosition = playbackTimeline.bufferedPosition,
-        chapters = chapters
+        chapters = chapters,
     )
 }
 

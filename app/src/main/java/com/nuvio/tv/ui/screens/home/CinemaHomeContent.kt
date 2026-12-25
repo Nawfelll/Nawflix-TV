@@ -1,5 +1,18 @@
 package com.nuvio.tv.ui.screens.home
 
+import androidx.compose.ui.unit.TextUnit
+import com.nuvio.tv.ui.theme.InterFamily
+import com.nuvio.tv.ui.theme.DMSansFamily
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.AnnotatedString
+import com.nuvio.tv.ui.components.liquidGlass
+import com.nuvio.tv.ui.components.glassSource
+import com.nuvio.tv.ui.components.LocalGlassBackdrop
+import com.nuvio.tv.ui.components.Glass
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.compose.runtime.collectAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
@@ -73,10 +86,10 @@ private val SideMargin = 56.dp
 private val TopBarHeight = 66.dp
 // Height left under the billboard so that the first shelf peeks out.
 private val PeekHeight = 130.dp
-private val TileWidth = 158.dp
-private val TileHeight = 92.dp
-private val TileRadius = 10.dp
-private val TileShape = RoundedCornerShape(TileRadius)
+private val TileWidth get() = if (Glass.old) 158.dp else 186.dp
+private val TileHeight get() = if (Glass.old) 92.dp else 105.dp
+private val TileRadius get() = if (Glass.old) 10.dp else 12.dp
+private val TileShape get() = RoundedCornerShape(TileRadius)
 private val TileColor = Color(0xFF16171C)
 
 // Neighbours are composed while the app is idle, and kept, so that a key press only has to draw them.
@@ -105,17 +118,26 @@ internal fun CinemaHomeContent(
 ) {
     val potato = NawflixPerformance.potato
     // "Salle noire": one film of the weekly selection at a time, full screen. Left/right past the buttons changes it.
-    val count = weeklyMovieSelection.size
+    // Once something was watched, only recommendations: billboard and shelves.
+    val recommendations: RecommendationsViewModel = hiltViewModel()
+    val recommended by recommendations.home.collectAsState()
+    val selection = recommended?.hero?.takeIf { it.isNotEmpty() } ?: weeklyMovieSelection
+    val count = selection.size
+    val logos by recommendations.logos.collectAsState()
+    LaunchedEffect(selection) { recommendations.loadLogos(selection) }
     var featured by rememberSaveable { mutableIntStateOf(0) }
-    val hero = weeklyMovieSelection[featured.coerceIn(0, count - 1)]
-    val catalogRows = remember(state.catalogRows) { state.catalogRows.filter { it.items.isNotEmpty() } }
+    val hero = selection[featured.coerceIn(0, count - 1)]
+    val catalogRows = remember(state.catalogRows, recommended) {
+        recommended?.rows ?: state.catalogRows.filter { it.items.isNotEmpty() }
+    }
     val extreme = NawflixPerformance.extreme
     val rowLimit = if (extreme) 8 else if (potato) 12 else 24
     val resumeItems = state.continueWatchingItems.take(rowLimit)
     // The first shelf peeks below the billboard: "Reprendre la lecture" when there is something to resume.
     val resumeFirst = resumeItems.isNotEmpty()
     val firstRowState = rememberLazyListState(cacheWindow = TilesAhead)
-    val firstShelfSize = if (resumeFirst) resumeItems.size else count
+    val firstShelfSize = if (resumeFirst) resumeItems.size
+        else recommended?.rows?.firstOrNull()?.items?.size?.coerceAtMost(rowLimit) ?: count
     val firstRequesters = remember(firstShelfSize) { List(firstShelfSize) { FocusRequester() } }
     var firstFocused by remember { mutableIntStateOf(0) }
     val heroEntry = remember { FocusRequester() }
@@ -183,6 +205,8 @@ internal fun CinemaHomeContent(
 
     // Down from the top bar must land on "Regarder", not on the shelf peeking below it.
     val entry = Modifier.focusProperties { enter = { if (scrolledPastHero) FocusRequester.Default else heroEntry } }
+    val style = LocalTextStyle.current
+    ProvideTextStyle(if (Glass.old) style else style.copy(fontFamily = style.fontFamily ?: DMSansFamily, letterSpacing = 0.sp)) {
     BoxWithConstraints(Modifier.fillMaxSize().then(entry).focusGroup()) {
         val shelvesTop = maxHeight - PeekHeight
 
@@ -201,10 +225,10 @@ internal fun CinemaHomeContent(
         // Keep the previous artwork on screen while the next one loads, instead of flashing black.
         var shown by remember { mutableStateOf<Painter?>(null) }
         // Decode the neighbours ahead so that changing film feels instant.
-        LaunchedEffect(featured, potato) {
+        LaunchedEffect(featured, potato, selection) {
             delay(400)
             listOf(featured + 1, featured + count - 1).forEach {
-                SingletonImageLoader.get(context).enqueue(backdrop(weeklyMovieSelection[it % count].background))
+                SingletonImageLoader.get(context).enqueue(backdrop(selection[it % count].background))
             }
         }
         // Dim the artwork while browsing the shelves so titles stay readable. Read in the draw phase.
@@ -220,7 +244,7 @@ internal fun CinemaHomeContent(
             placeholder = shown,
             onSuccess = { shown = it.painter },
             contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize().graphicsLayer {
+            modifier = Modifier.fillMaxSize().glassSource(LocalGlassBackdrop.current).graphicsLayer {
                 // Potato: no artwork behind the shelves, it cost a full-screen blended layer per scrolled frame.
                 alpha = backdropAlpha?.value ?: if (scrolledPastHero) 0f else 1f
                 // A single bitmap: apply the alpha to the draw call instead of a full screen offscreen buffer.
@@ -230,10 +254,11 @@ internal fun CinemaHomeContent(
 
         Hero(
             hero = hero,
+            logos = logos[hero.id],
             position = featured,
             count = count,
-            previousName = weeklyMovieSelection[(featured + count - 1) % count].name,
-            nextName = weeklyMovieSelection[(featured + 1) % count].name,
+            previousName = selection[(featured + count - 1) % count].name,
+            nextName = selection[(featured + 1) % count].name,
             onPrevious = { featured = (featured + count - 1) % count },
             onNext = { featured = (featured + 1) % count },
             onDetail = onDetail,
@@ -258,12 +283,12 @@ internal fun CinemaHomeContent(
             state = listState,
             modifier = Modifier.fillMaxSize().padding(top = TopBarHeight),
             contentPadding = PaddingValues(bottom = 40.dp),
-            verticalArrangement = Arrangement.spacedBy(22.dp)
+            verticalArrangement = Arrangement.spacedBy(if (Glass.old) 22.dp else 30.dp)
         ) {
             item(key = "hero-spacer") { Spacer(Modifier.height(shelvesTop - TopBarHeight)) }
 
             appendContinueShelf()
-            shelf(
+            if (recommended == null) shelf(
                 WEEKLY_KEY,
                 "Sélection de la semaine",
                 if (resumeFirst) null else firstRowState
@@ -284,24 +309,30 @@ internal fun CinemaHomeContent(
                     )
                 }
             }
-            catalogRows.forEach { row ->
+            catalogRows.forEachIndexed { rowIndex, row ->
                 val shelfKey = "${row.addonId}/${row.catalogId}/${row.apiType}"
-                shelf(shelfKey, shelfTitle(row.catalogName, row.apiType)) {
+                // With recommendations and nothing to resume, their first row is the one under the billboard.
+                val leads = rowIndex == 0 && recommended != null && !resumeFirst
+                shelf(shelfKey, shelfTitle(row.catalogName, row.apiType), firstRowState.takeIf { leads }) {
                     itemsIndexed(row.items.take(rowLimit), key = { _, it -> it.id }) { index, item ->
                         CinemaTile(
                             title = item.name,
                             url = item.landscapePoster ?: item.background ?: item.poster,
                             progress = null,
                             onClick = { onDetail(item.id, item.apiType, row.addonBaseUrl) },
-                            onFocus = {},
+                            onFocus = { if (leads) firstFocused = index },
                             potato = potato,
                             modifier = Modifier.stopAtEnds(index, minOf(row.items.size, rowLimit) - 1)
                                 .onHold { onOptions(item, row.addonBaseUrl) }
+                                .then(
+                                    firstRequesters.getOrNull(index)?.takeIf { leads }
+                                        ?.let { firstShelfModifier(it, focusHero) } ?: Modifier
+                                )
                         )
                     }
                 }
             }
-            if (!state.isLoading && catalogRows.isEmpty()) {
+            if (recommended == null && !state.isLoading && catalogRows.isEmpty()) {
                 item(key = "empty-import") {
                     Column(Modifier.padding(horizontal = SideMargin)) {
                         Text("Votre prochaine séance", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
@@ -316,7 +347,7 @@ internal fun CinemaHomeContent(
                     }
                 }
             }
-            shelf(REGE_KEY, "Rege Ciné Club · Regelegorila") {
+            if (recommended == null) shelf(REGE_KEY, "Rege Ciné Club · Regelegorila") {
                 itemsIndexed(regeCineClubSelection, key = { _, item -> item.id }) { index, item ->
                     CinemaTile(
                         title = item.name,
@@ -330,6 +361,7 @@ internal fun CinemaHomeContent(
                 }
             }
         }
+    }
     }
 
     resumeOptions?.let { item ->
@@ -408,23 +440,38 @@ private fun shelfTitle(name: String, apiType: String): String = when (apiType) {
     else -> name
 }
 
+private const val BECAUSE = "Parce que tu as regardé "
+
+/** Only the words that matter are bright: the film a row comes from, not "Because you watched". */
+private fun quietTitle(title: String): AnnotatedString = buildAnnotatedString {
+    val quiet = SpanStyle(color = Color.White.copy(alpha = .5f), fontWeight = FontWeight.Normal)
+    if (title.startsWith(BECAUSE)) {
+        withStyle(quiet) { append(BECAUSE) }
+        append(title.removePrefix(BECAUSE))
+    } else {
+        append(title.substringBefore(" · "))
+        if (" · " in title) withStyle(quiet) { append("  " + title.substringAfter(" · ")) }
+    }
+}
+
 @OptIn(ExperimentalFoundationApi::class)
 private fun LazyListScope.shelf(key: String, title: String, rowState: LazyListState? = null, content: LazyListScope.() -> Unit) {
     item(key = key) {
         Column {
             Text(
-                title,
+                if (Glass.old) AnnotatedString(title) else quietTitle(title),
                 color = Color.White,
-                fontSize = 19.sp,
+                fontSize = if (Glass.old) 19.sp else 20.sp,
                 fontWeight = FontWeight.SemiBold,
+                letterSpacing = if (Glass.old) TextUnit.Unspecified else (-.2).sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(start = SideMargin, end = SideMargin, bottom = 9.dp)
+                modifier = Modifier.padding(start = SideMargin, end = SideMargin, bottom = if (Glass.old) 9.dp else 11.dp)
             )
             // Focus ring and scale need room: the row is padded instead of clipped.
             LazyRow(
                 state = rowState ?: rememberLazyListState(cacheWindow = TilesAhead),
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                horizontalArrangement = Arrangement.spacedBy(if (Glass.old) 14.dp else 16.dp),
                 contentPadding = PaddingValues(horizontal = SideMargin, vertical = 4.dp),
                 content = content
             )
@@ -436,6 +483,7 @@ private fun LazyListScope.shelf(key: String, title: String, rowState: LazyListSt
 @Composable
 private fun Hero(
     hero: MetaPreview,
+    logos: List<String>?,
     position: Int,
     count: Int,
     previousName: String,
@@ -469,7 +517,7 @@ private fun Hero(
             Modifier.align(Alignment.Center).widthIn(max = 580.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(
+            if (Glass.old) Text(
                 hero.name,
                 color = Color.White,
                 fontWeight = FontWeight.Light,
@@ -478,14 +526,14 @@ private fun Hero(
                 textAlign = TextAlign.Center,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
-            )
+            ) else HeroTitle(hero, logos)
             val metadata = listOfNotNull(
                 hero.releaseInfo,
                 hero.runtime,
                 hero.genres.take(2).joinToString(", ")
             ).filter(String::isNotBlank)
             if (metadata.isNotEmpty()) {
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(if (Glass.old) 4.dp else 12.dp))
                 Text(metadata.joinToString("  •  "), color = Color.White.copy(alpha = .74f), fontSize = 14.sp)
             }
             Spacer(Modifier.height(8.dp))
@@ -520,12 +568,47 @@ private fun Hero(
     }
 }
 
+/** The logo of the film, as on its poster; its name in letters only when nobody drew one. */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun HeroTitle(hero: MetaPreview, logos: List<String>?) {
+    // Always the same height, so that nothing moves from one film to the next.
+    Box(Modifier.width(430.dp).height(112.dp), contentAlignment = Alignment.BottomCenter) {
+        // Still being looked up: better nothing than letters that turn into a logo.
+        if (logos == null) return@Box
+        var failed by remember(hero.id) { mutableIntStateOf(0) }
+        val logo = logos.getOrNull(failed)
+        if (logo != null) {
+            AsyncImage(
+                model = logo,
+                contentDescription = hero.name,
+                contentScale = ContentScale.Fit,
+                alignment = Alignment.BottomCenter,
+                onError = { failed++ },
+                modifier = Modifier.fillMaxSize()
+            )
+        } else {
+            Text(
+                hero.name,
+                color = Color.White,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 40.sp,
+                lineHeight = 44.sp,
+                letterSpacing = (-.8).sp,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
 /** Names the film the arrow leads to, so it is obvious that there are others. */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 private fun NeighbourHint(arrow: String, name: String, side: Alignment.Horizontal, modifier: Modifier) {
     Column(modifier.width(130.dp), horizontalAlignment = side) {
-        Text(arrow, color = Color.White, fontSize = 34.sp, lineHeight = 36.sp)
+        Text(arrow, color = Color.White, fontFamily = InterFamily, fontSize = 34.sp, lineHeight = 36.sp)
         Text(
             name,
             color = Color.White.copy(alpha = .65f),
@@ -541,12 +624,13 @@ private fun NeighbourHint(arrow: String, name: String, side: Alignment.Horizonta
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 private fun HeroAction(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val family = LocalTextStyle.current.fontFamily
     val accentRing = NuvioTheme.colors.Secondary.copy(alpha = .4f)
     Button(
         onClick = onClick,
-        modifier = modifier,
+        modifier = modifier.liquidGlass(12.dp, LocalGlassBackdrop.current),
         colors = ButtonDefaults.colors(
-            containerColor = Color.White.copy(alpha = .16f),
+            containerColor = if (Glass.on) Color.Transparent else Color.White.copy(alpha = .16f),
             contentColor = Color.White,
             focusedContainerColor = Color.White,
             focusedContentColor = Color(0xFF111216)
@@ -554,7 +638,16 @@ private fun HeroAction(label: String, modifier: Modifier = Modifier, onClick: ()
         border = ButtonDefaults.border(focusedBorder = Border(BorderStroke(3.dp, accentRing))),
         shape = ButtonDefaults.shape(shape = PrimaryButtonShape),
         scale = ButtonDefaults.scale(focusedScale = 1f)
-    ) { Text(label, fontSize = 15.sp, fontWeight = FontWeight.Medium) }
+    ) {
+        // The signs of DM Sans are tiny: they are drawn with Inter.
+        val sign = label.takeWhile { !it.isLetter() }
+        val text = buildAnnotatedString {
+            withStyle(SpanStyle(fontFamily = InterFamily)) { append(sign) }
+            append(label.drop(sign.length))
+        }
+        if (Glass.old) Text(label, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+        else Text(text, fontFamily = family, letterSpacing = 0.sp, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+    }
 }
 
 /**
@@ -631,8 +724,10 @@ private fun CinemaTile(
         val textStyle = LocalTextStyle.current
         BasicText(
             title,
-            style = remember(textStyle) { textStyle.merge(TextStyle(fontSize = 12.5.sp)) },
-            color = { if (focused.value) Color.White else Color.White.copy(alpha = .62f) },
+            style = remember(textStyle, Glass.old) {
+                textStyle.merge(if (Glass.old) TextStyle(fontSize = 12.5.sp) else TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Medium))
+            },
+            color = { if (focused.value) Color.White else Color.White.copy(alpha = if (Glass.old) .62f else .55f) },
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(start = 2.dp, top = 7.dp)

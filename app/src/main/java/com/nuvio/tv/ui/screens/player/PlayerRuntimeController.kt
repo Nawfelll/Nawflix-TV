@@ -615,7 +615,7 @@ class PlayerRuntimeController(
     internal var lastSkipIntervalEvaluationUptimeMs: Long = 0L
     internal var lastNextEpisodeEvaluationUptimeMs: Long = 0L
     internal var bufferLogJob: Job? = null
-    internal val gainAudioProcessor = GainAudioProcessor()
+    internal val gainAudioProcessor = GainAudioProcessor().also { NightMode.load(context) }
     internal var loudnessEnhancer: LoudnessEnhancer? = null
     internal var trackSelector: DefaultTrackSelector? = null
     internal var currentMediaSession: MediaSession? = null
@@ -680,6 +680,11 @@ class PlayerRuntimeController(
     internal var errorRetryCount: Int = 0
     internal var consecutiveAutoPlayCount: Int = 0
     internal var errorRetryJob: Job? = null
+    internal var sourceIsAutomatic = navigationArgs.streamUrl.isNotBlank() && navigationArgs.streamUrl == AutomaticSource.url
+    internal var failedSourcesFor: String? = null
+    internal val failedSourceUrls = mutableSetOf<String>()
+    internal val triedSourceUrls = mutableSetOf<String>()
+    internal var serverSourceFailed = false
     internal var stableProgressResetJob: Job? = null
     @Volatile internal var currentPlayerSettingsForReport: PlayerSettings = PlayerSettings()
 

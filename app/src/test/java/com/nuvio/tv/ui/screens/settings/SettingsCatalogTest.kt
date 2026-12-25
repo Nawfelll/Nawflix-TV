@@ -53,6 +53,21 @@ class SettingsCatalogTest {
     }
 
     @Test
+    fun `front page keeps only the everyday categories`() {
+        assertEquals(
+            listOf(
+                SettingsCategory.ACCOUNT,
+                SettingsCategory.PROFILES,
+                SettingsCategory.APPEARANCE,
+                SettingsCategory.PLAYBACK,
+                SettingsCategory.ADVANCED,
+                SettingsCategory.ABOUT
+            ),
+            visibleSettingsCategories(true, isEssentialMode = true, isDebugBuild = false)
+        )
+    }
+
+    @Test
     fun `experience never appears in the rail`() {
         allCombinations().forEach { categories ->
             assertFalse(SettingsCategory.EXPERIENCE in categories)
@@ -107,7 +122,7 @@ class SettingsCatalogTest {
             isDebugBuild = false
         )
         assertFalse(categories.startsNewGroup(0))
-        assertTrue(categories.startsNewGroup(categories.indexOf(SettingsCategory.CONTENT_DISCOVERY)))
+        assertTrue(categories.startsNewGroup(categories.indexOf(SettingsCategory.PLAYBACK)))
     }
 
     @Test

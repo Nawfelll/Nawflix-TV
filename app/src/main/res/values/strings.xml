@@ -325,6 +325,11 @@
 
     <string name="appearance_title">Appearance</string>
     <string name="appearance_subtitle">Choose your color theme, font and language</string>
+    <string name="hero_other_versions">Other versions</string>
+    <string name="player_other_version">Trying another version…</string>
+    <string name="appearance_interface">Interface</string>
+    <string name="appearance_old_interface">Old interface</string>
+    <string name="appearance_old_interface_subtitle">Goes back to the look from before. Careful: this old interface will never be updated again.</string>
     <string name="appearance_color_theme">Color Theme</string>
     <string name="appearance_color_theme_subtitle">Pick the accent color used across the app</string>
     <string name="theme_color_gold">Gold</string>
@@ -567,11 +572,11 @@
     <string name="account_error_service_unavailable">Service unavailable. Please try again later.</string>
     <string name="account_error_invalid_request">Invalid request. Please check your input.</string>
     <string name="account_error_unexpected">An unexpected error occurred.</string>
-    <string name="experience_mode_switch_to_essential">Switch to Essential</string>
-    <string name="experience_mode_switch_to_essential_subtitle">Hide advanced setup surfaces without changing your saved values.</string>
-    <string name="experience_mode_switch_to_advanced">Switch to Advanced</string>
-    <string name="experience_mode_switch_to_advanced_header_subtitle">Switch to Advanced for the full settings surface.</string>
-    <string name="experience_mode_switch_to_advanced_subtitle">Show full layout, plug-in, integration, catalog, collection, and tuning settings.</string>
+    <string name="experience_mode_switch_to_essential">Back to simple settings</string>
+    <string name="experience_mode_switch_to_essential_subtitle">Hides the technical settings. Nothing is lost.</string>
+    <string name="experience_mode_switch_to_advanced">Show every setting</string>
+    <string name="experience_mode_switch_to_advanced_header_subtitle">To go further. Everything works fine without it.</string>
+    <string name="experience_mode_switch_to_advanced_subtitle">Home, services, connections and technical settings</string>
     <string name="experience_mode_confirm_essential_title">Switch to Essential?</string>
     <string name="experience_mode_confirm_advanced_title">Switch to Advanced?</string>
     <string name="experience_mode_confirm_essential_subtitle">Advanced setup surfaces will be hidden, but your saved settings stay unchanged. You can switch back anytime.</string>
@@ -2066,6 +2071,7 @@
 
     <string name="library_syncing">Syncing Trakt library\u2026</string>
     <string name="library_title">Library</string>
+    <string name="library_filters">Filters</string>
     <string name="library_filter_list">List</string>
     <string name="library_filter_type">Type</string>
     <string name="library_filter_sort">Sort</string>
@@ -3471,4 +3477,13 @@
     <string name="autosync_label_synced">Auto synced</string>
     <string name="stream_resume_from_time">Resume from %1$s</string>
     <string name="stream_resume_from_percent">Resume from %1$d%%</string>
+    <string name="playlist_extras">Little extras</string>
+    <string name="playlist_discovery_on">Discovery: on</string>
+    <string name="playlist_discovery_off">Discovery: off</string>
+    <string name="playlist_extra_add">Add to the playlist</string>
+    <string name="playlist_extra_refuse">Not for me</string>
+    <string name="player_night">Night mode</string>
+    <string name="player_night_on">Night on</string>
+    <string name="essential_picture">Picture</string>
+    <string name="essential_frame_rate_subtitle">The TV follows the video, for a smoother picture.</string>
 </resources>

@@ -2,6 +2,14 @@
 
 package com.nuvio.tv.ui.screens.settings
 
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
+import com.nuvio.tv.ui.components.rememberGlassBackdrop
+import com.nuvio.tv.ui.components.liquidGlass
+import com.nuvio.tv.ui.components.glassSource
+import com.nuvio.tv.ui.components.DarkGlass
+import com.nuvio.tv.ui.components.Glass
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import androidx.annotation.RawRes
@@ -343,18 +351,34 @@ internal fun SettingsWorkspaceSurface(
             content = content
         )
     } else {
-        Box(
-            modifier = modifier
-                .clip(RoundedCornerShape(SettingsContainerRadius))
-                .background(NuvioTheme.colors.BackgroundElevated)
-                .border(
-                    width = NuvioTheme.spacing.hairline,
-                    color = NuvioTheme.colors.Border,
-                    shape = RoundedCornerShape(SettingsContainerRadius)
-                )
-                .padding(20.dp),
-            content = content
-        )
+        val shape = RoundedCornerShape(SettingsContainerRadius)
+        if (!Glass.on) {
+            Box(
+                modifier = modifier
+                    .clip(shape)
+                    .background(NuvioTheme.colors.BackgroundElevated)
+                    .border(NuvioTheme.spacing.hairline, NuvioTheme.colors.Border, shape)
+                    .padding(20.dp),
+                content = content
+            )
+            return
+        }
+        // One big pane. It carries its own picture, a quiet glow, since the page behind is plain; both
+        // are drawn once, under the options.
+        val backdrop = rememberGlassBackdrop()
+        val base = NuvioTheme.colors.BackgroundElevated
+        val glow = NuvioTheme.colors.Secondary
+        Box(modifier) {
+            Box(
+                Modifier.matchParentSize().clip(shape).glassSource(backdrop).drawBehind {
+                    drawRect(base)
+                    drawRect(Brush.radialGradient(listOf(glow.copy(alpha = .30f), Color.Transparent), Offset(size.width * .08f, 0f), size.width * .5f))
+                    drawRect(Brush.radialGradient(listOf(Color(0xFF7FA6E8).copy(alpha = .20f), Color.Transparent), Offset(size.width, size.height), size.width * .5f))
+                }
+            )
+            Box(Modifier.matchParentSize().liquidGlass(SettingsContainerRadius, backdrop, DarkGlass.copy(alpha = .50f)))
+            Box(Modifier.fillMaxSize().padding(20.dp), content = content)
+        }
     }
 }
 
@@ -708,7 +732,7 @@ internal fun SettingsGroupCard(
             modifier = modifier
                 .fillMaxWidth()
                 .clip(settingsGroupShape())
-                .background(NuvioTheme.colors.BackgroundCard)
+                .background(NuvioTheme.colors.BackgroundCard.copy(alpha = if (Glass.on) .62f else 1f))
                 .border(
                     width = NuvioTheme.spacing.hairline,
                     color = NuvioTheme.colors.Border,

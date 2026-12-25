@@ -7,14 +7,14 @@
     <string name="type_series_plural">Séries</string>
     <string name="type_unknown">Inconnu</string>
 
-    <string name="web_manage_addons_title">Gérer les addons</string>
-    <string name="web_manage_addons_subtitle">Gérer les addons, les catalogues et les collections</string>
-    <string name="web_manage_addons_only_subtitle">Installer ou supprimer des addons</string>
-    <string name="web_add_addon_url">Ajouter un addon par URL</string>
+    <string name="web_manage_addons_title">Gérer les services</string>
+    <string name="web_manage_addons_subtitle">Gérer les services, les catalogues et les collections</string>
+    <string name="web_manage_addons_only_subtitle">Installer ou supprimer des services</string>
+    <string name="web_add_addon_url">Ajouter un service par URL</string>
     <string name="web_placeholder_url">https://example.com/manifest.json</string>
     <string name="web_btn_add">Ajouter</string>
-    <string name="web_installed_addons">Addons installés</string>
-    <string name="web_no_addons">Aucun addon installé</string>
+    <string name="web_installed_addons">Services installés</string>
+    <string name="web_no_addons">Aucun service installé</string>
     <string name="web_home_catalogs">Catalogues et collections de l’accueil</string>
     <string name="web_no_catalogs">Aucun catalogue d’accueil disponible</string>
     <string name="web_btn_save">Enregistrer les modifications</string>
@@ -24,11 +24,11 @@
     <string name="web_badge_disabled">Désactivé</string>
     <string name="web_btn_enable">Activer</string>
     <string name="web_btn_disable">Désactiver</string>
-    <string name="web_error_addon_exists">Cet addon figure déjà dans la liste</string>
+    <string name="web_error_addon_exists">Ce service figure déjà dans la liste</string>
     <string name="web_status_waiting_tv">En attente de la TV</string>
     <string name="web_status_msg_waiting_tv">Confirmez les modifications sur votre TV pour les appliquer.</string>
     <string name="web_status_changes_applied">Modifications appliquées</string>
-    <string name="web_status_msg_addon_updated">La configuration de vos addons a été mise à jour sur la TV.</string>
+    <string name="web_status_msg_addon_updated">La configuration de vos services a été mise à jour sur la TV.</string>
     <string name="web_status_msg_repo_updated">La configuration de vos dépôts a été mise à jour sur la TV.</string>
     <string name="web_status_changes_rejected">Modifications refusées</string>
     <string name="web_status_msg_changes_rejected">Les modifications ont été refusées sur la TV. Votre liste a été rétablie.</string>
@@ -47,7 +47,7 @@
     <string name="web_manage_collections_title">Gérer les collections</string>
     <string name="web_manage_collections_subtitle">Créer et gérer vos collections personnalisées</string>
     <string name="web_status_msg_collections_updated">Vos collections ont été mises à jour sur la TV.</string>
-    <string name="web_tab_addons">Addons</string>
+    <string name="web_tab_addons">Services</string>
     <string name="web_tab_home_layout">Disposition de l’accueil</string>
     <string name="web_tab_collections">Collections</string>
     <string name="web_btn_enable_all">Tout activer</string>
@@ -96,45 +96,45 @@
     <string name="web_import_success">{count} collection(s) importée(s). Vérifiez, puis appuyez sur «&#160;Enregistrer les modifications&#160;» pour les appliquer.</string>
     <string name="web_import_invalid_json">JSON invalide</string>
 
-    <string name="home_no_addons">Aucun addon installé. Ajoutez-en un pour commencer.</string>
-    <string name="home_no_catalog_addons">Aucun addon de catalogue installé. Installez-en un pour afficher du contenu.</string>
+    <string name="home_no_addons">Il n’y a encore rien à afficher. Connectez-vous dans Réglages › Compte.</string>
+    <string name="home_no_catalog_addons">Il n’y a encore rien à afficher. Connectez-vous dans Réglages › Compte.</string>
     <string name="auth_notice_nuvio_logged_out">Vous avez été déconnecté de Nuvio. Veuillez vous reconnecter.</string>
     <string name="auth_notice_trakt_logged_out">Vous avez été déconnecté de Trakt. Veuillez vous reconnecter.</string>
     <string name="error_generic">Une erreur est survenue</string>
 
     <string name="action_retry">Réessayer</string>
-    <string name="error_state_generic_issue">Une erreur est survenue.</string>
-    <string name="error_state_possible_fix">Solution possible&#160;: %1$s</string>
-    <string name="error_state_fix_retry_soon">réessayez dans un instant.</string>
-    <string name="error_state_issue_no_metadata_any_addon">Impossible de charger les détails de cet ID, car aucun des addons installés n’a renvoyé de métadonnées.</string>
-    <string name="error_state_fix_no_metadata_any_addon">essayez un autre addon, désactivez «&#160;Préférer les métadonnées de l’addon externe&#160;» dans les paramètres de disposition, ou vérifiez qu’un addon installé prend en charge cet ID.</string>
-    <string name="error_state_prefix_no_supported_metadata">Aucun addon installé ne fournit de métadonnées pour </string>
-    <string name="error_state_prefix_no_addon_for_id">Aucun addon installé n’a pu fournir de métadonnées pour l’ID=</string>
-    <string name="error_state_fix_no_supported_metadata">installez ou mettez à jour un addon prenant en charge ce type de contenu, puis réessayez.</string>
-    <string name="error_state_prefix_tried_meta_addons">Addons de métadonnées essayés&#160;:</string>
-    <string name="error_state_fix_tried_meta_addons">installez un addon prenant en charge cet ID, ou reconfigurez ou mettez à jour l’addon, puis réessayez.</string>
-    <string name="error_state_issue_missing_metadata_for_id">ne contient pas de métadonnées pour cet ID</string>
-    <string name="error_state_fix_missing_metadata_for_id">ouvrez cet ID depuis un autre addon, désactivez «&#160;Préférer les métadonnées de l’addon externe&#160;», ou vérifiez que l’addon prend en charge cet ID.</string>
-    <string name="error_state_issue_addon_unreachable">n’a pas pu être joint</string>
-    <string name="error_state_fix_addon_unreachable">vérifiez votre connexion Internet et que l’URL de l’addon est toujours valide, puis réessayez.</string>
-    <string name="error_state_issue_addon_connection_failed">a refusé la connexion</string>
-    <string name="error_state_fix_addon_connection_failed">vérifiez que le serveur de l’addon est en ligne et accessible, puis réessayez.</string>
-    <string name="error_state_issue_addon_timeout">a mis trop de temps à répondre</string>
-    <string name="error_state_fix_addon_timeout">réessayez dans un instant, ou essayez un autre addon si le problème persiste.</string>
-    <string name="error_state_issue_addon_cleartext">utilise une connexion HTTP non sécurisée bloquée par Android</string>
-    <string name="error_state_fix_addon_cleartext">passez l’URL de l’addon en HTTPS ou mettez à jour sa configuration.</string>
-    <string name="error_state_fix_addon_generic">réessayez, mettez à jour ou réinstallez l’addon, ou essayez-en un autre.</string>
-    <string name="error_state_addon_issue_template">%1$s&#160;: %2$s.</string>
-    <string name="error_meta_not_found">Métadonnées introuvables</string>
-    <string name="error_meta_no_supported_addon">Aucun addon installé ne fournit de métadonnées pour «&#160;%1$s&#160;».</string>
-    <string name="error_meta_no_addon_for_id">Aucun addon installé n’a pu fournir de métadonnées pour l’ID=%1$s (type=%2$s).</string>
-    <string name="error_meta_tried_none">Addons de métadonnées essayés&#160;: %1$s. Aucun n’a fourni de métadonnées pour l’ID=%2$s (type=%3$s).</string>
-    <string name="error_meta_tried_generic">Addons de métadonnées essayés&#160;: %1$s. Impossible de charger les métadonnées pour l’ID=%2$s (type=%3$s).</string>
-    <string name="error_meta_tried_issues">Addons de métadonnées essayés&#160;: %1$s. Impossible de charger les métadonnées pour l’ID=%2$s (type=%3$s). Problèmes&#160;: %4$s.</string>
-    <string name="error_stream_no_supported_addon">Aucun addon installé ne prend en charge les flux pour «&#160;%1$s&#160;».</string>
-    <string name="error_stream_tried_none">Addons de flux essayés&#160;: %1$s. Aucun n’a renvoyé de flux pour l’ID=%2$s (type=%3$s).</string>
-    <string name="error_stream_tried_generic">Addons de flux essayés&#160;: %1$s. Impossible de charger les flux pour l’ID=%2$s (type=%3$s).</string>
-    <string name="error_stream_tried_issues">Addons de flux essayés&#160;: %1$s. Impossible de charger les flux pour l’ID=%2$s (type=%3$s). Problèmes&#160;: %4$s.</string>
+    <string name="error_state_generic_issue">Un petit problème est survenu.</string>
+    <string name="error_state_possible_fix">%1$s</string>
+    <string name="error_state_fix_retry_soon">Réessayez dans un instant.</string>
+    <string name="error_state_issue_no_metadata_any_addon">Ce titre n’est pas disponible pour le moment.</string>
+    <string name="error_state_fix_no_metadata_any_addon">Réessayez dans un instant.</string>
+    <string name="error_state_prefix_no_supported_metadata">Ce titre n’est pas disponible pour le moment.</string>
+    <string name="error_state_prefix_no_addon_for_id">Ce titre n’est pas disponible pour le moment.</string>
+    <string name="error_state_fix_no_supported_metadata">Réessayez dans un instant.</string>
+    <string name="error_state_prefix_tried_meta_addons">Ce titre n’est pas disponible pour le moment.</string>
+    <string name="error_state_fix_tried_meta_addons">Réessayez dans un instant.</string>
+    <string name="error_state_issue_missing_metadata_for_id">Ce titre n’est pas disponible pour le moment</string>
+    <string name="error_state_fix_missing_metadata_for_id">Réessayez dans un instant.</string>
+    <string name="error_state_issue_addon_unreachable">La connexion n’a pas abouti</string>
+    <string name="error_state_fix_addon_unreachable">Vérifiez votre connexion Internet, puis réessayez.</string>
+    <string name="error_state_issue_addon_connection_failed">La connexion n’a pas abouti</string>
+    <string name="error_state_fix_addon_connection_failed">Réessayez dans un instant.</string>
+    <string name="error_state_issue_addon_timeout">La réponse met trop de temps à arriver</string>
+    <string name="error_state_fix_addon_timeout">Réessayez dans un instant.</string>
+    <string name="error_state_issue_addon_cleartext">La connexion n’a pas abouti</string>
+    <string name="error_state_fix_addon_cleartext">Réessayez dans un instant.</string>
+    <string name="error_state_fix_addon_generic">Réessayez dans un instant.</string>
+    <string name="error_state_addon_issue_template">%2$s.</string>
+    <string name="error_meta_not_found">Ce titre n’est pas disponible pour le moment.</string>
+    <string name="error_meta_no_supported_addon">Ce titre n’est pas disponible pour le moment.</string>
+    <string name="error_meta_no_addon_for_id">Ce titre n’est pas disponible pour le moment.</string>
+    <string name="error_meta_tried_none">Ce titre n’est pas disponible pour le moment.</string>
+    <string name="error_meta_tried_generic">Ce titre n’est pas disponible pour le moment.</string>
+    <string name="error_meta_tried_issues">Ce titre n’est pas disponible pour le moment.</string>
+    <string name="error_stream_no_supported_addon">Ce titre n’est pas disponible pour le moment.</string>
+    <string name="error_stream_tried_none">Ce titre n’est pas disponible pour le moment.</string>
+    <string name="error_stream_tried_generic">Ce titre n’est pas disponible pour le moment.</string>
+    <string name="error_stream_tried_issues">Ce titre n’est pas disponible pour le moment.</string>
 
     <string name="continue_watching">Continuer à regarder</string>
     <string name="cw_upcoming">À venir</string>
@@ -220,7 +220,7 @@
     <string name="detail_marked_previous_watched">Épisodes précédents marqués comme vus&#160;: %1$d</string>
 
     <string name="playback_unavailable">Aucune source de lecture</string>
-    <string name="playback_unavailable_message">Aucune source de lecture installée. Connectez-vous à Nuvio dans Réglages › Compte pour synchroniser vos extensions et plugins.</string>
+    <string name="playback_unavailable_message">Pour lancer un film, connectez-vous dans Réglages › Compte.</string>
     <string name="detail_btn_play">Regarder</string>
     <string name="detail_btn_resume">Reprendre</string>
     <string name="detail_btn_play_episode">Regarder S%1$d E%2$d</string>
@@ -325,6 +325,11 @@
 
     <string name="appearance_title">Apparence</string>
     <string name="appearance_subtitle">Choisissez votre thème de couleurs, votre police et votre langue</string>
+    <string name="hero_other_versions">Autres versions</string>
+    <string name="player_other_version">On essaie une autre version…</string>
+    <string name="appearance_interface">Interface</string>
+    <string name="appearance_old_interface">Ancienne interface</string>
+    <string name="appearance_old_interface_subtitle">Revient à l’affichage d’avant. Attention : cette ancienne interface ne sera plus jamais mise à jour.</string>
     <string name="appearance_color_theme">Thème de couleurs</string>
     <string name="appearance_color_theme_subtitle">Choisissez la couleur d’accentuation utilisée dans toute l’application</string>
     <string name="theme_color_gold">Or</string>
@@ -369,7 +374,7 @@
     <string name="appearance_settings_style">Style des paramètres</string>
     <string name="appearance_settings_style_subtitle">Choisir la présentation des écrans de paramètres</string>
     <string name="appearance_launcher_artwork">Visuel du lanceur</string>
-    <string name="appearance_launcher_artwork_subtitle">Choisissez l’apparence de Nuvio sur l’écran d’accueil de votre TV</string>
+    <string name="appearance_launcher_artwork_subtitle">Choisissez l’apparence de Nawflix sur l’écran d’accueil de votre TV</string>
     <string name="ambient_mode_title">Mode ambiance</string>
     <string name="ambient_mode_subtitle">Afficher les visuels de vos catalogues lorsque la TV est inactive</string>
     <string name="ambient_mode_enabled_subtitle">Remplir l’écran d’arrière-plans après une période sans action sur la télécommande</string>
@@ -389,7 +394,7 @@
     <string name="appearance_app_icon_picker_title">Choisir l’icône et la bannière de l’application</string>
     <string name="appearance_app_icon_picker_subtitle">Chaque style comprend une icône carrée et une bannière TV assorties</string>
     <string name="appearance_app_icon_confirmation_title">Changer l’icône de l’application&#160;?</string>
-    <string name="appearance_app_icon_confirmation_message">Passer à %1$s fermera Nuvio. La bannière TV peut nécessiter un redémarrage de l’appareil pour être mise à jour. Sélectionnez OK pour continuer.</string>
+    <string name="appearance_app_icon_confirmation_message">Passer à %1$s fermera Nawflix. La bannière TV peut nécessiter un redémarrage de l’appareil pour être mise à jour. Sélectionnez OK pour continuer.</string>
     <string name="appearance_app_icon_change_failed">Impossible de modifier l’icône et la bannière. Veuillez réessayer.</string>
     <string name="appearance_app_icon_original">Original</string>
     <string name="appearance_app_icon_arctic_blue">Bleu arctique</string>
@@ -446,21 +451,21 @@
     <string name="licenses_attributions_nuvio_title">Nuvio TV</string>
     <string name="licenses_attributions_nuvio_body">Le code source et les conditions de licence sont disponibles dans le dépôt du projet. Distribué sous licence GNU General Public License v3.0.</string>
     <string name="licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
-    <string name="licenses_attributions_tmdb_body">Nuvio utilise l’API TMDB pour les métadonnées des films et des séries, les visuels, les bandes-annonces, la distribution, les détails de production, les collections et les recommandations. Ce produit utilise l’API TMDB, mais n’est ni approuvé ni certifié par TMDB.</string>
+    <string name="licenses_attributions_tmdb_body">Nawflix utilise l’API TMDB pour les informations des films et des séries, les visuels, les bandes-annonces, la distribution, les détails de production, les collections et les recommandations. Ce produit utilise l’API TMDB, mais n’est ni approuvé ni certifié par TMDB.</string>
     <string name="licenses_attributions_trakt_title">Trakt</string>
-    <string name="licenses_attributions_trakt_body">Nuvio se connecte à Trakt pour l’authentification du compte, l’historique de visionnage, la synchronisation de la progression, les données de la bibliothèque, les notes, les listes et les commentaires. Nuvio n’est ni affilié à Trakt ni approuvé par Trakt.</string>
+    <string name="licenses_attributions_trakt_body">Nawflix se connecte à Trakt pour l’authentification du compte, l’historique de visionnage, la synchronisation de la progression, les données de la bibliothèque, les notes, les listes et les commentaires. Nawflix n’est ni affilié à Trakt ni approuvé par Trakt.</string>
     <string name="licenses_attributions_simkl_title">Simkl</string>
-    <string name="licenses_attributions_simkl_body">Nuvio se connecte à Simkl pour l’authentification du compte, les listes de suivi, l’historique de visionnage, la progression de lecture et le scrobbling. Les données de suivi des films, des séries et des animés sont fournies par Simkl. Nuvio n’est ni affilié à Simkl ni approuvé par Simkl.</string>
+    <string name="licenses_attributions_simkl_body">Nawflix se connecte à Simkl pour l’authentification du compte, les listes de suivi, l’historique de visionnage, la progression de lecture et le scrobbling. Les données de suivi des films, des séries et des animés sont fournies par Simkl. Nawflix n’est ni affilié à Simkl ni approuvé par Simkl.</string>
     <string name="licenses_attributions_premiumize_title">Premiumize</string>
-    <string name="licenses_attributions_premiumize_body">Nuvio se connecte à Premiumize pour l’authentification du compte, l’accès à la bibliothèque cloud, les vérifications de cache et les fonctions de lecture cloud. Nuvio n’est ni affilié à Premiumize ni approuvé par Premiumize.</string>
+    <string name="licenses_attributions_premiumize_body">Nawflix se connecte à Premiumize pour l’authentification du compte, l’accès à la bibliothèque cloud, les vérifications de cache et les fonctions de lecture cloud. Nawflix n’est ni affilié à Premiumize ni approuvé par Premiumize.</string>
     <string name="licenses_attributions_torbox_title">TorBox</string>
-    <string name="licenses_attributions_torbox_body">Nuvio se connecte à TorBox pour l’authentification du compte, l’accès à la bibliothèque cloud, les vérifications de cache et les fonctions de lecture cloud. Nuvio n’est ni affilié à TorBox ni approuvé par TorBox.</string>
+    <string name="licenses_attributions_torbox_body">Nawflix se connecte à TorBox pour l’authentification du compte, l’accès à la bibliothèque cloud, les vérifications de cache et les fonctions de lecture cloud. Nawflix n’est ni affilié à TorBox ni approuvé par TorBox.</string>
     <string name="licenses_attributions_mdblist_title">MDBList</string>
-    <string name="licenses_attributions_mdblist_body">Nuvio utilise MDBList pour les notes, l’historique de visionnage et le suivi de lecture. Nuvio n’est ni affilié à MDBList ni approuvé par MDBList.</string>
+    <string name="licenses_attributions_mdblist_body">Nawflix utilise MDBList pour les notes, l’historique de visionnage et le suivi de lecture. Nawflix n’est ni affilié à MDBList ni approuvé par MDBList.</string>
     <string name="licenses_attributions_introdb_title">IntroDB</string>
-    <string name="licenses_attributions_introdb_body">Nuvio utilise l’API IntroDB pour les repères temporels d’intro, de résumé, de générique et d’aperçu fournis par la communauté et utilisés par les commandes de saut. Nuvio n’est ni affilié à IntroDB ni approuvé par IntroDB.</string>
+    <string name="licenses_attributions_introdb_body">Nawflix utilise l’API IntroDB pour les repères temporels d’intro, de résumé, de générique et d’aperçu fournis par la communauté et utilisés par les commandes de saut. Nawflix n’est ni affilié à IntroDB ni approuvé par IntroDB.</string>
     <string name="licenses_attributions_imdb_title">Jeux de données non commerciaux d’IMDb</string>
-    <string name="licenses_attributions_imdb_body">Nuvio utilise les jeux de données non commerciaux d’IMDb, dont title.ratings.tsv.gz, pour les notes et le nombre de votes IMDb. Informations fournies par IMDb (https://www.imdb.com). Utilisées avec autorisation. Les données d’IMDb sont destinées à un usage personnel et non commercial, conformément aux conditions d’IMDb.</string>
+    <string name="licenses_attributions_imdb_body">Nawflix utilise les jeux de données non commerciaux d’IMDb, dont title.ratings.tsv.gz, pour les notes et le nombre de votes IMDb. Informations fournies par IMDb (https://www.imdb.com). Utilisées avec autorisation. Les données d’IMDb sont destinées à un usage personnel et non commercial, conformément aux conditions d’IMDb.</string>
     <string name="licenses_attributions_exoplayer_title">AndroidX Media3 ExoPlayer 1.8.0</string>
     <string name="licenses_attributions_exoplayer_body">Utilisé comme moteur de lecture Android. Distribué sous licence Apache, version 2.0.</string>
     <string name="licenses_attributions_libmpv_title">libmpv / libmpv-android</string>
@@ -472,9 +477,9 @@
     <string name="settings_profiles">Profils</string>
     <string name="settings_layout">Disposition</string>
     <string name="settings_content_discovery">Contenu et découverte</string>
-    <string name="settings_content_discovery_subtitle">Addons, plugins, catalogues et sources de découverte</string>
-    <string name="settings_content_discovery_addons_subtitle">Gérer les addons, l’ordre des catalogues et les collections</string>
-    <string name="settings_content_discovery_plugins_subtitle">Gérer les dépôts et les fournisseurs de flux</string>
+    <string name="settings_content_discovery_subtitle">Services, plugins, catalogues et sources de découverte</string>
+    <string name="settings_content_discovery_addons_subtitle">Gérer les services, l’ordre des catalogues et les collections</string>
+    <string name="settings_content_discovery_plugins_subtitle">Gérer les dépôts et les fournisseurs de vidéos</string>
     <string name="settings_plugins">Plugins</string>
     <string name="settings_plugins_subtitle">Dépôts et fournisseurs</string>
     <string name="settings_integration">Intégrations</string>
@@ -485,7 +490,7 @@
     <string name="tracking_accounts_title">Comptes</string>
     <string name="tracking_accounts_subtitle">Connecter et gérer les services de suivi</string>
     <string name="tracking_sources_title">Sources</string>
-    <string name="tracking_sources_subtitle">Choisissez d’où Nuvio lit votre bibliothèque et votre progression de visionnage. La lecture est scrobblée vers tous les services connectés.</string>
+    <string name="tracking_sources_subtitle">Choisissez d’où Nawflix lit votre bibliothèque et votre progression de visionnage. La lecture est scrobblée vers tous les services connectés.</string>
     <string name="tracking_trakt_features_title">Fonctionnalités Trakt</string>
     <string name="tracking_trakt_features_subtitle">Historique, critiques et recommandations propres à Trakt</string>
     <string name="tracking_simkl_features_title">Fonctionnalités Simkl</string>
@@ -502,8 +507,8 @@
     <string name="tracking_status_connecting">Connexion en cours</string>
     <string name="tracking_finish_connection">Terminer l’approbation de la connexion</string>
     <string name="tracking_connecting_provider">Démarrage de la connexion à %1$s…</string>
-    <string name="tracking_watch_progress_dialog_subtitle">Choisissez le service que Nuvio lit pour la reprise et la section Continuer à regarder. Le scrobbling reste actif pour tous les services connectés.</string>
-    <string name="tracking_library_source_dialog_subtitle">Choisissez le service que Nuvio lit pour votre bibliothèque. La lecture est scrobblée vers tous les services connectés.</string>
+    <string name="tracking_watch_progress_dialog_subtitle">Choisissez le service que Nawflix lit pour la reprise et la section Continuer à regarder. Le scrobbling reste actif pour tous les services connectés.</string>
+    <string name="tracking_library_source_dialog_subtitle">Choisissez le service que Nawflix lit pour votre bibliothèque. La lecture est scrobblée vers tous les services connectés.</string>
     <string name="tracking_trakt_progress_required">Disponible lorsque Trakt est la source de progression de visionnage</string>
     <string name="trakt_name">Trakt</string>
     <string name="simkl_name">Simkl</string>
@@ -513,29 +518,29 @@
     <string name="settings_advanced_subtitle">Performance, navigation, cache et diagnostics</string>
     <string name="experience_mode_essential">Essentiel</string>
     <string name="experience_mode_advanced">Avancé</string>
-    <string name="experience_mode_choose_title">Choisissez votre expérience Nuvio</string>
+    <string name="experience_mode_choose_title">Choisissez votre expérience Nawflix</string>
     <string name="experience_mode_choose_subtitle">Commencez simplement ou débloquez toutes les options de personnalisation. Vous pouvez changer à tout moment.</string>
-    <string name="experience_mode_essential_card_subtitle">Configuration ciblée, addons, bases de la lecture, Trakt et paramètres du compte.</string>
+    <string name="experience_mode_essential_card_subtitle">Configuration ciblée, services, bases de la lecture, Trakt et paramètres du compte.</string>
     <string name="experience_mode_advanced_card_subtitle">Tous les paramètres, contrôles de disposition, ordre des catalogues, collections, plugins et diagnostics.</string>
     <string name="experience_mode_group_title">Mode d’expérience</string>
     <string name="essential_addon_continue_for_now">Continuer pour l’instant</string>
     <string name="essential_playback_basics">Bases de la lecture</string>
     <string name="essential_subtitles_and_audio">Sous-titres et audio</string>
-    <string name="essential_stream_selection">Sélection du flux</string>
-    <string name="stream_auto_play_first_stream">Premier flux</string>
+    <string name="essential_stream_selection">Choix de la version</string>
+    <string name="stream_auto_play_first_stream">Automatique</string>
     <string name="stream_auto_play_manual_short">Manuel</string>
     <string name="stream_auto_play_smart_match">Correspondance intelligente</string>
     <string name="essential_subtitle_language">Langue des sous-titres</string>
     <string name="essential_audio_language">Langue audio</string>
     <string name="audio_lang_media_default">Par défaut du média</string>
     <string name="essential_playback_header_title">Lecture</string>
-    <string name="essential_playback_header_subtitle">Préférences simples de lecture, de sous-titres, d’audio et de P2P.</string>
-    <string name="essential_stream_selection_subtitle">Choisissez manuellement ou lancez automatiquement le premier flux disponible.</string>
+    <string name="essential_playback_header_subtitle">Image, son et sous-titres.</string>
+    <string name="essential_stream_selection_subtitle">Laisser Nawflix choisir la version, ou choisir vous-même.</string>
     <string name="essential_autoplay_next_episode">Lecture automatique de l’épisode suivant</string>
-    <string name="essential_autoplay_next_episode_subtitle">Passer à l’épisode suivant à la fin d’un flux.</string>
+    <string name="essential_autoplay_next_episode_subtitle">Passer à l’épisode suivant à la fin d’un épisode.</string>
     <string name="external_auto_next_loading">Chargement de l’épisode suivant…</string>
-    <string name="essential_p2p_streams">Flux P2P</string>
-    <string name="essential_p2p_streams_subtitle">Autoriser les sources de flux en pair-à-pair.</string>
+    <string name="essential_p2p_streams">Lecture P2P</string>
+    <string name="essential_p2p_streams_subtitle">Autoriser les sources en pair-à-pair.</string>
     <string name="essential_subtitle_language_subtitle">Langue préférée des sous-titres.</string>
     <string name="essential_audio_language_subtitle">Langue audio préférée.</string>
     <!-- Account / sign-in error messages -->
@@ -567,11 +572,11 @@
     <string name="account_error_service_unavailable">Service indisponible. Veuillez réessayer plus tard.</string>
     <string name="account_error_invalid_request">Requête invalide. Veuillez vérifier votre saisie.</string>
     <string name="account_error_unexpected">Une erreur inattendue est survenue.</string>
-    <string name="experience_mode_switch_to_essential">Passer en mode Essentiel</string>
-    <string name="experience_mode_switch_to_essential_subtitle">Masquer les écrans de configuration avancée sans modifier vos valeurs enregistrées.</string>
-    <string name="experience_mode_switch_to_advanced">Passer en mode Avancé</string>
-    <string name="experience_mode_switch_to_advanced_header_subtitle">Passez en mode Avancé pour accéder à l’ensemble des paramètres.</string>
-    <string name="experience_mode_switch_to_advanced_subtitle">Afficher tous les paramètres de disposition, de plugins, d’intégrations, de catalogues, de collections et de réglage fin.</string>
+    <string name="experience_mode_switch_to_essential">Revenir aux réglages simples</string>
+    <string name="experience_mode_switch_to_essential_subtitle">Cache les réglages techniques. Rien n’est perdu.</string>
+    <string name="experience_mode_switch_to_advanced">Afficher tous les réglages</string>
+    <string name="experience_mode_switch_to_advanced_header_subtitle">Pour aller plus loin. Tout marche très bien sans y toucher.</string>
+    <string name="experience_mode_switch_to_advanced_subtitle">Accueil, services, connexions et réglages techniques</string>
     <string name="experience_mode_confirm_essential_title">Passer en mode Essentiel&#160;?</string>
     <string name="experience_mode_confirm_advanced_title">Passer en mode Avancé&#160;?</string>
     <string name="experience_mode_confirm_essential_subtitle">Les écrans de configuration avancée seront masqués, mais vos paramètres enregistrés resteront inchangés. Vous pouvez revenir en arrière à tout moment.</string>
@@ -596,7 +601,7 @@
     <string name="advanced_playback_issue_reports">Rapports de problèmes de lecture</string>
     <string name="advanced_playback_issue_reports_subtitle">Afficher des boutons de signalement pendant la lecture, lors des chargements longs et en cas d’erreur de lecture</string>
     <string name="advanced_player_stats_hud">Superposition des statistiques de lecture</string>
-    <string name="advanced_player_stats_hud_subtitle">Affiche, dans les infos du flux, un bouton pour activer ou désactiver l’affichage en direct du processeur, de la mémoire, du tampon, du débit et de la température pendant la lecture</string>
+    <string name="advanced_player_stats_hud_subtitle">Affiche, dans les infos du fichier, un bouton pour activer ou désactiver l’affichage en direct du processeur, de la mémoire, du tampon, du débit et de la température pendant la lecture</string>
     <string name="sentry_enable_dialog_title">Activer les rapports de plantage&#160;?</string>
     <string name="sentry_enable_dialog_subtitle">Les rapports de plantage aident à identifier les défaillances propres à un appareil sans vous demander de reproduire le problème avec des journaux ADB.</string>
     <string name="sentry_disable_dialog_title">Désactiver les rapports de plantage&#160;?</string>
@@ -623,8 +628,8 @@
     <string name="buffer_safe_status">Sûr&#160;: dans la limite recommandée pour votre appareil.</string>
     <string name="buffer_unsafe_warning">Attention&#160;: dépasse la limite de sécurité recommandée (%1$d Mo) pour votre appareil %2$s. Peut provoquer des plantages de l’application.</string>
     <string name="buffer_auto_limit_active">Limite de sécurité ajustée automatiquement&#160;: %d Mo</string>
-    <string name="advanced_nuvio_focus_scroll">Défilement de la sélection Nuvio</string>
-    <string name="advanced_nuvio_focus_scroll_subtitle">Utiliser l’animation et le positionnement globaux personnalisés de Nuvio pour le défilement de la sélection.</string>
+    <string name="advanced_nuvio_focus_scroll">Défilement de la sélection Nawflix</string>
+    <string name="advanced_nuvio_focus_scroll_subtitle">Utiliser l’animation et le positionnement globaux personnalisés de Nawflix pour le défilement de la sélection.</string>
     <string name="auth_switch_to_qr">Utiliser un QR code</string>
     <string name="auth_switch_to_email">Utiliser l’email</string>
     <string name="advanced_potato_mode">Mode potato (appareils peu puissants)</string>
@@ -650,14 +655,14 @@
     <string name="settings_debug">Débogage</string>
     <string name="settings_plugins_section_subtitle">Gérer les dépôts, les fournisseurs et l’état des plugins</string>
     <string name="settings_account_section_subtitle">Compte et état de la synchronisation</string>
-    <string name="account_stat_addons">addons</string>
+    <string name="account_stat_addons">services</string>
     <string name="account_stat_plugins">plugins</string>
     <string name="account_stat_library">bibliothèque</string>
     <string name="account_stat_progress">progression</string>
     <string name="account_stat_watched">vus</string>
     <string name="settings_integrations_section">Intégrations</string>
     <string name="settings_integrations_section_subtitle">Gérer les intégrations disponibles</string>
-    <string name="settings_tmdb_subtitle">Contrôles d’enrichissement des métadonnées</string>
+    <string name="settings_tmdb_subtitle">Contrôles d’enrichissement des informations</string>
     <string name="settings_mdblist_subtitle">Fournisseurs de notes externes</string>
     <string name="settings_animeskip_subtitle">Repères temporels pour passer les intros et les outros d’animés</string>
     <string name="settings_debrid_subtitle">Sources de comptes cloud expérimentales</string>
@@ -736,8 +741,8 @@
 
     <string name="playback_section_player_title">Lecteur</string>
     <string name="playback_section_player_title_desc">Lecteur par défaut, moteur interne et repli en cas d’erreur.</string>
-    <string name="playback_section_stream_selection">Sélection du flux</string>
-    <string name="playback_section_stream_selection_desc">Comment un flux est choisi lorsque vous appuyez sur Lecture.</string>
+    <string name="playback_section_stream_selection">Choix de la version</string>
+    <string name="playback_section_stream_selection_desc">Comment Nawflix choisit la version quand vous appuyez sur Regarder.</string>
     <string name="playback_section_up_next">À suivre</string>
     <string name="playback_section_up_next_desc">Lecture automatique de l’épisode suivant et suggestions de fin de lecture.</string>
     <string name="playback_section_skip">Passer des segments</string>
@@ -785,9 +790,9 @@
     <string name="playback_engine_exoplayer">ExoPlayer</string>
     <string name="playback_engine_mvplayer">Libmpv (bêta)</string>
     <string name="playback_auto_switch_internal_player_on_error">Changer automatiquement de moteur en cas d’erreur au démarrage</string>
-    <string name="playback_auto_switch_internal_player_on_error_sub">Si le démarrage du flux échoue, bascule automatiquement entre ExoPlayer et libmpv.</string>
+    <string name="playback_auto_switch_internal_player_on_error_sub">Si le démarrage du fichier échoue, bascule automatiquement entre ExoPlayer et libmpv.</string>
     <string name="playback_external_forward_subtitles">Transmettre les sous-titres au lecteur externe</string>
-    <string name="playback_external_forward_subtitles_sub">Récupère les sous-titres dans votre langue préférée depuis les addons et les transmet au lecteur externe.</string>
+    <string name="playback_external_forward_subtitles_sub">Récupère les sous-titres dans votre langue préférée depuis les services et les transmet au lecteur externe.</string>
     <string name="playback_external_send_skip_segments">Envoyer les repères d’intro et d’outro</string>
     <string name="playback_external_send_skip_segments_sub">Transmet au lecteur externe les repères de saut d’intro et d’outro obtenus, pour un saut automatique. Ne fonctionne qu’avec les lecteurs compatibles&#160;; les autres l’ignorent.</string>
     <string name="playback_section_subtitles">Sous-titres</string>
@@ -808,12 +813,12 @@
     <string name="playback_afr_capability_disable_button">Désactiver l’AFR</string>
     <string name="playback_afr_capability_disable_resolution_button">Désactiver l’adaptation de la résolution</string>
     <string name="playback_afr_capability_disable_both_button">Désactiver les deux</string>
-    <string name="playback_player_external_desc">Toujours ouvrir les flux dans une application externe</string>
+    <string name="playback_player_external_desc">Toujours ouvrir les fichiers dans une application externe</string>
     <string name="playback_player_ask_desc">Choisir le lecteur à chaque fois</string>
     <string name="playback_player_auto">Auto (le mieux adapté au contenu)</string>
     <string name="playback_player_auto_desc">ExoPlayer pour les films et les séries · MPV pour les animés</string>
-    <string name="playback_engine_exoplayer_desc">Meilleure compatibilité avec les fonctionnalités actuelles de Nuvio.</string>
-    <string name="playback_engine_mvplayer_desc">Utilise libmpv avec les commandes OSD de Nuvio. Expérimental.</string>
+    <string name="playback_engine_exoplayer_desc">Meilleure compatibilité avec les fonctionnalités actuelles de Nawflix.</string>
+    <string name="playback_engine_mvplayer_desc">Utilise libmpv avec les commandes OSD de Nawflix. Expérimental.</string>
 
     <string name="video_section">Vidéo</string>
     <string name="playback_true_black_letterbox">Bandes noires pures</string>
@@ -851,7 +856,7 @@
     <string name="audio_force_optical_passthrough_sub">Transcode en temps réel les formats multicanaux (TrueHD, DTS, AAC, etc.) en Dolby Digital 5.1 pour les connexions optiques/SPDIF.</string>
     <!-- DV7 Handling Mode -->
     <string name="dv7_handling_title">Gestion de Dolby Vision</string>
-    <string name="dv7_handling_dialog_subtitle">Choisissez comment les flux DV sont traités au moment de la lecture.</string>
+    <string name="dv7_handling_dialog_subtitle">Choisissez comment les fichiers DV sont traités au moment de la lecture.</string>
     <string name="dv7_mode_auto">Auto (recommandé)</string>
     <string name="dv7_mode_auto_desc">Détecte votre écran et choisit le meilleur mode. En cas de problème de lecture, essayez «&#160;Couche de base HDR10&#160;».</string>
     <string name="dv7_mode_hdr10_base_layer">Couche de base HDR10</string>
@@ -861,11 +866,11 @@
     <string name="dv7_mode_off">Désactivé (natif)</string>
     <string name="dv7_mode_off_desc">Transmet le DV7 sans modification. Peut provoquer des artefacts sur le matériel qui ne prend pas en charge le profil Dolby Vision 7.</string>
     <string name="dv7_mode_strip_dv">Toujours supprimer la DV</string>
-    <string name="dv7_mode_strip_dv_desc">Supprime la couche RPU Dolby Vision de tous les flux.</string>
+    <string name="dv7_mode_strip_dv_desc">Supprime la couche RPU Dolby Vision de tous les fichiers.</string>
     <string name="audio_dv5_to_dv81_title">Convertir DV5 en DV8.1</string>
-    <string name="audio_dv5_to_dv81_sub">Signale les flux de profil 5 comme profil 8.1 pour une sortie compatible HDR10. Utile sur les appareils dépourvus de décodeur DV5 natif.</string>
+    <string name="audio_dv5_to_dv81_sub">Signale les fichiers de profil 5 comme profil 8.1 pour une sortie compatible HDR10. Utile sur les appareils dépourvus de décodeur DV5 natif.</string>
     <string name="audio_strip_hdr10plus_title">Supprimer les métadonnées HDR10+</string>
-    <string name="audio_strip_hdr10plus_sub">Supprime les métadonnées dynamiques HDR10+ des flux. Si «&#160;Convertir en DV8.1&#160;» est aussi activé, la suppression a lieu après la conversion.</string>
+    <string name="audio_strip_hdr10plus_sub">Supprime les métadonnées dynamiques HDR10+ des fichiers. Si «&#160;Convertir en DV8.1&#160;» est aussi activé, la suppression a lieu après la conversion.</string>
     <string name="audio_dv7_preserve_mapping_title">Préserver le mappage DV (DV7 vers DV8.1)</string>
     <string name="audio_dv7_preserve_mapping_sub">Conserve le tone mapping voulu par les créateurs, au prix d’un traitement légèrement plus lourd par image.</string>
     <string name="dv7_libdovi_mode_caption" translatable="false">Conversion mode (auto-selected, do not change unless instructed). Pick one to force it; None uses auto. Active only when DV7 Handling is Convert to DV8.1.</string>
@@ -883,7 +888,7 @@
     <string name="dv7_libdovi_mode_4_title" translatable="false">Mode 4 — 8.4 (static)</string>
     <string name="dv7_libdovi_mode_4_sub" translatable="false">Convert to static profile 8.4.</string>
     <string name="audio_mpv_hi10p_gnext_sw_title">Repli logiciel G-NEXT pour Hi10P (MPV uniquement)</string>
-    <string name="audio_mpv_hi10p_gnext_sw_subtitle">Utilise le décodage logiciel G-NEXT lorsque les détails du flux identifient du H.264 Hi10P. Désactivé par défaut&#160;; à activer uniquement si la lecture Hi10P se fige ou échoue.</string>
+    <string name="audio_mpv_hi10p_gnext_sw_subtitle">Utilise le décodage logiciel G-NEXT lorsque les détails du fichier identifient du H.264 Hi10P. Désactivé par défaut&#160;; à activer uniquement si la lecture Hi10P se fige ou échoue.</string>
     <string name="audio_mpv_hwdec_title">Décodage matériel (MPV uniquement)</string>
     <string name="audio_mpv_hwdec_dialog_subtitle">Choisissez comment libmpv doit utiliser les décodeurs matériels.</string>
     <string name="audio_mpv_hwdec_legacy_direct_copy">Ancien mode (direct -&gt; copy)</string>
@@ -941,26 +946,26 @@
     <string name="sub_libass_render_mode_overlay_sub">Affiche les sous-titres sur une couche de surface distincte. Préserve la sortie HDR. La synchronisation des sous-titres peut manquer de précision sur certains appareils.</string>
     <string name="sub_org_none">Aucune (ordre par défaut)</string>
     <string name="sub_org_by_lang">Par langue</string>
-    <string name="sub_org_by_addon">Par addon</string>
-    <string name="sub_org_none_desc">Afficher les sous-titres dans l’ordre de résultat par défaut des addons.</string>
+    <string name="sub_org_by_addon">Par service</string>
+    <string name="sub_org_none_desc">Afficher les sous-titres dans l’ordre de résultat par défaut des services.</string>
     <string name="sub_org_by_lang_desc">Regrouper les sous-titres par langue.</string>
-    <string name="sub_org_by_addon_desc">Regrouper les sous-titres par addon source.</string>
+    <string name="sub_org_by_addon_desc">Regrouper les sous-titres selon le service d’où ils viennent.</string>
 
     <string name="autoplay_preload_next_episode">Précharger les sources de l’épisode suivant</string>
     <string name="autoplay_preload_next_episode_sub">Lancer la recherche de sources en arrière-plan avant l’apparition du bouton de l’épisode suivant.</string>
 
     <string name="autoplay_reuse_last_link">Réutiliser le dernier lien</string>
-    <string name="autoplay_reuse_last_link_sub">Lire automatiquement le dernier flux fonctionnel pour ce même film ou épisode tant que le cache est valide</string>
+    <string name="autoplay_reuse_last_link_sub">Lire automatiquement le dernier fichier fonctionnel pour ce même film ou épisode tant que le cache est valide</string>
     <string name="autoplay_last_link_cache">Durée du cache du dernier lien</string>
     <string name="cache_duration_hour_one">%1$d heure</string>
     <string name="cache_duration_hour_other">%1$d heures</string>
     <string name="cache_duration_day_one">%1$d jour</string>
     <string name="cache_duration_day_other">%1$d jours</string>
     <string name="cache_duration_days_hours">%1$d j %2$d h</string>
-    <string name="autoplay_mode_manual">Manuel (choisir le flux)</string>
+    <string name="autoplay_mode_manual">Manuel (choisir la version)</string>
     <string name="autoplay_mode_first">Lecture automatique de la première source</string>
     <string name="autoplay_mode_regex">Lecture automatique par correspondance regex</string>
-    <string name="autoplay_stream_selection">Sélection automatique du flux</string>
+    <string name="autoplay_stream_selection">Choix de la version</string>
     <string name="autoplay_post_play_recommendations">Recommandations de fin de lecture</string>
     <string name="autoplay_post_play_recommendations_sub">Afficher des recommandations vers la fin des films et des séries.</string>
     <string name="autoplay_post_play_movie_threshold">Moment des recommandations de films</string>
@@ -968,9 +973,9 @@
     <string name="autoplay_next_episode">Lecture automatique de l’épisode suivant</string>
     <string name="autoplay_next_episode_sub">Démarrer automatiquement l’épisode suivant lorsque l’invite apparaît.</string>
     <string name="autoplay_next_episode_fallback">Repli si le groupe Binge échoue</string>
-    <string name="autoplay_next_episode_fallback_sub">Sélectionner automatiquement le premier flux disponible si le groupe Binge est introuvable. Lorsque cette option est désactivée, le sélecteur de flux s’affiche.</string>
+    <string name="autoplay_next_episode_fallback_sub">Sélectionner automatiquement le premier fichier disponible si le groupe Binge est introuvable. Lorsque cette option est désactivée, le sélecteur de versions s’affiche.</string>
     <string name="autoplay_prefer_binge_group">Préférer le groupe Binge (épisode suivant)</string>
-    <string name="autoplay_prefer_binge_group_sub">Essayer d’abord le même profil de source (même addon ou groupe de qualité) avant les règles normales de lecture automatique.</string>
+    <string name="autoplay_prefer_binge_group_sub">Essayer d’abord le même profil de source (même service ou groupe de qualité) avant les règles normales de lecture automatique.</string>
     <string name="autoplay_reuse_binge_group">Réutiliser le groupe Binge</string>
     <string name="autoplay_reuse_binge_group_sub">Mémoriser et réutiliser le dernier groupe Binge d’une session à l’autre (Continuer à regarder, détails, etc.).</string>
     <string name="autoplay_threshold_pct">Pourcentage</string>
@@ -981,15 +986,15 @@
     <string name="autoplay_threshold_min_title">Minutes du seuil</string>
     <string name="autoplay_threshold_min_sub">Valeur de repli en l’absence de repère d’outro.</string>
     <string name="autoplay_scope_all">Toutes les sources</string>
-    <string name="autoplay_scope_addons">Addons installés uniquement</string>
+    <string name="autoplay_scope_addons">Services installés uniquement</string>
     <string name="autoplay_scope_plugins">Plugins activés uniquement</string>
     <string name="autoplay_scope">Portée des sources de la lecture automatique</string>
-    <string name="autoplay_timeout_title">Délai de sélection du flux</string>
-    <string name="autoplay_timeout_sub">Temps d’attente des addons avant la sélection.</string>
+    <string name="autoplay_timeout_title">Temps de recherche</string>
+    <string name="autoplay_timeout_sub">Temps laissé à la recherche avant de lancer la vidéo.</string>
     <string name="autoplay_timeout_instant">Instantané</string>
     <string name="autoplay_timeout_unlimited">Illimité</string>
-    <string name="autoplay_allowed_addons">Addons autorisés</string>
-    <string name="autoplay_all_addons">Tous les addons installés</string>
+    <string name="autoplay_allowed_addons">Services autorisés</string>
+    <string name="autoplay_all_addons">Tous les services installés</string>
     <string name="autoplay_allowed_plugins">Plugins autorisés</string>
     <string name="autoplay_all_plugins">Tous les plugins activés</string>
     <string name="autoplay_regex_placeholder">Aucun motif défini. Exemple&#160;: 4K|2160p|Remux</string>
@@ -998,12 +1003,12 @@
     <string name="autoplay_mode_manual_desc">Toujours afficher la liste des sources et me laisser choisir.</string>
     <string name="autoplay_mode_first_desc">Lire automatiquement la première source disponible.</string>
     <string name="autoplay_mode_regex_desc">Lire la première source dont le texte correspond à votre motif regex.</string>
-    <string name="autoplay_scope_all_desc">La lecture automatique peut utiliser à la fois les addons installés et les plugins activés.</string>
-    <string name="autoplay_scope_addons_desc">La lecture automatique ne prend en compte que les flux provenant de vos addons installés.</string>
-    <string name="autoplay_scope_plugins_desc">La lecture automatique ne prend en compte que les flux provenant des plugins activés.</string>
+    <string name="autoplay_scope_all_desc">La lecture automatique peut utiliser à la fois les services installés et les plugins activés.</string>
+    <string name="autoplay_scope_addons_desc">La lecture automatique ne prend en compte que les fichiers provenant de vos services installés.</string>
+    <string name="autoplay_scope_plugins_desc">La lecture automatique ne prend en compte que les fichiers provenant des plugins activés.</string>
     <string name="autoplay_threshold_pct_desc">Afficher selon le pourcentage de lecture en l’absence de repère d’outro.</string>
     <string name="autoplay_threshold_min_desc">Afficher ce nombre de minutes avant la fin de l’épisode en l’absence de repère d’outro.</string>
-    <string name="autoplay_regex_matches">Compare le nom, le titre, la description, l’addon et l’URL du flux. Exemple&#160;: 4K|2160p|Remux</string>
+    <string name="autoplay_regex_matches">Compare le nom, le titre, la description, le service et l’URL du fichier. Exemple&#160;: 4K|2160p|Remux</string>
     <string name="autoplay_regex_presets">Préréglages</string>
     <string name="autoplay_invalid_regex">Motif regex invalide</string>
 
@@ -1053,7 +1058,7 @@
     <string name="layout_discover_location_in_sidebar_desc">Découvrir dispose de son propre élément dans le panneau latéral.</string>
     <string name="layout_poster_labels">Afficher les titres des affiches</string>
     <string name="layout_poster_labels_sub">Afficher les titres sous les affiches dans les rangées, la grille et la vue complète.</string>
-    <string name="layout_addon_name">Afficher le nom de l’addon</string>
+    <string name="layout_addon_name">Afficher le nom du service</string>
     <string name="layout_addon_name_sub">Afficher le nom de la source sous les titres de catalogue.</string>
     <string name="layout_catalog_type">Afficher le type de catalogue</string>
     <string name="layout_catalog_type_sub">Afficher le suffixe de type à côté du nom du catalogue (Film/Série).</string>
@@ -1069,8 +1074,8 @@
     <string name="layout_ratings_show">Afficher</string>
     <string name="layout_ratings_hide">Masquer</string>
     <string name="layout_ratings_hide_unwatched">Masquer les non vus</string>
-    <string name="layout_section_streams">Flux</string>
-    <string name="layout_section_streams_desc">Paramètres d’affichage des résultats de flux et des panneaux de sources du lecteur.</string>
+    <string name="layout_section_streams">Versions</string>
+    <string name="layout_section_streams_desc">Paramètres d’affichage des listes de versions et des panneaux de sources du lecteur.</string>
     <string name="layout_section_continue_watching">Continuer à regarder</string>
     <string name="layout_section_continue_watching_desc">Paramètres de la section Continuer à regarder.</string>
     <string name="layout_cw_enabled">Afficher Continuer à regarder</string>
@@ -1115,9 +1120,9 @@
     <string name="layout_trailer_4k_sub">Lire les bandes-annonces au-delà de 1080p lorsqu’elles sont disponibles. Utilise beaucoup plus de mémoire&#160;; désactivé par défaut sur les appareils disposant de 2 Go de RAM ou moins.</string>
     <string name="layout_detail_group_episodes">Épisodes</string>
     <string name="layout_detail_group_trailers">Bandes-annonces</string>
-    <string name="layout_detail_group_metadata">Métadonnées</string>
-    <string name="layout_prefer_external_meta">Préférer les métadonnées de l’addon externe</string>
-    <string name="layout_prefer_external_meta_sub">Utiliser les métadonnées de l’addon externe plutôt que celles de l’addon de catalogue.</string>
+    <string name="layout_detail_group_metadata">Informations</string>
+    <string name="layout_prefer_external_meta">Préférer les informations du service externe</string>
+    <string name="layout_prefer_external_meta_sub">Utiliser les informations du service externe plutôt que celles du service de catalogue.</string>
     <string name="layout_show_full_release_date">Afficher la date de sortie complète</string>
     <string name="layout_show_full_release_date_sub">Pour les films, afficher la date de sortie complète plutôt que l’année seule.</string>
     <string name="layout_section_focused">Affiche sélectionnée</string>
@@ -1205,7 +1210,7 @@
 
     <!-- Custom Poster Web Page -->
     <string name="layout_always_show_landscape_clearlogo">Toujours utiliser l’arrière-plan avec logo pour les affiches paysage</string>
-    <string name="layout_always_show_landscape_clearlogo_sub">Ignorer l’affiche paysage fournie par l’addon et utiliser à la place l’arrière-plan avec le logo en superposition.</string>
+    <string name="layout_always_show_landscape_clearlogo_sub">Ignorer l’affiche paysage fournie par le service et utiliser à la place l’arrière-plan avec le logo en superposition.</string>
     <string name="web_custom_poster_title">Source d’affiches personnalisée</string>
     <string name="web_custom_poster_subtitle">Collez un modèle d’URL d’affiche ci-dessous, puis appuyez sur «&#160;Enregistrer&#160;».</string>
     <string name="web_custom_poster_label">Modèle d’URL</string>
@@ -1247,7 +1252,7 @@
     <string name="mdblist_title">Notes MDBList</string>
     <string name="mdblist_subtitle">Configurer les notes externes affichées dans le hero de la page de détail</string>
     <string name="mdblist_enable_title">Activer les notes MDBList</string>
-    <string name="mdblist_enable_subtitle">Récupérer les notes de fournisseurs externes dans l’écran de détail des métadonnées</string>
+    <string name="mdblist_enable_subtitle">Récupérer les notes de fournisseurs externes dans la fiche du titre</string>
     <string name="mdblist_api_key_title">Clé API</string>
     <string name="mdblist_api_key_subtitle">Requise pour récupérer les notes depuis MDBList</string>
     <string name="mdblist_ratings_credentials_subtitle">Utilisez votre compte MDBList connecté dans Suivi, ou saisissez une clé API distincte pour les notes.</string>
@@ -1325,7 +1330,7 @@
     <string name="debrid_disconnect">Déconnecter</string>
     <string name="debrid_device_auth_connected">%1$s est connecté sur cet appareil.</string>
     <string name="debrid_device_auth_starting">Démarrage de la connexion sécurisée…</string>
-    <string name="debrid_device_auth_instructions">Scannez le code QR et saisissez ce code pour autoriser Nuvio.</string>
+    <string name="debrid_device_auth_instructions">Scannez le code QR et saisissez ce code pour autoriser Nawflix.</string>
     <string name="debrid_device_auth_code_copied">Code copié.</string>
     <string name="debrid_device_auth_waiting">En attente d’approbation…</string>
     <string name="debrid_device_auth_failed">Impossible de démarrer la connexion.</string>
@@ -1342,8 +1347,8 @@
     <string name="debrid_prepare_count_many">%1$d liens</string>
     <string name="debrid_stream_max_results_title">Nombre maximal de résultats</string>
     <string name="debrid_stream_max_results_subtitle">Limiter le nombre de sources Direct Debrid affichées.</string>
-    <string name="debrid_stream_max_results_all">Tous les flux</string>
-    <string name="debrid_stream_max_results_count">%1$d flux</string>
+    <string name="debrid_stream_max_results_all">Tous les fichiers</string>
+    <string name="debrid_stream_max_results_count">%1$d fichier</string>
     <string name="debrid_stream_sort_title">Trier les résultats</string>
     <string name="debrid_stream_sort_subtitle">Choisissez l’ordre des résultats.</string>
     <string name="debrid_stream_sort_original">Ordre d’origine</string>
@@ -1382,7 +1387,7 @@
     <string name="debrid_stream_per_quality_limit_title">Limite par qualité</string>
     <string name="debrid_stream_per_quality_limit_subtitle">Limite les résultats répétés en BluRay, WEB-DL et REMUX après le tri.</string>
     <string name="debrid_stream_size_range_title">Plage de taille</string>
-    <string name="debrid_stream_size_range_subtitle">Filtrer les flux par taille de fichier.</string>
+    <string name="debrid_stream_size_range_subtitle">Filtrer les fichiers par taille de fichier.</string>
     <string name="debrid_stream_resolutions_preferred">Résolutions préférées</string>
     <string name="debrid_stream_resolutions_required">Résolutions requises</string>
     <string name="debrid_stream_resolutions_excluded">Résolutions exclues</string>
@@ -1416,24 +1421,24 @@
     <string name="debrid_formatter_qr_instruction">Scannez ce code QR avec votre téléphone pour configurer les paramètres des sources Debrid.</string>
     <string name="settings_stream_badges_section">Style Fusion</string>
     <string name="settings_stream_size_badges_title">Badges de taille</string>
-    <string name="settings_stream_size_badges_description">Afficher les badges de taille de fichier dans les résultats de flux et les panneaux de sources du lecteur.</string>
+    <string name="settings_stream_size_badges_description">Afficher les badges de taille de fichier dans les listes de versions et les panneaux de sources du lecteur.</string>
     <string name="settings_stream_badges_in_player_title">Afficher dans le lecteur</string>
     <string name="settings_stream_badges_in_player_description">Afficher, sous le titre du lecteur, les badges de la vidéo et de l’audio en cours de lecture. Nécessite un pack de badges correspondant à du texte brut, comme 2160p ou Atmos.</string>
     <string name="settings_stream_player_badges_title">Badges du lecteur</string>
     <string name="settings_stream_player_badges_description">Choisir le pack de badges utilisé par le lecteur.</string>
-    <string name="settings_stream_player_badges_same">Identiques aux badges de flux</string>
-    <string name="settings_stream_addon_logo_title">Logo de l’addon</string>
-    <string name="settings_stream_addon_logo_description">Afficher le logo et le nom de l’addon à côté des sources de flux.</string>
+    <string name="settings_stream_player_badges_same">Identiques aux badges de la liste</string>
+    <string name="settings_stream_addon_logo_title">Logo du service</string>
+    <string name="settings_stream_addon_logo_description">Afficher le logo et le nom du service à côté des sources.</string>
     <string name="settings_stream_display_section">Affichage</string>
     <string name="settings_stream_badge_position_title">Position des badges</string>
-    <string name="settings_stream_badge_position_description">Choisissez si les badges Fusion et de taille apparaissent au-dessus ou en dessous des cartes de flux.</string>
+    <string name="settings_stream_badge_position_description">Choisissez si les badges Fusion et de taille apparaissent au-dessus ou en dessous des versions.</string>
     <string name="settings_stream_badge_position_dialog_title">Position des badges</string>
-    <string name="settings_stream_badge_position_dialog_description">Sélectionnez l’emplacement des badges sur les cartes de flux.</string>
+    <string name="settings_stream_badge_position_dialog_description">Sélectionnez l’emplacement des badges sur les versions.</string>
     <string name="settings_stream_badge_position_top">En haut</string>
     <string name="settings_stream_badge_position_bottom">En bas</string>
     <string name="settings_stream_badge_urls_title">URL des badges Fusion</string>
-    <string name="settings_stream_badge_urls_description">Importez jusqu’à %1$d URL JSON de badges de flux de style Fusion. Chaque URL peut être mise à jour ou supprimée séparément.</string>
-    <string name="settings_stream_badge_urls_search_description">Gérez les URL JSON importées de badges de flux de style Fusion.</string>
+    <string name="settings_stream_badge_urls_description">Importez jusqu’à %1$d URL JSON de badges de style Fusion. Chaque URL peut être mise à jour ou supprimée séparément.</string>
+    <string name="settings_stream_badge_urls_search_description">Gérez les URL JSON importées de badges de style Fusion.</string>
     <string name="settings_fusion_badges_summary">%1$d/%2$d URL, %3$d badges Fusion actifs</string>
     <string name="settings_fusion_badges_empty">Aucune URL de badge Fusion importée.</string>
     <string name="settings_fusion_badge_url_label">URL JSON du badge Fusion</string>
@@ -1466,15 +1471,15 @@
     <string name="action_clear">Effacer</string>
 
     <string name="tmdb_title">Enrichissement TMDB</string>
-    <string name="tmdb_subtitle">Choisir les champs de métadonnées provenant de TMDB</string>
+    <string name="tmdb_subtitle">Choisir les champs d’informations provenant de TMDB</string>
     <string name="tmdb_enable_title">Activer l’enrichissement TMDB</string>
-    <string name="tmdb_enable_subtitle">Utiliser TMDB comme source de métadonnées pour enrichir les données des addons</string>
+    <string name="tmdb_enable_subtitle">Utiliser TMDB comme source d’informations pour enrichir les données des services</string>
     <string name="tmdb_modern_home_title">Activer sur l’accueil moderne</string>
     <string name="tmdb_modern_home_subtitle">Appliquer aussi l’enrichissement TMDB au hero et aux cartes sélectionnées de l’accueil moderne</string>
     <string name="tmdb_enrich_continue_watching_title">Enrichir Continuer à regarder</string>
     <string name="tmdb_enrich_continue_watching_subtitle">Appliquer l’enrichissement TMDB aux éléments de Continuer à regarder</string>
     <string name="tmdb_language_title">Langue</string>
-    <string name="tmdb_language_subtitle">Langue des métadonnées TMDB pour le titre, le logo et les champs activés</string>
+    <string name="tmdb_language_subtitle">Langue des informations TMDB pour le titre, le logo et les champs activés</string>
     <string name="tmdb_artwork_title">Visuels</string>
     <string name="tmdb_artwork_subtitle">Logo et images d’arrière-plan depuis TMDB</string>
     <string name="tmdb_basic_info_title">Informations de base</string>
@@ -1520,21 +1525,21 @@
     <string name="trakt_watch_progress_title">Progression de visionnage</string>
     <string name="trakt_watch_progress_subtitle">Choisir la source de progression qui alimente la reprise et Continuer à regarder</string>
     <string name="trakt_watch_progress_dialog_title">Progression de visionnage</string>
-    <string name="trakt_watch_progress_dialog_subtitle">Choisissez si la reprise et Continuer à regarder utilisent Trakt ou Nuvio Sync, le scrobbling Trakt restant actif.</string>
+    <string name="trakt_watch_progress_dialog_subtitle">Choisissez si la reprise et Continuer à regarder utilisent Trakt ou Nawflix, le scrobbling Trakt restant actif.</string>
     <string name="trakt_watch_progress_source_trakt">Trakt</string>
-    <string name="trakt_watch_progress_source_nuvio">Nuvio Sync</string>
+    <string name="trakt_watch_progress_source_nuvio">Nawflix</string>
     <string name="trakt_library_source_title">Source de la bibliothèque</string>
-    <string name="trakt_library_source_subtitle">Choisir la source que Nuvio lit pour votre bibliothèque</string>
+    <string name="trakt_library_source_subtitle">Choisir la source que Nawflix lit pour votre bibliothèque</string>
     <string name="trakt_library_source_dialog_title">Source de la bibliothèque</string>
     <string name="trakt_library_source_dialog_subtitle">Choisissez où enregistrer et gérer les éléments de votre bibliothèque</string>
     <string name="trakt_library_source_trakt">Trakt</string>
-    <string name="trakt_library_source_nuvio">Bibliothèque Nuvio</string>
+    <string name="trakt_library_source_nuvio">Bibliothèque Nawflix</string>
     <string name="trakt_library_source_trakt_selected">Bibliothèque Trakt sélectionnée</string>
-    <string name="trakt_library_source_nuvio_selected">Bibliothèque Nuvio sélectionnée</string>
+    <string name="trakt_library_source_nuvio_selected">Bibliothèque Nawflix sélectionnée</string>
     <string name="trakt_setting_on">Activé</string>
     <string name="trakt_setting_off">Désactivé</string>
     <string name="trakt_watch_progress_trakt_selected">Source de progression définie sur Trakt</string>
-    <string name="trakt_watch_progress_nuvio_selected">Source de progression définie sur Nuvio Sync</string>
+    <string name="trakt_watch_progress_nuvio_selected">La progression est suivie par Nawflix</string>
     <string name="trakt_continue_watching_window">Période de Continuer à regarder</string>
     <string name="trakt_continue_watching_subtitle">Historique Trakt pris en compte pour Continuer à regarder</string>
     <string name="trakt_unaired_next_up">Prochains épisodes non diffusés</string>
@@ -1544,11 +1549,11 @@
     <string name="trakt_unaired_now_shown">Les prochains épisodes non diffusés sont désormais affichés</string>
     <string name="trakt_unaired_now_hidden">Les prochains épisodes non diffusés sont désormais masqués</string>
     <string name="trakt_comments_title">Commentaires</string>
-    <string name="trakt_comments_subtitle">Afficher les critiques Trakt sur les pages de métadonnées</string>
+    <string name="trakt_comments_subtitle">Afficher les critiques Trakt sur les fiches</string>
     <string name="trakt_comments_dialog_title">Commentaires</string>
-    <string name="trakt_comments_dialog_subtitle">Choisissez si les pages de métadonnées doivent afficher les critiques Trakt lorsque votre compte est connecté.</string>
-    <string name="trakt_comments_now_shown">Les critiques Trakt sont désormais affichées sur les pages de métadonnées</string>
-    <string name="trakt_comments_now_hidden">Les critiques Trakt sont désormais masquées sur les pages de métadonnées</string>
+    <string name="trakt_comments_dialog_subtitle">Choisissez si les fiches doivent afficher les critiques Trakt lorsque votre compte est connecté.</string>
+    <string name="trakt_comments_now_shown">Les critiques Trakt sont désormais affichées sur les fiches</string>
+    <string name="trakt_comments_now_hidden">Les critiques Trakt sont désormais masquées sur les fiches</string>
     <string name="trakt_more_like_this_source_title">Source de la section Similaires</string>
     <string name="trakt_more_like_this_source_subtitle">Choisir la provenance des recommandations sur les écrans de détail et de fin de lecture</string>
     <string name="trakt_more_like_this_source_dialog_title">Source de la section Similaires</string>
@@ -1563,7 +1568,7 @@
     <string name="trakt_stat_watched_hours">Heures visionnées</string>
     <string name="trakt_disconnect">Déconnecter</string>
     <string name="trakt_disconnect_title">Déconnecter Trakt&#160;?</string>
-    <string name="trakt_disconnect_subtitle">Cela déconnectera votre compte Trakt de Nuvio.</string>
+    <string name="trakt_disconnect_subtitle">Cela déconnectera votre compte Trakt de Nawflix.</string>
     <string name="trakt_login">Se connecter</string>
     <string name="trakt_retry">Réessayer</string>
     <string name="trakt_back">Retour</string>
@@ -1631,13 +1636,13 @@
     <string name="profile_edit_title">Modifier le profil %1$s</string>
     <string name="profile_name_placeholder">Nom du profil</string>
     <string name="profile_avatar_color">Couleur de l’avatar</string>
-    <string name="profile_use_primary_addons">Utiliser les addons du profil principal</string>
+    <string name="profile_use_primary_addons">Utiliser les services du profil principal</string>
     <string name="profile_use_primary_plugins">Utiliser les plugins du profil principal</string>
     <string name="profile_creating">Création en cours…</string>
     <string name="profile_create_btn">Créer</string>
     <string name="profile_confirm">Confirmer</string>
     <string name="profile_delete">Supprimer</string>
-    <string name="profile_addons">addons</string>
+    <string name="profile_addons">services</string>
     <string name="profile_plugins">plugins</string>
     <string name="profile_choose_avatar">Choisir un avatar</string>
     <string name="profile_custom_avatar_web_panel_note">Les URL d’avatar personnalisé peuvent être configurées depuis le panneau web de Nuvio.</string>
@@ -1674,8 +1679,8 @@
     <string name="profile_copy_settings_apply">Appliquer</string>
     <string name="profile_copy_settings_credentials_off">Clés API&#160;: ne pas copier</string>
     <string name="profile_copy_settings_credentials_on">Clés API&#160;: copier les clés manquantes</string>
-    <string name="profile_copy_settings_details">Les clés API existantes sont conservées. Les connexions OAuth, les addons, les plugins, la disposition de l’accueil, le code PIN, l’historique, la bibliothèque, les téléchargements et les paramètres propres à l’appareil restent inchangés.</string>
-    <string name="profile_copy_settings_exclusions">Les connexions OAuth, les addons, les plugins, la disposition de l’accueil, le code PIN, l’historique, la bibliothèque, les téléchargements et les paramètres propres à l’appareil restent inchangés.</string>
+    <string name="profile_copy_settings_details">Les clés API existantes sont conservées. Les connexions OAuth, les services, les plugins, la disposition de l’accueil, le code PIN, l’historique, la bibliothèque, les téléchargements et les paramètres propres à l’appareil restent inchangés.</string>
+    <string name="profile_copy_settings_exclusions">Les connexions OAuth, les services, les plugins, la disposition de l’accueil, le code PIN, l’historique, la bibliothèque, les téléchargements et les paramètres propres à l’appareil restent inchangés.</string>
     <string name="profile_copy_settings_success">Paramètres copiés de %1$s vers %2$s.</string>
     <string name="profile_copy_settings_error">Impossible de copier les paramètres. Vérifiez votre connexion et réessayez.</string>
     <string name="profile_copy_settings_created_success">Profil créé avec les paramètres de %1$s.</string>
@@ -1717,42 +1722,42 @@
 
 
     <!-- Essential addon setup wizard -->
-    <string name="essential_addon_setup_title">Configurer les addons</string>
-    <string name="essential_addon_setup_subtitle">Installez un addon pour commencer à regarder du contenu. Vous pourrez en ajouter d’autres plus tard depuis la section Addons.</string>
+    <string name="essential_addon_setup_title">Configurer les services</string>
+    <string name="essential_addon_setup_subtitle">Installez un service pour commencer à regarder du contenu. Vous pourrez en ajouter d’autres plus tard depuis la section Services.</string>
     <string name="essential_addon_show_qr">Afficher le code QR</string>
     <!-- Collection editor fallbacks -->
     <string name="collection_editor_no_trakt_lists_found">Aucune liste Trakt trouvée</string>
     <string name="collection_editor_untitled_folder">Sans titre</string>
     <string name="collection_editor_untitled_collection">Collection sans titre</string>
     <!-- AddonManagerScreen -->
-    <string name="addon_title">Addons</string>
-    <string name="addon_readonly_notice">Utilise les addons du profil principal et ne peut pas être modifié</string>
-    <string name="addon_install_title">Installer un addon</string>
+    <string name="addon_title">Services</string>
+    <string name="addon_readonly_notice">Utilise les services du profil principal et ne peut pas être modifié</string>
+    <string name="addon_install_title">Installer un service</string>
     <string name="addon_install_placeholder">https://example.com</string>
     <string name="addon_installing">Installation en cours</string>
     <string name="addon_install_btn">Installer</string>
     <string name="addon_install_success">%1$s installé</string>
-    <string name="addon_error_invalid_url">Saisissez une URL d’addon valide</string>
-    <string name="addon_error_invalid_scheme">L’URL de l’addon doit commencer par http ou https</string>
+    <string name="addon_error_invalid_url">Saisissez une URL de service valide</string>
+    <string name="addon_error_invalid_scheme">L’URL du service doit commencer par http ou https</string>
     <string name="addon_installed_section">Installés</string>
-    <string name="addon_empty">Aucun addon installé. Ajoutez-en un pour commencer.</string>
+    <string name="addon_empty">Aucun service installé. Ajoutez-en un pour commencer.</string>
     <string name="addon_remove">Supprimer</string>
-    <string name="addon_delete_confirm_title">Supprimer l’addon&#160;?</string>
+    <string name="addon_delete_confirm_title">Supprimer le service&#160;?</string>
     <string name="addon_delete_confirm_message">Voulez-vous vraiment le supprimer&#160;?</string>
     <string name="addon_delete_no">Non</string>
     <string name="addon_delete_yes">Oui</string>
     <string name="addons_badge_disabled">Désactivé</string>
     <string name="addon_manage_from_phone_title">Gérer depuis le téléphone</string>
-    <string name="addon_manage_from_phone_subtitle">Scannez un code QR pour gérer les addons, les catalogues et les collections depuis votre téléphone</string>
-    <string name="addon_manage_addons_only_from_phone_subtitle">Scannez un code QR pour installer ou supprimer des addons depuis votre téléphone</string>
+    <string name="addon_manage_from_phone_subtitle">Scannez un code QR pour gérer les services, les catalogues et les collections depuis votre téléphone</string>
+    <string name="addon_manage_addons_only_from_phone_subtitle">Scannez un code QR pour installer ou supprimer des services depuis votre téléphone</string>
     <string name="addon_manage_collections_from_phone_subtitle">Scannez un code QR pour gérer les collections depuis votre téléphone</string>
     <string name="addon_reorder_title">Réorganiser les catalogues de l’accueil</string>
     <string name="addon_reorder_subtitle">Contrôle l’ordre des rangées de catalogues et de collections de l’accueil (classique, moderne et grille)</string>
-    <string name="addon_qr_scan_instruction">Scannez avec votre téléphone pour gérer les addons, les catalogues et les collections</string>
-    <string name="addon_qr_addons_only_scan_instruction">Scannez avec votre téléphone pour installer ou supprimer des addons</string>
+    <string name="addon_qr_scan_instruction">Scannez avec votre téléphone pour gérer les services, les catalogues et les collections</string>
+    <string name="addon_qr_addons_only_scan_instruction">Scannez avec votre téléphone pour installer ou supprimer des services</string>
     <string name="addon_qr_collections_scan_instruction">Scannez avec votre téléphone pour gérer les collections</string>
     <string name="addon_qr_close">Fermer</string>
-    <string name="addon_confirm_title">Confirmer les modifications des addons et des catalogues</string>
+    <string name="addon_confirm_title">Confirmer les modifications des services et des catalogues</string>
     <string name="addon_confirm_subtitle">Les modifications suivantes ont été effectuées depuis votre téléphone&#160;:</string>
     <string name="addon_confirm_added">Ajoutés&#160;:</string>
     <string name="addon_confirm_removed">Supprimés&#160;:</string>
@@ -1762,19 +1767,19 @@
     <string name="addon_confirm_no_changes">Aucune modification visible détectée</string>
     <string name="addon_confirm_reject">Refuser</string>
     <string name="addon_confirm_confirm">Confirmer</string>
-    <string name="addon_refresh_action">Actualiser les addons</string>
-    <string name="addon_refresh_default_subtitle">Récupérer les dernières modifications des addons pour le profil actuel</string>
-    <string name="addon_refresh_done_subtitle">Addons actualisés à l’instant</string>
+    <string name="addon_refresh_action">Actualiser les services</string>
+    <string name="addon_refresh_default_subtitle">Récupérer les dernières modifications des services pour le profil actuel</string>
+    <string name="addon_refresh_done_subtitle">Services actualisés à l’instant</string>
     <string name="addon_pending_collections_updated">Collections mises à jour</string>
     <string name="addon_pending_collections_replace">%1$d collection(s) remplaceront les collections actuelles</string>
-    <string name="addon_confirm_total_addons">Total des addons&#160;: %1$d</string>
+    <string name="addon_confirm_total_addons">Total des services&#160;: %1$d</string>
     <string name="addon_confirm_total_catalogs">Total des catalogues&#160;: %1$d</string>
     <string name="addon_catalogs_types">Catalogues&#160;: %1$d – Types&#160;: %2$s</string>
 
     <string name="catalog_order_title">Réorganiser les catalogues de l’accueil</string>
     <string name="catalog_order_subtitle">Contrôle l’ordre des rangées de catalogues de l’accueil (classique, moderne et grille).</string>
-    <string name="catalog_order_follow_addons">Suivre l’ordre des addons</string>
-    <string name="catalog_order_follow_addons_desc">Les catalogues suivent l’ordre du manifeste des addons. Les collections peuvent toujours être déplacées entre les addons.</string>
+    <string name="catalog_order_follow_addons">Suivre l’ordre des services</string>
+    <string name="catalog_order_follow_addons_desc">Les catalogues suivent l’ordre du manifeste des services. Les collections peuvent toujours être déplacées entre les services.</string>
     <string name="catalog_order_empty">Aucun catalogue d’accueil disponible pour le moment.</string>
     <string name="catalog_order_disabled_on_home">Désactivé sur l’accueil</string>
     <string name="catalog_order_enable">Activer</string>
@@ -1782,14 +1787,14 @@
 
 
     <string name="stream_retry">Réessayer</string>
-    <string name="stream_no_streams">Aucun flux trouvé</string>
-    <string name="stream_no_streams_hint">Essayez d’installer d’autres addons pour trouver des flux</string>
-    <string name="stream_finding_source">Recherche de la source du flux</string>
-    <string name="debrid_resolving_stream">Résolution du flux Debrid</string>
-    <string name="debrid_stale_stream">Ce résultat Debrid a expiré. Actualisation des flux.</string>
+    <string name="stream_no_streams">Aucune version disponible</string>
+    <string name="stream_no_streams_hint">Réessayez un peu plus tard.</string>
+    <string name="stream_finding_source">Un instant…</string>
+    <string name="debrid_resolving_stream">Préparation de la vidéo…</string>
+    <string name="debrid_stale_stream">Cette version a expiré. On recharge la liste.</string>
     <string name="debrid_missing_api_key">Ajoutez une clé API Debrid dans les paramètres.</string>
     <string name="debrid_not_cached">Non mis en cache sur ce service.</string>
-    <string name="debrid_resolution_failed">Impossible de résoudre ce flux Debrid.</string>
+    <string name="debrid_resolution_failed">Cette version n’est pas disponible.</string>
     <string name="youtube_resolving_stream">Chargement de la vidéo YouTube</string>
     <string name="youtube_resolution_failed">Impossible de charger cette vidéo YouTube.</string>
     <string name="stream_type_torrent">Torrent</string>
@@ -1799,7 +1804,7 @@
     <string name="p2p_consent_enable">Activer le P2P</string>
     <string name="p2p_consent_cancel">Annuler</string>
     <string name="settings_p2p_title">Streaming P2P</string>
-    <string name="settings_p2p_subtitle">Autoriser les flux pair-à-pair (torrent)</string>
+    <string name="settings_p2p_subtitle">Autoriser les fichiers pair-à-pair (torrent)</string>
     <string name="settings_p2p_hide_stats_title">Masquer les statistiques du torrent</string>
     <string name="settings_p2p_hide_stats_subtitle">Masquer la mémoire tampon, les seeders, les pairs et la vitesse de téléchargement pendant le chargement et la lecture</string>
     <string name="settings_p2p_profile_title">Profil du torrent</string>
@@ -1832,15 +1837,15 @@
     <string name="stream_episode_label">S%1$d E%2$d</string>
 
     <string name="player_no_external_player">Aucun lecteur externe trouvé</string>
-    <string name="player_loading_preparing">Préparation du flux…</string>
-    <string name="player_loading_detecting_format">Détection du format du flux…</string>
+    <string name="player_loading_preparing">Préparation de la vidéo…</string>
+    <string name="player_loading_detecting_format">Préparation de l’image…</string>
     <string name="external_player_loading_skip_segments">Chargement des segments d’intro et d’outro…</string>
     <string name="player_loading_subtitles">Récupération des sous-titres…</string>
-    <string name="player_loading_subtitles_from">Récupération des sous-titres depuis %1$d addons…</string>
+    <string name="player_loading_subtitles_from">Récupération des sous-titres…</string>
     <string name="player_loading_subtitles_progress">Récupération des sous-titres… (%1$d / %2$d)</string>
     <string name="player_loading_subtitles_addon">Sous-titres&#160;: %1$s (%2$d / %3$d)</string>
     <string name="player_loading_building">Initialisation du lecteur…</string>
-    <string name="player_loading_starting">Démarrage du flux…</string>
+    <string name="player_loading_starting">C’est parti…</string>
     <string name="player_loading_buffering">Mise en mémoire tampon…</string>
     <string name="player_loading_fallback_pcm_audio">Échec de l’initialisation de la piste audio&#160;: passage à l’audio PCM…</string>
     <string name="player_loading_fallback_hevc_decoder">Échec de l’initialisation du décodeur&#160;: passage au décodeur HEVC…</string>
@@ -1854,8 +1859,8 @@
     <string name="player_sync_line">Synchroniser la ligne</string>
     <string name="subtitle_timing_press_sync">Appuyez sur «&#160;Synchroniser&#160;» lorsque vous entendez une réplique.</string>
     <string name="subtitle_timing_sync_button">Synchroniser</string>
-    <string name="subtitle_timing_select_addon_first">Sélectionnez d’abord une piste de sous-titres d’addon.</string>
-    <string name="subtitle_auto_sync_select_addon_track">Sélectionnez une piste de sous-titres d’addon pour utiliser la synchronisation automatique.</string>
+    <string name="subtitle_timing_select_addon_first">Choisissez d’abord des sous-titres en ligne.</string>
+    <string name="subtitle_auto_sync_select_addon_track">Choisissez des sous-titres en ligne pour utiliser la synchronisation automatique.</string>
     <string name="subtitle_auto_sync_applied">Synchronisation appliquée&#160;: %1$s</string>
     <string name="subtitle_timing_loading">Chargement des lignes de sous-titres…</string>
     <string name="subtitle_timing_no_lines_found">Aucune ligne de sous-titres trouvée autour de ce moment.</string>
@@ -1896,7 +1901,7 @@
     <string name="player_more_speed">Vitesse de lecture</string>
     <string name="player_more_aspect_ratio">Format d’image</string>
     <string name="player_more_open_external">Ouvrir dans un lecteur externe</string>
-    <string name="player_error_no_stream_url">Aucune URL de flux fournie</string>
+    <string name="player_error_no_stream_url">Cette version n’est pas disponible.</string>
 
 
     <string name="stream_info_section_source">SOURCE</string>
@@ -1917,7 +1922,7 @@
     <string name="stream_info_language">Langue</string>
     <string name="stream_info_name">Nom</string>
     <string name="stream_info_source">Source</string>
-    <string name="stream_info_subtitle_source_addon">Addon</string>
+    <string name="stream_info_subtitle_source_addon">En ligne</string>
     <string name="stream_info_subtitle_source_embedded">Intégré</string>
     <string name="stream_info_player_engine">Moteur du lecteur</string>
 
@@ -1925,15 +1930,15 @@
     <string name="sources_reload">Recharger</string>
     <string name="sources_close">Fermer</string>
     <string name="sources_playing">En cours de lecture</string>
-    <string name="sources_no_streams">Aucun flux trouvé</string>
+    <string name="sources_no_streams">Aucune version disponible</string>
 
     <string name="episodes_panel_close">Fermer</string>
     <string name="episodes_panel_back">Retour</string>
     <string name="episodes_panel_reload">Recharger</string>
-    <string name="episodes_panel_no_streams">Aucun flux trouvé</string>
+    <string name="episodes_panel_no_streams">Aucune version disponible</string>
     <string name="episodes_panel_no_episodes">Aucun épisode disponible</string>
     <string name="episodes_panel_title">Épisodes</string>
-    <string name="episodes_panel_streams_title">Flux</string>
+    <string name="episodes_panel_streams_title">Versions</string>
     <string name="player_speed_normal">Normale</string>
     <string name="player_aspect_fit">Ajuster (original)</string>
     <string name="player_aspect_stretch">Étirer</string>
@@ -1965,13 +1970,13 @@
 
     <string name="subtitle_dialog_title">Sous-titres</string>
     <string name="subtitle_no_builtin">Aucun sous-titre intégré disponible</string>
-    <string name="subtitle_loading_addon">Chargement des sous-titres depuis les addons…</string>
-    <string name="subtitle_no_addon">Aucun sous-titre d’addon disponible</string>
+    <string name="subtitle_loading_addon">Récupération des sous-titres…</string>
+    <string name="subtitle_no_addon">Aucun sous-titre en ligne disponible</string>
     <string name="subtitle_text_color">Couleur du texte</string>
     <string name="subtitle_outline_color">Couleur du contour</string>
     <string name="subtitle_reset_defaults">Rétablir les valeurs par défaut</string>
     <string name="subtitle_tab_builtin">Intégrés</string>
-    <string name="subtitle_tab_addons">Addons</string>
+    <string name="subtitle_tab_addons">En ligne</string>
     <string name="subtitle_tab_languages">Langues</string>
     <string name="subtitle_tab_style">Style</string>
     <string name="subtitle_tab_delay">Délai</string>
@@ -2004,7 +2009,7 @@
     <string name="subtitle_style_on">Activé</string>
     <string name="subtitle_style_off">Désactivé</string>
     <string name="subtitle_style_weight">Épaisseur</string>
-    <string name="panel_failed_load_streams">Échec du chargement des flux</string>
+    <string name="panel_failed_load_streams">La liste des versions n’a pas pu être chargée</string>
     <string name="panel_failed_load_episodes">Échec du chargement des épisodes</string>
 
     <string name="pause_you_are_watching">Vous regardez</string>
@@ -2062,10 +2067,11 @@
     <string name="search_voice_unavailable">La recherche vocale n’est pas disponible sur cet appareil.</string>
     <string name="search_no_results_title">Aucun résultat</string>
     <string name="search_no_results_subtitle">Essayez avec d’autres mots-clés</string>
-    <string name="search_error_no_catalogs">Aucun catalogue pouvant faire l’objet d’une recherche n’a été trouvé dans les addons installés</string>
+    <string name="search_error_no_catalogs">La recherche n’est pas encore configurée.</string>
 
     <string name="library_syncing">Synchronisation de la bibliothèque Trakt…</string>
     <string name="library_title">Bibliothèque</string>
+    <string name="library_filters">Filtres</string>
     <string name="library_filter_list">Liste</string>
     <string name="library_filter_type">Type</string>
     <string name="library_filter_sort">Tri</string>
@@ -2143,7 +2149,7 @@
     <string name="library_delete_subtitle">Cela supprime la liste et tous ses éléments de Trakt.</string>
     <string name="library_delete_confirm">Supprimer</string>
     <string name="library_source_local">LOCAL</string>
-    <string name="library_source_nuvio">NUVIO</string>
+    <string name="library_source_nuvio">NAWFLIX</string>
     <string name="library_source_trakt">TRAKT</string>
     <string name="library_source_saved">Enregistrés</string>
     <string name="playlist_new">Nouvelle playlist</string>
@@ -2251,7 +2257,7 @@
 
     <!-- AccountSettingsContent -->
     <string name="account_loading">Chargement…</string>
-    <string name="account_sync_description">Synchronisez votre bibliothèque, votre progression de visionnage, vos addons et vos plugins entre vos appareils.</string>
+    <string name="account_sync_description">Synchronisez votre bibliothèque, votre progression de visionnage, vos services et vos plugins entre vos appareils.</string>
     <string name="account_sync_restart_note">La synchronisation n’est pas en temps réel entre les appareils actifs. Redémarrez cet appareil après vous être connecté, ou pour récupérer les modifications effectuées ailleurs.</string>
     <string name="account_signin_qr_title">Se connecter par code QR</string>
     <string name="account_signin_qr_subtitle">Scannez un code QR et terminez la connexion par e-mail sur votre téléphone</string>
@@ -2262,7 +2268,7 @@
     <string name="account_loading_sync">Chargement des données de synchronisation…</string>
     <string name="account_sign_out">Se déconnecter</string>
     <string name="account_sign_out_confirm_title">Se déconnecter&#160;?</string>
-    <string name="account_sign_out_confirm_subtitle">Vous devrez vous reconnecter pour synchroniser la bibliothèque, la progression de visionnage, les addons et les plugins sur cet appareil.</string>
+    <string name="account_sign_out_confirm_subtitle">Vous devrez vous reconnecter pour synchroniser la bibliothèque, la progression de visionnage, les services et les plugins sur cet appareil.</string>
     <string name="account_error_signin_required">Connectez-vous d’abord avec un compte.</string>
     <string name="account_signin_create_title">Se connecter / Créer un compte</string>
     <string name="account_signin_create_desc">Utilisez votre adresse e-mail et votre mot de passe pour créer un compte ou vous y connecter.</string>
@@ -2354,7 +2360,7 @@
 
     <string name="sync_claim_title">Associer un appareil</string>
     <string name="sync_claim_subtitle">Saisissez le code de synchronisation et le code PIN de votre autre appareil pour y associer celui-ci.</string>
-    <string name="sync_claim_success">Appareil associé avec succès&#160;! Vos addons et vos plugins seront désormais synchronisés.</string>
+    <string name="sync_claim_success">Appareil associé avec succès&#160;! Vos services et vos plugins seront désormais synchronisés.</string>
     <string name="sync_claim_done">Terminé</string>
     <string name="sync_claim_code_label">Code de synchronisation</string>
     <string name="sync_claim_code_placeholder">XXXX-XXXX-XXXX-XXXX-XXXX</string>
@@ -2368,9 +2374,9 @@
     <string name="plugin_title">Plugins</string>
     <string name="plugin_subtitle">Gérer les scrapers et les fournisseurs locaux</string>
     <string name="plugin_enable_plugins_title">Activer globalement les fournisseurs de plugins</string>
-    <string name="plugin_enable_plugins_subtitle">Utiliser les fournisseurs de plugins lors de la recherche de flux</string>
+    <string name="plugin_enable_plugins_subtitle">Utiliser les fournisseurs de plugins lors de la recherche de versions</string>
     <string name="plugin_group_by_repository_title">Regrouper les fournisseurs de plugins par dépôt</string>
-    <string name="plugin_group_by_repository_subtitle">Dans Flux, afficher un fournisseur par dépôt plutôt qu’un par source</string>
+    <string name="plugin_group_by_repository_subtitle">Dans Versions, afficher un fournisseur par dépôt plutôt qu’un par source</string>
     <string name="plugin_add_repository">Ajouter un dépôt</string>
     <string name="plugin_add_btn">Ajouter</string>
     <string name="plugin_manage_from_phone_title">Gérer depuis le téléphone</string>
@@ -2394,7 +2400,7 @@
     <string name="plugin_risky_enable_confirm">Activer</string>
     <string name="plugin_updated_format">Mis à jour&#160;: %1$s</string>
     <string name="plugin_test_btn">Tester</string>
-    <string name="plugin_test_results">Résultats du test (%1$d flux)</string>
+    <string name="plugin_test_results">Résultats du test (%1$d fichier)</string>
     <string name="plugin_and_more">… et %1$d autres</string>
     <string name="plugin_providers_count">%1$d fournisseurs</string>
     <string name="plugin_enabled">Activé</string>
@@ -2405,7 +2411,7 @@
     <string name="plugin_error_refresh">Échec de l’actualisation&#160;: %1$s</string>
     <string name="plugin_error_test">Échec du test&#160;: %1$s</string>
     <string name="plugin_test_no_results">Aucun résultat trouvé</string>
-    <string name="plugin_test_found_streams">Flux trouvés&#160;: %1$d</string>
+    <string name="plugin_test_found_streams">Versions trouvées&#160;: %1$d</string>
     <string name="plugin_version">Version %1$s</string>
 
     <string name="profile_selection_title">Qui regarde&#160;?</string>
@@ -2415,7 +2421,7 @@
     <string name="profile_selection_primary_badge">PRINCIPAL</string>
     <string name="profile_selection_options_title">Options du profil</string>
     <string name="profile_delete_confirm_title">Supprimer le profil&#160;?</string>
-    <string name="profile_delete_confirm_subtitle">Cela supprimera définitivement ce profil et toutes ses données, y compris la bibliothèque, l’historique de visionnage et les paramètres des addons. Cette action est irréversible.</string>
+    <string name="profile_delete_confirm_subtitle">Cela supprimera définitivement ce profil et toutes ses données, y compris la bibliothèque, l’historique de visionnage et les paramètres des services. Cette action est irréversible.</string>
     <string name="profile_delete_btn">Supprimer le profil</string>
     <string name="profile_saving">Enregistrement…</string>
 
@@ -2430,7 +2436,7 @@
     <string name="catalog_see_all_empty_title">Aucun élément disponible</string>
     <string name="catalog_see_all_empty_subtitle">Essayez un autre catalogue ou revenez plus tard</string>
 
-    <string name="layout_selection_welcome">Bienvenue sur Nuvio</string>
+    <string name="layout_selection_welcome">Bienvenue sur Nawflix</string>
     <string name="layout_selection_subtitle">Choisissez la disposition de votre écran d’accueil</string>
     <string name="layout_selection_continue">Continuer</string>
 
@@ -2451,7 +2457,7 @@
     <string name="update_unknown_sources">Autorisez les installations depuis des sources inconnues pour continuer.</string>
     <!-- AccountScreen -->
     <string name="account_title">Compte</string>
-    <string name="account_sign_in_description">Connectez-vous pour synchroniser votre bibliothèque, votre progression de visionnage, vos addons et vos plugins entre vos appareils. La bibliothèque est synchronisée via Nuvio Sync lorsque Trakt n’est pas connecté, et la progression de visionnage peut utiliser Trakt ou Nuvio Sync.</string>
+    <string name="account_sign_in_description">Connectez-vous pour synchroniser votre bibliothèque, votre progression de visionnage, vos services et vos plugins entre vos appareils. La bibliothèque est synchronisée via Nawflix lorsque Trakt n’est pas connecté, et la progression de visionnage peut utiliser Trakt ou Nawflix.</string>
     <string name="account_sync_code_title">Code de synchronisation</string>
     <string name="account_sync_code_description">Synchronisez vos appareils sans créer de compte.</string>
     <string name="account_linked_devices">Appareils associés (%1$d)</string>
@@ -2495,7 +2501,7 @@
     <string name="nav_discover">Découvrir</string>
     <string name="nav_search">Rechercher</string>
     <string name="nav_library">Bibliothèque</string>
-    <string name="nav_addons">Addons</string>
+    <string name="nav_addons">Services</string>
     <string name="nav_movies">Films</string>
     <string name="nav_series">Séries</string>
     <string name="nav_settings">Paramètres</string>
@@ -2572,18 +2578,18 @@
 
     <!-- General errors -->
     <string name="error_unknown">Erreur inconnue</string>
-    <string name="addon_error_not_found">Addon introuvable</string>
+    <string name="addon_error_not_found">Service introuvable</string>
 
     <!-- Account errors -->
 
     <!-- Search errors -->
 
     <!-- Home errors -->
-    <string name="home_error_no_addons">Aucun addon installé</string>
-    <string name="home_error_no_catalog_addons">Aucun addon de catalogue installé</string>
+    <string name="home_error_no_addons">Il n’y a encore rien à afficher</string>
+    <string name="home_error_no_catalog_addons">Il n’y a encore rien à afficher</string>
 
     <!-- Player errors -->
-    <string name="player_error_failed_start_torrent">Impossible de démarrer le torrent&#160;: %1$s</string>
+    <string name="player_error_failed_start_torrent">Cette version n’a pas pu démarrer. Essayez-en une autre.</string>
 
     <!-- Playback subtitle settings -->
 
@@ -2604,7 +2610,7 @@
     <string name="cd_playback_speed">Vitesse de lecture</string>
     <string name="cd_aspect_ratio">Format d’image</string>
     <string name="cd_open_external_player">Ouvrir dans un lecteur externe</string>
-    <string name="cd_stream_info">Infos du flux</string>
+    <string name="cd_stream_info">Infos de la vidéo</string>
     <string name="cd_more_actions">Plus d’actions</string>
     <string name="cd_close_more_actions">Fermer les actions supplémentaires</string>
     <string name="cd_back">Retour</string>
@@ -2641,7 +2647,7 @@
     <string name="cd_expand">Développer %1$s</string>
     <string name="cd_collapse">Réduire %1$s</string>
     <string name="cd_qr_login">Code QR de connexion</string>
-    <string name="cd_nuvio">Nuvio</string>
+    <string name="cd_nuvio">Nawflix</string>
 
     <string name="debug_signin_success">Connexion réussie</string>
     <string name="debug_generate_description">Élément %1$s n°&#160;%2$d généré en mode débogage</string>
@@ -2660,7 +2666,7 @@
     <string name="collections_saved_downloads">Enregistré dans Téléchargements</string>
     <string name="collections_export_failed">Échec de l’exportation</string>
     <string name="collections_import_header">Importer des collections</string>
-    <string name="collections_import_description">Importez des collections depuis un JSON. Les catalogues d’addons que vous n’avez pas installés afficheront un avertissement.</string>
+    <string name="collections_import_description">Importez des collections depuis un JSON. Les catalogues de services que vous n’avez pas installés afficheront un avertissement.</string>
     <string name="collections_import_url_placeholder">https://example.com/collections.json</string>
     <string name="collections_import_failed_fetch_http">Échec de la récupération&#160;: HTTP %1$d</string>
     <string name="collections_import_failed_fetch_url">Échec de la récupération de l’URL&#160;: %1$s</string>
@@ -2729,7 +2735,7 @@
     <string name="collections_editor_shape_poster">Affiche</string>
     <string name="collections_editor_shape_wide">Large</string>
     <string name="collections_editor_shape_square">Carré</string>
-    <string name="collections_editor_addon_missing">Addon non installé&#160;: %1$s</string>
+    <string name="collections_editor_addon_missing">Service non installé&#160;: %1$s</string>
     <string name="collections_editor_catalog_missing">Catalogue indisponible</string>
     <string name="collections_editor_add_tmdb_source">Ajouter une source TMDB</string>
     <string name="collections_editor_add_trakt_source">Ajouter une liste Trakt</string>
@@ -2784,7 +2790,7 @@
     <string name="collections_editor_tmdb_list_helper">Exemple&#160;: https://www.themoviedb.org/list/8504994 ou 8504994.</string>
     <string name="collections_editor_tmdb_person_id">ID de la personne</string>
     <string name="collections_editor_tmdb_person_helper">Exemple&#160;: https://www.themoviedb.org/person/31-tom-hanks ou 31.</string>
-    <string name="collections_editor_tmdb_title_helper">Affiché comme nom de la rangée ou de l’onglet. Si le champ est vide, Nuvio en crée un à partir de la source.</string>
+    <string name="collections_editor_tmdb_title_helper">Affiché comme nom de la rangée ou de l’onglet. Si le champ est vide, Nawflix en crée un à partir de la source.</string>
     <string name="collections_editor_tmdb_quick_genres">Genres rapides</string>
     <string name="collections_editor_tmdb_quick_languages">Langues rapides</string>
     <string name="collections_editor_tmdb_quick_countries">Pays rapides</string>
@@ -2974,26 +2980,26 @@
     <string name="player_torrent_status">%1$s · %2$s</string>
     <string name="player_torrent_stats">%1$d pairs · %2$d seeders · %3$d&#160;%%</string>
     <string name="player_torrent_connecting_peers">Connexion aux pairs…</string>
-    <string name="player_torrent_fetching_metadata">Récupération des métadonnées du torrent…</string>
-    <string name="player_torrent_preparing_stream">Préparation du flux torrent…</string>
+    <string name="player_torrent_fetching_metadata">Préparation de la vidéo…</string>
+    <string name="player_torrent_preparing_stream">Préparation de la vidéo…</string>
     <string name="player_torrent_connecting_status">%1$s · %2$s · %3$s</string>
     <string name="player_torrent_loading_status">%1$s téléchargés · %2$s · %3$s</string>
     <string name="player_track_audio_fallback">Audio %1$d</string>
     <string name="player_track_subtitle_fallback">Sous-titres %1$d</string>
 
     <!-- Player runtime: error recovery -->
-    <string name="player_error_stream_blocked">\n\nLa source du flux est bloquée ou restreinte. Essayez une autre source.</string>
-    <string name="player_error_stream_removed">\n\nLe lien du flux a expiré ou a été supprimé. Essayez une autre source.</string>
-    <string name="player_error_stream_expired">\n\nLe lien du flux a expiré. Essayez une autre source.</string>
-    <string name="player_error_stream_rate_limited">\n\nTrop de requêtes vers la source du flux. Patientez un instant, puis réessayez.</string>
-    <string name="player_error_stream_unavailable">\n\nLe serveur du flux est actuellement indisponible. Essayez une autre source.</string>
-    <string name="player_error_source_invalid_content">Erreur de source&#160;: la source du flux a renvoyé un contenu invalide ou illisible. Le lien a peut-être expiré, ou le serveur a renvoyé une page d’erreur au lieu de la vidéo.\n\nEssayez une autre source. [%1$s]</string>
+    <string name="player_error_stream_blocked">\n\nCette version est bloquée. Essayez-en une autre.</string>
+    <string name="player_error_stream_removed">\n\nCette version n’existe plus. Essayez-en une autre.</string>
+    <string name="player_error_stream_expired">\n\nCette version a expiré. Essayez-en une autre.</string>
+    <string name="player_error_stream_rate_limited">\n\nTrop de demandes en même temps. Patientez un instant, puis réessayez.</string>
+    <string name="player_error_stream_unavailable">\n\nCette version ne répond pas pour le moment. Essayez-en une autre.</string>
+    <string name="player_error_source_invalid_content">Cette version est abîmée ou a expiré.\n\nEssayez-en une autre.</string>
     <string name="player_error_decoder">Erreur de décodeur</string>
-    <string name="player_error_unsupported_format">Ce flux utilise un format que votre appareil ne prend peut-être pas en charge. Essayez une autre source. [%1$s]</string>
+    <string name="player_error_unsupported_format">Cette version n’est pas lisible sur votre appareil. Essayez-en une autre.</string>
     <string name="player_error_initialize_failed">Échec de l’initialisation du lecteur</string>
     <string name="player_error_mpv_surface_failed">Échec de l’initialisation de la surface libmpv</string>
     <string name="player_error_mpv_playback_failed">Échec de l’initialisation de la lecture libmpv</string>
-    <string name="player_error_torrent">Erreur de torrent&#160;: %1$s</string>
+    <string name="player_error_torrent">Cette version n’a pas pu démarrer. Essayez-en une autre.</string>
     <string name="player_error_playback_fallback">Erreur de lecture</string>
     <!-- Subtitle timing recovery -->
     <string name="subtitle_timing_file_no_lines">Aucune ligne de sous-titres trouvée dans ce fichier.</string>
@@ -3071,9 +3077,9 @@
     <string name="simkl_visit">Visiter Simkl</string>
     <string name="simkl_sync_info_action">Comment fonctionne la synchronisation</string>
     <string name="simkl_sync_info_title">Comment fonctionne la synchronisation Simkl</string>
-    <string name="simkl_sync_info_description">Nuvio vérifie automatiquement Simkl au maximum une fois toutes les %1$d minutes. Les modifications effectuées depuis une autre application ou depuis le site de Simkl peuvent mettre autant de temps à apparaître.</string>
+    <string name="simkl_sync_info_description">Nawflix vérifie automatiquement Simkl au maximum une fois toutes les %1$d minutes. Les modifications effectuées depuis une autre application ou depuis le site de Simkl peuvent mettre autant de temps à apparaître.</string>
     <string name="simkl_sync_info_activity">Chaque actualisation commence par vérifier si Simkl signale des modifications, puis ne télécharge que les mises à jour. Cela respecte les règles de l’API de Simkl, limite la consommation de données inutile et contribue à la stabilité du service.</string>
-    <string name="simkl_sync_info_manual">Les modifications effectuées dans Nuvio sont envoyées immédiatement à Simkl. Utilisez «&#160;Synchroniser maintenant&#160;» chaque fois que vous souhaitez que Nuvio recherche plus tôt les modifications distantes.</string>
+    <string name="simkl_sync_info_manual">Les modifications effectuées dans Nawflix sont envoyées immédiatement à Simkl. Utilisez «&#160;Synchroniser maintenant&#160;» chaque fois que vous souhaitez que Nawflix recherche plus tôt les modifications distantes.</string>
     <string name="simkl_sync_info_library_statuses">Les séries placées dans les listes «&#160;En pause&#160;» ou «&#160;Abandonnés&#160;» de Simkl sont masquées de Continuer à regarder. Elles restent masquées tant qu’elles figurent dans l’une de ces listes.</string>
     <string name="simkl_sync_info_docs">Lire le guide de synchronisation de Simkl</string>
     <string name="error_open_browser_failed">Impossible d’ouvrir le navigateur</string>
@@ -3109,13 +3115,13 @@
     <string name="poster_options_error_update_lists_failed">Échec de la mise à jour des listes</string>
 
     <!-- Search errors -->
-    <string name="search_error_load_addons_failed">Échec du chargement des addons</string>
+    <string name="search_error_load_addons_failed">La recherche ne répond pas. Réessayez dans un instant.</string>
     <string name="search_error_failed">Échec de la recherche</string>
 
     <!-- Stream / TMDB / addons fallbacks -->
-    <string name="stream_unknown">Flux inconnu</string>
-    <string name="stream_embedded_group">Flux intégrés</string>
-    <string name="stream_embedded_fallback_name">Flux intégré</string>
+    <string name="stream_unknown">Version inconnue</string>
+    <string name="stream_embedded_group">Version proposée</string>
+    <string name="stream_embedded_fallback_name">Version proposée</string>
     <string name="stream_quality_unknown">Inconnue</string>
     <string name="stream_addon_unknown">Inconnu</string>
     <string name="tmdb_unknown_entity">Inconnu</string>
@@ -3148,32 +3154,32 @@
     <string name="network_fast_error_token_missing">fast.com&#160;: jeton introuvable dans le bundle</string>
 
     <!-- Torrent service errors -->
-    <string name="torrent_error_start_timeout">Le flux torrent n’a pas démarré dans un délai de %1$d s</string>
+    <string name="torrent_error_start_timeout">Cette version met trop de temps à démarrer. Essayez-en une autre.</string>
 
     <!-- Player runtime: stream / external link errors -->
-    <string name="player_torrent_starting_engine">Démarrage du moteur P2P…</string>
+    <string name="player_torrent_starting_engine">Préparation de la vidéo…</string>
     <string name="player_torrent_rebuffer_status">%1$s en mémoire tampon</string>
     <string name="player_stream_error_invalid_external_url">URL externe invalide</string>
     <string name="player_stream_error_open_external_link_failed">Impossible d’ouvrir le lien externe</string>
-    <string name="player_stream_error_invalid_url">URL de flux invalide</string>
+    <string name="player_stream_error_invalid_url">Cette version n’est pas disponible.</string>
     <string name="player_stream_error_missing_content_type">Type de contenu manquant</string>
 
     <!-- Meta repository: addon detail error fragments -->
-    <string name="meta_error_detail_no_metadata_for_id">n’a renvoyé aucune métadonnée pour cet ID</string>
-    <string name="meta_error_detail_addon_unreachable">impossible de joindre le serveur de l’addon</string>
-    <string name="meta_error_detail_addon_connection_failed">la connexion à l’addon a échoué</string>
-    <string name="meta_error_detail_addon_timeout">la requête vers l’addon a expiré</string>
-    <string name="meta_error_detail_addon_cleartext_blocked">l’addon utilise une connexion HTTP non sécurisée bloquée par Android</string>
-    <string name="meta_error_detail_addon_request_failed">la requête vers l’addon a échoué</string>
+    <string name="meta_error_detail_no_metadata_for_id">n’a rien pour ce titre</string>
+    <string name="meta_error_detail_addon_unreachable">impossible de joindre le serveur du service</string>
+    <string name="meta_error_detail_addon_connection_failed">la connexion au service a échoué</string>
+    <string name="meta_error_detail_addon_timeout">la requête vers le service a expiré</string>
+    <string name="meta_error_detail_addon_cleartext_blocked">le service utilise une connexion HTTP non sécurisée bloquée par Android</string>
+    <string name="meta_error_detail_addon_request_failed">la requête vers le service a échoué</string>
 
     <!-- Stream repository: addon detail error fragments + fetch -->
-    <string name="stream_error_detail_no_streams_for_id">n’a renvoyé aucun flux pour cet ID</string>
-    <string name="stream_error_detail_addon_unreachable">impossible de joindre le serveur de l’addon</string>
-    <string name="stream_error_detail_addon_connection_failed">la connexion à l’addon a échoué</string>
-    <string name="stream_error_detail_addon_timeout">la requête vers l’addon a expiré</string>
-    <string name="stream_error_detail_addon_cleartext_blocked">l’addon utilise une connexion HTTP non sécurisée bloquée par Android</string>
-    <string name="stream_error_detail_addon_request_failed">la requête vers l’addon a échoué</string>
-    <string name="stream_error_fetch_failed">Échec de la récupération des flux</string>
+    <string name="stream_error_detail_no_streams_for_id">n’a rien pour ce titre</string>
+    <string name="stream_error_detail_addon_unreachable">impossible de joindre le serveur du service</string>
+    <string name="stream_error_detail_addon_connection_failed">la connexion au service a échoué</string>
+    <string name="stream_error_detail_addon_timeout">la requête vers le service a expiré</string>
+    <string name="stream_error_detail_addon_cleartext_blocked">le service utilise une connexion HTTP non sécurisée bloquée par Android</string>
+    <string name="stream_error_detail_addon_request_failed">la requête vers le service a échoué</string>
+    <string name="stream_error_fetch_failed">La liste des versions n’a pas pu être chargée</string>
 
     <!-- Trakt: paginated fetch + comments -->
     <string name="trakt_library_error_paginated_fetch_failed">Échec de la récupération paginée Trakt (%1$d)</string>
@@ -3234,9 +3240,9 @@
     <string name="debrid_picker_preferred_languages_title">Langues préférées</string>
     <string name="debrid_picker_preferred_languages_subtitle">Trie en premier les langues audio préférées.</string>
     <string name="debrid_picker_required_languages_title">Langues requises</string>
-    <string name="debrid_picker_required_languages_subtitle">Affiche uniquement les flux comportant les langues sélectionnées.</string>
+    <string name="debrid_picker_required_languages_subtitle">Affiche uniquement les fichiers comportant les langues sélectionnées.</string>
     <string name="debrid_picker_excluded_languages_title">Langues exclues</string>
-    <string name="debrid_picker_excluded_languages_subtitle">Masque les flux dont toutes les langues sont exclues.</string>
+    <string name="debrid_picker_excluded_languages_subtitle">Masque les fichiers dont toutes les langues sont exclues.</string>
     <string name="debrid_picker_required_release_groups_title">Groupes de release requis</string>
     <string name="debrid_picker_required_release_groups_subtitle">Affiche uniquement les groupes de release sélectionnés.</string>
     <string name="debrid_picker_excluded_release_groups_title">Groupes de release exclus</string>
@@ -3262,15 +3268,15 @@
 
     <!-- Web config page: Direct Debrid formatter -->
     <string name="web_debrid_title">Paramètres Direct Debrid</string>
-    <string name="web_debrid_intro_title">Personnaliser les flux Debrid</string>
-    <string name="web_debrid_intro_copy">Ajustez les libellés, les filtres et le tri des flux utilisés pour les résultats Direct Debrid.</string>
+    <string name="web_debrid_intro_title">Personnaliser les fichiers Debrid</string>
+    <string name="web_debrid_intro_copy">Ajustez les libellés, les filtres et le tri des fichiers utilisés pour les résultats Direct Debrid.</string>
     <string name="web_debrid_tab_formatter">Mise en forme</string>
     <string name="web_debrid_tab_rules">Filtres et tri</string>
     <string name="web_debrid_template_fields">Champs de modèle</string>
     <string name="web_debrid_name_template">Modèle de nom</string>
     <string name="web_debrid_description_template">Modèle de description</string>
     <string name="web_debrid_error_templates_required">Les deux modèles sont obligatoires</string>
-    <string name="web_debrid_stream_rules">Règles des flux</string>
+    <string name="web_debrid_stream_rules">Règles des fichiers</string>
     <string name="web_debrid_per_resolution">Par résolution</string>
     <string name="web_debrid_per_quality">Par qualité</string>
     <string name="web_debrid_min_size_gb">Taille min. (Go)</string>
@@ -3281,7 +3287,7 @@
 
     <!-- Web config pages: shared save status -->
     <string name="web_status_saving">Enregistrement…</string>
-    <string name="web_status_saved_streams">Enregistré. Les nouveaux flux utiliseront ces paramètres.</string>
+    <string name="web_status_saved_streams">Enregistré. Les nouveaux fichiers utiliseront ces paramètres.</string>
     <string name="web_status_could_not_save">Échec de l’enregistrement</string>
 
     <!-- Web config page: stream badge import status -->
@@ -3289,14 +3295,14 @@
     <string name="web_stream_badge_imported">URL du badge importée.</string>
     <string name="web_stream_badge_import_error">Échec de l’importation du badge.</string>
     <string name="web_stream_badge_deleted">URL du badge supprimée.</string>
-    <string name="web_stream_badge_load_error">Impossible de charger les paramètres des badges de flux</string>
+    <string name="web_stream_badge_load_error">Impossible de charger les paramètres des badges</string>
     <string name="web_stream_badge_error_url_required">Saisissez l’URL JSON d’un badge.</string>
     <string name="web_stream_badge_error_url_scheme">L’URL du badge doit commencer par http:// ou https://.</string>
     <string name="web_stream_badge_error_import_limit">Vous pouvez importer jusqu’à %1$d URL de badge.</string>
 
     <!-- Playback — Buffer & Network settings -->
     <string name="playback_section_buffer_network">Mémoire tampon et réseau</string>
-    <string name="playback_section_buffer_network_desc">Quelle quantité de contenu garder en mémoire et comment récupérer les flux.</string>
+    <string name="playback_section_buffer_network_desc">Quelle quantité de contenu garder en mémoire et comment récupérer les fichiers.</string>
     <string name="playback_net_device_memory_info">Mémoire de l’appareil&#160;: %1$s | Limite de sécurité recommandée&#160;: %2$d Mo</string>
     <string name="playback_net_nuvio_performance_mode">Mémoire native ExoPlayer</string>
     <string name="playback_net_nuvio_performance_mode_sub">Active l’allocateur natif hors tas et les optimisations du déplacement.</string>
@@ -3328,7 +3334,7 @@
     <string name="playback_buffer_allow_large_sub">Supprime le plafond lié à la mémoire de l’appareil sur le curseur de taille de mémoire tampon cible et autorise des valeurs jusqu’à 2 Go. Peut provoquer des plantages sur les appareils disposant de moins de 2 Go de RAM.</string>
     <string name="playback_cache_header">Cache disque</string>
     <string name="playback_cache_vod">Cache disque VOD</string>
-    <string name="playback_cache_vod_sub">Conserve sur le disque les octets téléchargés pour le flux en cours. Étend le retour arrière instantané au-delà de la mémoire tampon arrière et résiste aux brèves coupures réseau. S’applique uniquement aux flux progressifs (pas HLS/DASH).</string>
+    <string name="playback_cache_vod_sub">Conserve sur le disque les octets téléchargés pour le fichier en cours. Étend le retour arrière instantané au-delà de la mémoire tampon arrière et résiste aux brèves coupures réseau. S’applique uniquement aux fichiers progressifs (pas HLS/DASH).</string>
     <string name="playback_cache_auto_size">Taille automatique</string>
     <string name="playback_cache_auto_size_sub">Lorsque cette option est activée, la taille du cache est calculée d’après l’espace disque libre. Désactivez-la pour choisir une taille manuellement.</string>
     <string name="playback_cache_vod_size">Taille du cache VOD</string>
@@ -3341,9 +3347,9 @@
     <string name="playback_cache_write_warning">Sur les appareils dotés d’un stockage intégré, l’activité d’écriture est constante et peut accélérer l’usure avec le temps.</string>
     <string name="playback_reset_to_default">Rétablir les valeurs par défaut</string>
     <string name="playback_net_custom">Réseau personnalisé</string>
-    <string name="playback_net_custom_sub">Utilise plusieurs connexions parallèles pour récupérer les flux progressifs. Lorsque cette option est désactivée, une seule connexion est utilisée.</string>
+    <string name="playback_net_custom_sub">Utilise plusieurs connexions parallèles pour récupérer les fichiers progressifs. Lorsque cette option est désactivée, une seule connexion est utilisée.</string>
     <string name="playback_net_parallel">Connexions parallèles</string>
-    <string name="playback_net_parallel_sub">Utilise plusieurs connexions en parallèle pour récupérer les flux. Activez cette option si vous constatez des mises en mémoire tampon alors que votre débit de téléchargement est largement suffisant.</string>
+    <string name="playback_net_parallel_sub">Utilise plusieurs connexions en parallèle pour récupérer les fichiers. Activez cette option si vous constatez des mises en mémoire tampon alors que votre débit de téléchargement est largement suffisant.</string>
     <string name="playback_net_connection_count">Nombre de connexions</string>
     <string name="playback_net_connection_count_sub">Nombre de connexions TCP parallèles. Des valeurs plus élevées augmentent l’utilisation de la mémoire et le débit, avec un rendement décroissant.</string>
     <string name="playback_net_chunk_size">Taille des blocs</string>
@@ -3351,7 +3357,7 @@
 
     <!-- Playback diagnostics card -->
     <string name="diag_last_playback_title">Diagnostics de la dernière lecture</string>
-    <string name="diag_no_data">Aucune donnée de lecture pour le moment. Lancez un flux, puis revenez ici pour consulter le détail de la décision DV pour cette lecture.</string>
+    <string name="diag_no_data">Aucune donnée de lecture pour le moment. Lancez un fichier, puis revenez ici pour consulter le détail de la décision DV pour cette lecture.</string>
     <string name="diag_section_source_hardware">Source et matériel</string>
     <string name="diag_section_source_hardware_sub">Prenez cette carte en photo si vous signalez un problème.</string>
     <string name="diag_label_host">Hôte</string>
@@ -3377,7 +3383,7 @@
     <string name="diag_label_disk_cache_usage">Utilisation du cache disque</string>
     <string name="diag_value_disk_cache_on">Activé – %1$s</string>
     <string name="diag_value_disk_cache_unavailable">Indisponible</string>
-    <string name="diag_value_disk_cache_not_used">Désactivé – non utilisé pour ce flux</string>
+    <string name="diag_value_disk_cache_not_used">Désactivé – non utilisé pour ce fichier</string>
     <string name="diag_value_disk_cache_usage">%1$s lus, %2$s évincés</string>
     <string name="diag_section_outcome">Bilan</string>
     <string name="diag_label_hdr_format_intended">Format HDR (prévu)</string>
@@ -3396,7 +3402,7 @@
     <string name="diag_value_never_rendered">Jamais affichée</string>
 
     <!-- Player errors -->
-    <string name="player_error_play_stream_failed">Impossible de lire le flux sélectionné</string>
+    <string name="player_error_play_stream_failed">Cette vidéo n’a pas pu être lancée</string>
 
     <!-- Size and speed units -->
     <string name="unit_size_b">%1$d o</string>
@@ -3414,8 +3420,8 @@
     <string name="collections_editor_tmdb_collection_fallback">Collection TMDB %1$d</string>
 
     <!-- Stream Throughput Speed & Chunk Diagnostic Test -->
-    <string name="stream_test_section_header">Diagnostics du débit du flux</string>
-    <string name="stream_test_card_title">Lancer un test de débit du dernier flux lu</string>
+    <string name="stream_test_section_header">Diagnostics du débit du fichier</string>
+    <string name="stream_test_card_title">Lancer un test de débit du dernier fichier lu</string>
     <string name="stream_test_server_label">Serveur&#160;: %1$s</string>
     <string name="stream_test_no_stream">Aucune lecture enregistrée. Lisez une vidéo pour lancer des tests de diagnostic sur son hôte.</string>
     <string name="stream_test_btn_start">Démarrer le test</string>
@@ -3433,7 +3439,7 @@
     <string name="stream_test_label_parallel16">Connexion parallèle (blocs de 16 Mo)</string>
     <string name="stream_test_error_prefix">Erreur&#160;: %1$s</string>
     <string name="stream_test_video_bitrate">Débit vidéo moyen&#160;: %1$s</string>
-    <string name="stream_test_error_connection">Échec de la connexion. Le lien du dernier flux lu a peut-être expiré ou est injoignable. Veuillez relancer la lecture de la vidéo, puis réessayer.</string>
+    <string name="stream_test_error_connection">Échec de la connexion. Le lien du dernier fichier lu a peut-être expiré ou est injoignable. Veuillez relancer la lecture de la vidéo, puis réessayer.</string>
 
     <string name="random_episode_title">Lecture aléatoire</string>
     <string name="layout_random_episode_sub">Lire des épisodes aléatoires de n’importe quelle série. Désactiver cette option met la lecture aléatoire en pause.</string>
@@ -3459,7 +3465,7 @@
 
     <!-- Subtitle AutoSync -->
     <string name="autosync_setting_title">Synchronisation automatique des sous-titres</string>
-    <string name="autosync_setting_description">Aligner le sous-titre d’addon sélectionné sur le minutage des sous-titres intégrés à la vidéo.</string>
+    <string name="autosync_setting_description">Aligner le sous-titre de service sélectionné sur le minutage des sous-titres intégrés à la vidéo.</string>
     <string name="autosync_tolerance_title">Tolérance de la synchronisation automatique</string>
     <string name="autosync_tolerance_description">Conserver le minutage d’origine lorsque la correction nécessaire est inférieure ou égale à cette valeur.</string>
     <string name="autosync_tolerance_off">Désactivée</string>
@@ -3472,4 +3478,13 @@
     <string name="autosync_label_synced">Synchronisé automatiquement</string>
     <string name="stream_resume_from_time">Reprendre à %1$s</string>
     <string name="stream_resume_from_percent">Reprendre à %1$d&#160;%%</string>
+    <string name="playlist_extras">Petits plus</string>
+    <string name="playlist_discovery_on">Découverte : oui</string>
+    <string name="playlist_discovery_off">Découverte : non</string>
+    <string name="playlist_extra_add">Ajouter à la playlist</string>
+    <string name="playlist_extra_refuse">Pas pour moi</string>
+    <string name="player_night">Mode nuit</string>
+    <string name="player_night_on">Nuit activée</string>
+    <string name="essential_picture">Image</string>
+    <string name="essential_frame_rate_subtitle">Le téléviseur se cale sur la vidéo, pour une image plus fluide.</string>
 </resources>

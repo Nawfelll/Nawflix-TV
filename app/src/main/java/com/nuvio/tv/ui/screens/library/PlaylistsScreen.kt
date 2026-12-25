@@ -59,6 +59,10 @@ fun PlaylistsScreen(
         )
     }
 
+    val extras by viewModel.extras.collectAsState()
+    // Loaded when the playlist opens: adding or refusing a title only removes its card.
+    LaunchedEffect(open?.id) { viewModel.loadExtras(open?.id) }
+
     BackHandler(enabled = open != null) { openId = null }
     LaunchedEffect(open?.id) {
         if (open != null) lastOpenId = open.id
@@ -98,7 +102,9 @@ fun PlaylistsScreen(
                     if (!started) Toast.makeText(context, R.string.playlist_nothing_to_play, Toast.LENGTH_LONG).show()
                 }
             },
-            onDialog = { dialog = it }
+            onDialog = { dialog = it },
+            extras = extras,
+            onDiscovery = viewModel::setDiscovery
         )
     }
 

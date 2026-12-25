@@ -66,7 +66,6 @@ import androidx.tv.material3.Text
 import com.nuvio.tv.R
 import com.nuvio.tv.data.local.Dv7HandlingMode
 import com.nuvio.tv.data.local.InternalPlayerEngine
-import com.nuvio.tv.domain.model.ExperienceMode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -171,7 +170,7 @@ private suspend fun fetchFastComUrls(context: android.content.Context): List<Str
 fun AdvancedSettingsContent(
     initialFocusRequester: FocusRequester? = null,
     viewModel: AdvancedSettingsViewModel = hiltViewModel(),
-    experienceModeViewModel: ExperienceModeSettingsViewModel = hiltViewModel()
+    onAdvancedOpenChange: (Boolean) -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -385,7 +384,6 @@ fun AdvancedSettingsContent(
     }
 
     val networkListState = rememberLazyListState()
-    var showExperienceModeConfirmation by remember { mutableStateOf(false) }
     var showSentryDialog by remember { mutableStateOf(false) }
     Box(modifier = Modifier.fillMaxSize()) {
     LazyColumn(
@@ -417,13 +415,11 @@ fun AdvancedSettingsContent(
         item(key = "experience_mode_settings") {
             SettingsGroupCard(
                 modifier = Modifier.fillMaxWidth(),
-                title = stringResource(R.string.experience_mode_group_title)
             ) {
                 SettingsActionRow(
                     title = stringResource(R.string.experience_mode_switch_to_essential),
                     subtitle = stringResource(R.string.experience_mode_switch_to_essential_subtitle),
-                    value = stringResource(R.string.experience_mode_advanced),
-                    onClick = { showExperienceModeConfirmation = true },
+                    onClick = { onAdvancedOpenChange(false) },
                     modifier = if (initialFocusRequester != null) {
                         Modifier.focusRequester(initialFocusRequester)
                     } else {
@@ -855,14 +851,6 @@ fun AdvancedSettingsContent(
         }
     }
         SettingsVerticalScrollIndicators(state = networkListState)
-    }
-
-    if (showExperienceModeConfirmation) {
-        ExperienceModeConfirmationDialog(
-            targetMode = ExperienceMode.ESSENTIAL,
-            onConfirm = { experienceModeViewModel.setMode(ExperienceMode.ESSENTIAL) },
-            onDismiss = { showExperienceModeConfirmation = false }
-        )
     }
 
     if (showSentryDialog) {

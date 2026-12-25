@@ -2,6 +2,7 @@
 
 package com.nuvio.tv.ui.screens.stream
 
+import com.nuvio.tv.ui.screens.player.AutomaticSource
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -282,6 +283,7 @@ fun StreamScreen(
                 }
                 else -> {
                     viewModel.onInternalPlayerLaunching()
+                    AutomaticSource.url = playbackInfo.url
                     onAutoPlayResolved(playbackInfo)
                 }
             }
@@ -383,6 +385,7 @@ fun StreamScreen(
                 }
                 else -> {
                     viewModel.onInternalPlayerLaunching()
+                    AutomaticSource.url = playbackInfo.url
                     onAutoPlayResolved(playbackInfo)
                     viewModel.onEvent(StreamScreenEvent.OnAutoPlayConsumed)
                 }

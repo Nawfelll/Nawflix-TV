@@ -100,7 +100,6 @@ import com.nuvio.tv.domain.model.SettingsUiStyle
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.flow.map
 import kotlin.math.roundToInt
 
 private enum class IntegrationSettingsSection {
@@ -147,11 +146,6 @@ private const val SETTINGS_DETAIL_ANIM_OUT_DURATION_MS = 180
 // this window, not this window alone.
 private const val SETTINGS_DETAIL_FOCUS_RETRY_WINDOW_MS = SETTINGS_DETAIL_ANIM_IN_DURATION_MS
 
-private sealed interface ExperienceModeLoadState {
-    data object Loading : ExperienceModeLoadState
-    data class Loaded(val mode: ExperienceMode?) : ExperienceModeLoadState
-}
-
 @Composable
 private fun settingsSectionSpec(category: SettingsCategory): SettingsSectionSpec = when (category) {
     SettingsCategory.ACCOUNT -> SettingsSectionSpec(category, stringResource(R.string.settings_account), Icons.Default.Person, destination = SettingsSectionDestination.Inline)
@@ -185,24 +179,9 @@ fun SettingsScreen(
 ) {
     val isPrimaryProfileActive by profileViewModel.isPrimaryProfileActive.collectAsStateWithLifecycle()
     val isWatchPartyAvailable by partyViewModel.party.available.collectAsStateWithLifecycle()
-    val experienceModeState by remember(experienceModeViewModel) {
-        experienceModeViewModel.mode.map<ExperienceMode?, ExperienceModeLoadState> {
-            ExperienceModeLoadState.Loaded(it)
-        }
-    }.collectAsStateWithLifecycle(initialValue = ExperienceModeLoadState.Loading)
-    val loadedExperienceMode = (experienceModeState as? ExperienceModeLoadState.Loaded)?.mode
-    val experienceModeLoaded = experienceModeState is ExperienceModeLoadState.Loaded
-
-    if (!experienceModeLoaded) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(NuvioTheme.colors.Background)
-        )
-        return
-    }
-
-    val isEssentialMode = loadedExperienceMode == ExperienceMode.ESSENTIAL
+    // Settings always open on the simple page. "Avancé" shows everything for the time of the visit.
+    var advancedOpen by rememberSaveable { mutableStateOf(false) }
+    val isEssentialMode = !advancedOpen
 
     val visibleCategories = remember(isPrimaryProfileActive, isEssentialMode, isWatchPartyAvailable) {
         visibleSettingsCategories(
@@ -384,6 +363,15 @@ fun SettingsScreen(
         } else {
             runCatching { railContainerFocusRequester.requestFocus() }
         }
+    }
+
+    val onAdvancedOpenChange: (Boolean) -> Unit = { open ->
+        advancedOpen = open
+        if (open) experienceModeViewModel.setMode(ExperienceMode.ADVANCED)
+        // The page under the focus is replaced by the other one, so aim at its first row.
+        allowDetailAutofocus = true
+        pendingContentFocusCategory = SettingsCategory.ADVANCED
+        pendingContentFocusRequestId += 1L
     }
 
     LaunchedEffect(pendingContentFocusRequestId) {
@@ -641,7 +629,7 @@ fun SettingsScreen(
                                 isEssentialMode = isEssentialMode,
                                 allowDetailAutofocus = allowDetailAutofocus,
                                 contentFocusRequesters = contentFocusRequesters,
-                                experienceModeViewModel = experienceModeViewModel,
+                                onAdvancedOpenChange = onAdvancedOpenChange,
                                 integrationSection = integrationSection,
                                 onSelectIntegrationSection = { section ->
                                     if (section != IntegrationSettingsSection.Hub) {
@@ -801,7 +789,7 @@ fun SettingsScreen(
                         isEssentialMode = isEssentialMode,
                         allowDetailAutofocus = allowDetailAutofocus,
                         contentFocusRequesters = contentFocusRequesters,
-                        experienceModeViewModel = experienceModeViewModel,
+                        onAdvancedOpenChange = onAdvancedOpenChange,
                         integrationSection = integrationSection,
                         onSelectIntegrationSection = { section ->
                             if (section != IntegrationSettingsSection.Hub) {
@@ -836,7 +824,7 @@ private fun SettingsDetailPane(
     isEssentialMode: Boolean,
     allowDetailAutofocus: Boolean,
     contentFocusRequesters: Map<SettingsCategory, FocusRequester>,
-    experienceModeViewModel: ExperienceModeSettingsViewModel,
+    onAdvancedOpenChange: (Boolean) -> Unit,
     integrationSection: IntegrationSettingsSection,
     onSelectIntegrationSection: (IntegrationSettingsSection) -> Unit,
     integrationHubReturnSection: IntegrationSettingsSection,
@@ -855,7 +843,7 @@ private fun SettingsDetailPane(
 ) {
     when (selectedCategory) {
         SettingsCategory.EXPERIENCE -> EssentialAdvancedSettingsContent(
-            experienceModeViewModel = experienceModeViewModel,
+            onAdvancedOpenChange = onAdvancedOpenChange,
             initialFocusRequester = if (allowDetailAutofocus) {
                 contentFocusRequesters[SettingsCategory.EXPERIENCE]
             } else {
@@ -912,7 +900,7 @@ private fun SettingsDetailPane(
         }
         SettingsCategory.ADVANCED -> if (isEssentialMode) {
             EssentialAdvancedSettingsContent(
-                experienceModeViewModel = experienceModeViewModel,
+                onAdvancedOpenChange = onAdvancedOpenChange,
                 initialFocusRequester = if (allowDetailAutofocus) {
                     contentFocusRequesters[SettingsCategory.ADVANCED]
                 } else {
@@ -926,7 +914,7 @@ private fun SettingsDetailPane(
                 } else {
                     null
                 },
-                experienceModeViewModel = experienceModeViewModel
+                onAdvancedOpenChange = onAdvancedOpenChange
             )
         }
         SettingsCategory.INTEGRATION -> IntegrationSettingsContent(
@@ -985,11 +973,9 @@ private fun SettingsDetailPane(
 
 @Composable
 private fun EssentialAdvancedSettingsContent(
-    experienceModeViewModel: ExperienceModeSettingsViewModel,
+    onAdvancedOpenChange: (Boolean) -> Unit,
     initialFocusRequester: FocusRequester?
 ) {
-    var showConfirmation by remember { mutableStateOf(false) }
-
     Column(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
@@ -1002,8 +988,7 @@ private fun EssentialAdvancedSettingsContent(
             SettingsActionRow(
                 title = stringResource(R.string.experience_mode_switch_to_advanced),
                 subtitle = stringResource(R.string.experience_mode_switch_to_advanced_subtitle),
-                value = stringResource(R.string.experience_mode_essential),
-                onClick = { showConfirmation = true },
+                onClick = { onAdvancedOpenChange(true) },
                 modifier = if (initialFocusRequester != null) {
                     Modifier.focusRequester(initialFocusRequester)
                 } else {
@@ -1011,14 +996,6 @@ private fun EssentialAdvancedSettingsContent(
                 }
             )
         }
-    }
-
-    if (showConfirmation) {
-        ExperienceModeConfirmationDialog(
-            targetMode = ExperienceMode.ADVANCED,
-            onConfirm = { experienceModeViewModel.setMode(ExperienceMode.ADVANCED) },
-            onDismiss = { showConfirmation = false }
-        )
     }
 }
 
